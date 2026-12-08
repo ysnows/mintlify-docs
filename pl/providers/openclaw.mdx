@@ -27,32 +27,32 @@ Pełną dokumentację punktów końcowych bramki znajdziesz w [dokumentacji Open
 
 ## Automatyczna konfiguracja
 
-Otwórz **Settings → AI Model → OpenClaw**. Karta konfiguracji potrafi automatycznie uruchomić, zatrzymać i skonfigurować lokalną bramkę OpenClaw.
+Otwórz **Ustawienia → Model AI → OpenClaw**. Karta konfiguracji potrafi automatycznie uruchomić, zatrzymać i skonfigurować lokalną bramkę OpenClaw.
 
-Użyj opcji **Auto Setup**, gdy OpenClaw jest zainstalowany na tym samym Macu co Enconvo. Enconvo wykona wtedy następujące kroki:
+Użyj opcji **Automatyczna konfiguracja**, gdy OpenClaw jest zainstalowany na tym samym Macu co Enconvo. Enconvo wykona wtedy następujące kroki:
 
 <Steps>
-  <Step title="Wyszukanie OpenClaw">
+  <Step title="Znajdź OpenClaw">
     Sprawdzi, czy na tym Macu dostępne jest narzędzie CLI `openclaw`.
   </Step>
-  <Step title="Włączenie Chat Completions">
+  <Step title="Włącz Chat Completions">
     Uruchomi `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`.
   </Step>
-  <Step title="Przygotowanie tokena bramki">
+  <Step title="Przygotuj token bramki">
     Odczyta wartość `gateway.auth.token` z pliku `~/.openclaw/openclaw.json` albo utworzy ją, jeśli jej brakuje.
   </Step>
-  <Step title="Uruchomienie bramki">
+  <Step title="Uruchom bramę">
     Uruchomi lub zrestartuje usługę OpenClaw Gateway.
   </Step>
-  <Step title="Weryfikacja API">
+  <Step title="Zweryfikuj API">
     Sprawdzi bramkę wywołaniami `/health` i `/v1/models`.
   </Step>
-  <Step title="Zapisanie poświadczeń">
+  <Step title="Zapisz dane logowania">
     Zapisze bazowy adres URL i token bramki w poświadczeniach OpenClaw w Enconvo.
   </Step>
 </Steps>
 
-Karta konfiguracji pokazuje etykietę stanu działania, na przykład **Running** lub **Stopped**. Dopóki karta jest widoczna, Enconvo okresowo odświeża ten stan i przestaje go odświeżać po jej zamknięciu.
+Karta konfiguracji pokazuje etykietę stanu działania, na przykład **Działa** lub **Zatrzymano**. Dopóki karta jest widoczna, Enconvo okresowo odświeża ten stan i przestaje go odświeżać po jej zamknięciu.
 
 ## Włączenie bramki OpenClaw
 
@@ -97,7 +97,7 @@ Wpisz zwrócony bazowy adres URL i token w ustawieniach poświadczeń OpenClaw w
 
 ## Ręczne połączenie z OpenClaw
 
-Otwórz **Settings → AI Model → OpenClaw**, a następnie skonfiguruj dostawcę poświadczeń.
+Otwórz **Ustawienia → Model AI → OpenClaw**, a następnie skonfiguruj dostawcę poświadczeń.
 
 | Ustawienie | Wartość |
 |---------|-------|
@@ -120,7 +120,7 @@ Enconvo wysyła tę wartość w nagłówku:
 Authorization: Bearer <gateway-token>
 ```
 
-Po wpisaniu bazowego adresu URL i tokena kliknij **Validate**.
+Po wpisaniu bazowego adresu URL i tokena kliknij **Sprawdź poprawność**.
 
 ## Jak działają zapytania i załączniki
 
@@ -164,8 +164,8 @@ Enconvo pobiera listę modeli OpenClaw z polecenia `openclaw agents list`. Jeśl
 Możesz też utworzyć agenta Enconvo, który koordynuje agenta OpenClaw. Przydaje się to, gdy chcesz zbudować przepływ pracy, zestaw narzędzi albo prompt po stronie Enconvo wokół konkretnego agenta OpenClaw.
 
 <Steps>
-  <Step title="Otwórz Create Agent">
-    Otwórz SmartBar i wyszukaj **Create Agent**.
+  <Step title="Otwórz Utwórz agenta">
+    Otwórz SmartBar i wyszukaj **Utwórz agenta**.
   </Step>
   <Step title="Nadaj agentowi nazwę">
     Wpisz czytelną nazwę, na przykład `OpenClaw Main`.
@@ -192,7 +192,7 @@ Możesz też utworzyć agenta Enconvo, który koordynuje agenta OpenClaw. Przyda
 
 <AccordionGroup>
   <Accordion title="OpenClaw nie pojawia się na liście wyboru modeli">
-    Upewnij się, że dostawca OpenClaw jest włączony w **Settings → AI Model**. Jeśli lista modeli jest pusta, sprawdź, czy polecenie `openclaw agents list` działa lokalnie, albo użyj domyślnego `openclaw:main`.
+    Upewnij się, że dostawca OpenClaw jest włączony w **Ustawienia → Model AI**. Jeśli lista modeli jest pusta, sprawdź, czy polecenie `openclaw agents list` działa lokalnie, albo użyj domyślnego `openclaw:main`.
   </Accordion>
   <Accordion title="Walidacja kończy się błędem braku autoryzacji">
     Sprawdź ponownie token bramki. Enconvo oczekuje wartości z pola `gateway.auth.token` i wysyła ją jako token Bearer.
@@ -218,5 +218,5 @@ Możesz też utworzyć agenta Enconvo, który koordynuje agenta OpenClaw. Przyda
 
 <CardGroup cols={2}>
   <Card title="Hermes Agent" icon="server" href="/pl/providers/hermes">Podłącz kolejną bramkę agentów w ten sam sposób.</Card>
-  <Card title="Agents" icon="robot" href="/pl/ai/agents">Nadaj agentowi własne instrukcje i narzędzia.</Card>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Nadaj agentowi własne instrukcje i narzędzia.</Card>
 </CardGroup>

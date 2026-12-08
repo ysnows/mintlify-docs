@@ -1,152 +1,151 @@
 ---
 title: "Jak działają bazy wiedzy"
-description: "Dowiedz się, jak Enconvo przechowuje, dzieli, indeksuje i przeszukuje Twoje bazy wiedzy oraz jak zadbać o wysoką jakość wyników wyszukiwania."
+description: "Dowiedz się, jak Enconvo przechowuje, dzieli, indeksuje i przeszukuje Twoje bazy wiedzy oraz jak utrzymywać wysoką jakość wyników wyszukiwania."
 ---
 
-Ta strona jest dla osób, które chcą wiedzieć, co dzieje się z dokumentem po dodaniu go do bazy wiedzy: gdzie Enconvo go przechowuje, jak dzieli go na fragmenty i indeksuje oraz jak wyszukiwarka dobiera wyniki. Skorzystaj z niej, aby dostroić kolekcję, poprawić słabe wyniki lub wywoływać bazy wiedzy z własnego kodu. Jeśli dopiero zaczynasz z bazami wiedzy, zacznij od [Knowledge Base](/pl/ai/knowledge-base).
+Ta strona jest przeznaczona dla osób, które chcą wiedzieć, co dzieje się z dokumentem po dodaniu go do bazy wiedzy: gdzie Enconvo go przechowuje, jak go dzieli i indeksuje oraz jak wyszukiwarka wybiera wyniki. Skorzystaj z niej, aby dostroić kolekcję, poprawić słabe wyniki lub wywoływać bazy wiedzy z własnego kodu. Jeśli dopiero zaczynasz pracę z bazami wiedzy, zacznij od strony [Baza wiedzy](/pl/ai/knowledge-base).
 
-W skrócie: Enconvo odczytuje tekst każdego elementu, dzieli go na fragmenty (chunki), zamienia każdy fragment w wektor i zapisuje fragmenty w lokalnej bazie LanceDB. Wyszukiwanie jednocześnie szuka fragmentów według znaczenia oraz dokładnych słów, a następnie łączy oba wyniki.
+W skrócie: Enconvo odczytuje tekst każdego elementu, dzieli go na fragmenty (chunki), zamienia każdy fragment w wektor i zapisuje fragmenty w lokalnej bazie danych LanceDB. Wyszukiwanie jednocześnie szuka fragmentów według znaczenia oraz według dokładnych słów, a następnie łączy oba zestawy wyników.
 
 ## Gdzie przechowywane są dane
 
 | Co | Gdzie |
 |---|---|
-| Fragmenty, wektory i indeks pełnotekstowy | Baza LanceDB w `~/.config/enconvo/.support/knowledge_base/vector/knowledge_base/` |
-| Bazy wiedzy, elementy i ich szczegóły | Baza SQLite (Drizzle ORM) w `~/.config/enconvo/.support/knowledge_base/db` |
+| Fragmenty, wektory i indeks pełnotekstowy | Baza danych LanceDB w `~/.config/enconvo/.support/knowledge_base/vector/knowledge_base/` |
+| Bazy wiedzy, elementy i ich szczegóły | Baza danych SQLite (Drizzle ORM) w `~/.config/enconvo/.support/knowledge_base/db` |
 
-Wszystkie bazy wiedzy współdzielą jedną bazę LanceDB, a każda baza wiedzy jest w niej osobną tabelą. Gdy Enconvo przebudowuje indeks bazy wiedzy, zapisuje nową tabelę obok starej i przełącza się na nią dopiero wtedy, gdy jest gotowa — dzięki temu wyszukiwanie działa bez przerwy podczas przebudowy.
+Wszystkie bazy wiedzy współdzielą jedną bazę danych LanceDB, a każda baza wiedzy stanowi w niej osobną tabelę. Gdy Enconvo przebudowuje indeks bazy wiedzy, zapisuje nową tabelę obok starej i przełącza się na nią dopiero wtedy, gdy nowa jest gotowa, dzięki czemu wyszukiwanie działa bez przerw podczas przebudowy.
 
-Każda baza wiedzy ma własny identyfikator (`id`). Interfejsy API przyjmują go jako `knowledge_base_id`, a Enconvo uruchamia bazę wiedzy jako polecenie `knowledge_base|<id>`. Aby skopiować identyfikator bazy wiedzy, otwórz **Knowledge Base Settings** z jej nagłówka i przejdź do **Advanced**.
+Każda baza wiedzy ma własny identyfikator. Interfejsy API przyjmują go jako `knowledge_base_id`, a Enconvo uruchamia bazę wiedzy jako polecenie `knowledge_base|<id>`. Aby skopiować identyfikator bazy wiedzy, otwórz **Ustawienia bazy wiedzy** z poziomu jej nagłówka i przejdź do sekcji **Zaawansowane**.
 
-Zajętość miejsca na dysku zależy od oryginalnych plików, wyodrębnionego tekstu, liczby fragmentów oraz wymiarowości embeddingów. Monitoruj rzeczywiste zużycie dysku dla swojej kolekcji zamiast szacować je wyłącznie na podstawie liczby dokumentów. Pliki źródłowe i kopie zapasowe przechowuj niezależnie od indeksu wyszukiwania.
+Zajętość miejsca na dysku zależy od oryginalnych zasobów, wyodrębnionego tekstu, liczby fragmentów oraz wymiarowości osadzeń (embeddingów). Monitoruj rzeczywiste zużycie dysku dla swojej kolekcji, zamiast szacować je wyłącznie na podstawie liczby dokumentów. Przechowuj pliki źródłowe i kopie zapasowe niezależnie od indeksu wyszukiwania.
 
-## Jak trafiają tam treści
+## Jak trafia tam treść
 
-### Odczyt
+### Odczytywanie
 
 Enconvo odczytuje każdy rodzaj elementu za pomocą odpowiedniego narzędzia:
 
-| Treść | Odczytywana przez |
+| Treść | Odczytywane przez |
 |---|---|
-| **PDF** | Wtyczkę Document Parser. Korzysta z warstwy tekstowej pliku PDF, a dostawcę OCR uruchamia wyłącznie na zeskanowanych stronach |
+| **PDF** | Wtyczkę Document Parser. Wykorzystuje ona tekst z pliku PDF, a dostawcę OCR uruchamia wyłącznie dla zeskanowanych stron |
 | **Word, PowerPoint, Excel, EPUB, CSV** | Wtyczkę Document Parser |
 | **Tekst i Markdown** | Odczytywane bezpośrednio w oryginalnej postaci |
 | **Obrazy** | Twojego dostawcę OCR |
 | **Audio i wideo** | Twojego dostawcę transkrypcji |
-| **Strony internetowe** | Twojego dostawcę Web Fetch |
-| **Całe witryny** | Crawler witryn, strona po stronie |
+| **Strony internetowe** | Twojego dostawcę funkcji Pobieranie z sieci |
+| **Całe witryny internetowe** | Crawler witryn, strona po stronie |
 | **YouTube** | Transkrypcję filmu |
 
-### Podział na fragmenty
+### Dzielenie na fragmenty
 
-Enconvo dzieli tekst na fragmenty dopasowane rozmiarem do języka, w którym został napisany:
+Enconvo dzieli tekst na fragmenty o rozmiarze dopasowanym do języka, w którym został napisany:
 
-| Tekst | Rozmiar fragmentu | Zakładka (overlap) |
+| Tekst | Rozmiar fragmentu | Nakładanie się (overlap) |
 |---|---|---|
 | Głównie alfabet łaciński, np. angielski | 1500 znaków | 200 znaków |
 | Głównie chiński, japoński lub koreański | 560 znaków | 80 znaków |
-| Mieszany | Pośredni, zależnie od udziału każdego z nich | Pośrednia |
+| Mieszany | Wartość pośrednia, proporcjonalna do udziału każdego pisma | Wartość pośrednia |
 
-Podział następuje na najbardziej naturalnej granicy pozwalającej zmieścić się w limicie rozmiaru, w następującej kolejności:
+Podział następuje na najbardziej naturalnej granicy, która pozwala utrzymać fragment w zadanym limicie rozmiaru, w następującej kolejności:
 
 1. Akapity
 2. Wiersze
 3. Zdania
-4. Zdania składowe
+4. Klauzule (części zdań)
 5. Słowa
-6. Sztywne cięcie (ostateczność)
+6. Sztywne cięcie (w ostateczności)
 
-Arkusze kalkulacyjne dzielone są w przybliżeniu po jednym wierszu na fragment, więc wyszukiwanie jednego wiersza odnajduje właśnie ten wiersz. Te rozmiary są wbudowane — nie ma osobnego ustawienia do ich zmiany.
+Arkusze kalkulacyjne są dzielone mniej więcej po jednym wierszu na fragment, dzięki czemu wyszukiwanie konkretnego wiersza znajduje właśnie ten wiersz. Te rozmiary są wbudowane na stałe — nie ma dla nich osobnego ustawienia.
 
-### Generowanie embeddingów
+### Osadzanie (embedding)
 
-Każda baza wiedzy używa tego samego modelu embeddingów: EmbeddingGemma 300M. Miejsce jego działania wybierasz w **Settings → Memory → Embedding model**:
+Każda baza wiedzy korzysta z tego samego modelu osadzania: EmbeddingGemma 300M. Wybierz, gdzie ma działać, w menu **Ustawienia → Pamięć → Model osadzania**:
 
-- **This Mac**: bezpłatny, żadne dane nie opuszczają Twojego Maca, ale podczas indeksowania nowych treści wykorzystuje GPU. Wymaga Maca z układem Apple Silicon.
-- **Enconvo Cloud**: bezpłatny z Twoim kontem Enconvo. Indeksowany lub wyszukiwany tekst jest wysyłany do chmury.
+- **Ten Mac**: bezpłatnie i bez wysyłania danych poza Twojego Maca, ale podczas indeksowania nowej treści wykorzystuje GPU. Wymaga Maca z układem Apple Silicon.
+- **Enconvo Cloud**: bezpłatnie w ramach konta Enconvo. Indeksowany lub wyszukiwany tekst jest tam wysyłany.
 
-Obie opcje uruchamiają ten sam model, więc przełączenie między nimi zachowuje istniejący indeks wyszukiwania bez zmian. Enconvo przetwarza embeddingi fragmentów w partiach.
+W obu przypadkach działa dokładnie ten sam model, więc przełączenie zachowuje istniejący indeks wyszukiwania bez zmian. Enconvo osadza fragmenty wsadowo.
 
-### Zapis
+### Przechowywanie
 
 Każdy fragment to jeden wiersz w tabeli bazy wiedzy:
 
-| Pole | Zawartość |
+| Pole | Zawiera |
 |---|---|
 | `text` | Tekst fragmentu |
-| `vector` | Jego embedding |
+| `vector` | Jego osadzenie (wektor) |
 | `id` | Identyfikator fragmentu |
-| `attachment_id` | Element, z którego pochodzi fragment |
-| `type`, `url`, `title`, `ext`, `loc` | Typ elementu, adres, tytuł, rozszerzenie pliku oraz położenie fragmentu w elemencie |
-| `metadata` | Dodatkowe szczegóły dotyczące elementu |
+| `attachment_id` | Identyfikator elementu, z którego pochodzi fragment |
+| `type`, `url`, `title`, `ext`, `loc` | Typ, adres, tytuł i rozszerzenie pliku elementu oraz miejsce w tym elemencie, w którym znajduje się fragment |
+| `metadata` | Inne szczegóły dotyczące elementu |
 
-Enconvo utrzymuje też indeks pełnotekstowy kolumny `text` oparty na krótkich ciągach znaków, dzięki czemu znajduje dokładne nazwy, liczby, fragmenty kodu i wyrazy w językach CJK.
+Enconvo utrzymuje również indeks pełnotekstowy dla pola `text`, zbudowany z krótkich ciągów znaków, dzięki czemu znajduje dokładne nazwy, liczby, kod oraz słowa CJK.
 
 ## Jak działa wyszukiwanie
 
-Każde wyszukiwanie wykonuje jednocześnie do trzech zapytań na fragmentach bazy wiedzy:
+Każde wyszukiwanie wykonuje jednocześnie maksymalnie trzy rodzaje zapytań po fragmentach bazy wiedzy:
 
-1. **Według znaczenia**: zapytanie zamieniane jest na embedding za pomocą tego samego modelu, po czym wyszukiwane są najbliższe wektory.
-2. **Według słów**: wyszukiwanie pełnotekstowe (BM25) dla każdego słowa zapytania, z pominięciem popularnych angielskich słów funkcyjnych.
-3. **Według tytułu**: elementy o tytule pasującym do zapytania, każdy z fragmentem najbliższym zapytaniu.
+1. **Według znaczenia**: zapytanie jest osadzane przy użyciu tego samego modelu i wyszukiwane są najbliższe wektory.
+2. **Według słów**: wyszukiwanie pełnotekstowe (BM25) dla każdego słowa z zapytania, z pominięciem popularnych angielskich słów funkcyjnych (stop words).
+3. **Według tytułu**: elementy, których tytuł pasuje do zapytania — dla każdego zwracany jest fragment najbliższy zapytaniu.
 
-Następnie Enconvo łączy wyniki. Oceny z każdej listy skalowane są do zakresu od 0 do 1, a końcowy wynik fragmentu wynosi 0,6 oceny znaczeniowej plus 0,4 oceny słownej. Element z pasującym tytułem lub fragment zawierający całe zapytanie trafia wyżej w rankingu. Z pojedynczego elementu zachowywanych jest tylko kilka fragmentów, dzięki czemu jeden długi dokument nie wypiera reszty, a każdy fragment zwracany jest z otaczającym go kontekstem.
+Następnie Enconvo łączy te wyniki. Punktacja na każdej liście jest skalowana od 0 do 1, a końcowy wynik fragmentu stanowi 0,6 jego wyniku znaczeniowego plus 0,4 jego wyniku słownego. Element, którego tytuł pasuje do zapytania, lub fragment zawierający całe zapytanie, trafia wyżej w rankingu. Z jednego elementu zachowywanych jest tylko kilka fragmentów, dzięki czemu pojedynczy długi dokument nie zdominuje pozostałych, a każdy fragment jest zwracany wraz z otaczającym go tekstem.
 
-W wyszukiwaniu bazy wiedzy nie ma osobnego etapu rerankingu.
+W wyszukiwaniu w bazie wiedzy nie ma osobnego etapu ponownego rankingu (rerankingu).
+## Utrzymywanie dobrej kondycji indeksu
 
-## Utrzymanie sprawnego indeksu
-
-Enconvo samodzielnie tworzy indeks pełnotekstowy i porządkuje tabele. Przebudowuje również indeks bazy wiedzy, jeśli powstał przy użyciu starszego mechanizmu dzielenia tekstu albo innego modelu embeddingów — na podstawie zapisanego już tekstu, bez ponownego odczytywania plików.
+Enconvo automatycznie tworzy indeks pełnotekstowy i porządkuje tabele. Przebudowuje również indeks bazy wiedzy, jeśli został on utworzony za pomocą starszego mechanizmu podziału na fragmenty (chunkera) lub innego modelu embeddingów — korzysta przy tym z już zapisanego tekstu, bez ponownego odczytywania plików.
 
 Aby przebudować indeks ręcznie:
 
-- **Cała baza wiedzy**: otwórz **Knowledge Base Settings** z jej nagłówka, przejdź do **Index & Search** i kliknij **Reindex…** obok **Rebuild the whole index**. Wyszukiwanie działa przez cały czas trwania operacji.
-- **Pojedynczy element**: kliknij go prawym przyciskiem myszy i wybierz **Reindex**.
+- **Cała baza wiedzy**: otwórz **Ustawienia bazy wiedzy** z poziomu jej nagłówka, przejdź do sekcji **Indeks i wyszukiwanie** i kliknij **Indeksuj ponownie…** obok opcji **Przebuduj cały indeks**. Wyszukiwanie działa bez przerw w trakcie tego procesu.
+- **Pojedynczy element**: kliknij go prawym przyciskiem myszy i wybierz **Indeksuj ponownie**.
 
-Okno **Knowledge Base Settings** ma pięć sekcji: **General** (nazwa i opis), **Index & Search** (stan indeksu, elementy wymagające uwagi, model wyszukiwania i ponowne indeksowanie), **Sources & Capture** (połączone foldery i narzędzia przechwytywania), **AI Clients (MCP)** oraz **Advanced** (identyfikator i usuwanie bazy wiedzy).
+**Ustawienia bazy wiedzy** składają się z pięciu sekcji: **Ogólne** (nazwa i opis), **Indeks i wyszukiwanie** (kondycja, elementy wymagające uwagi, model wyszukiwania i ponowne indeksowanie), **Źródła i przechwytywanie** (powiązane foldery i narzędzia przechwytywania), **Klienci AI (MCP)** oraz **Zaawansowane** (identyfikator i usuwanie bazy wiedzy).
 
-Usuwaj bazy wiedzy, których już nie potrzebujesz, aby odzyskać miejsce na dysku.
+Usuń bazy wiedzy, których już nie potrzebujesz, aby zwolnić miejsce na dysku.
 
-### Połączone foldery
+### Powiązane foldery
 
-Jeśli brakuje elementu, najpierw sprawdź stan importu i synchronizacji folderu źródłowego. W sekcji **Sources & Capture** każdy połączony folder pokazuje, czy właśnie się synchronizuje, kiedy zsynchronizował się ostatnio lub że folderu źródłowego nie można znaleźć — wraz z opcjami **Sync Now**, **Relink…** i **Auto-sync**.
+Jeśli brakuje jakiegoś elementu, najpierw sprawdź stan importu i synchronizacji folderu źródłowego. W sekcji **Źródła i przechwytywanie** każdy powiązany folder pokazuje, czy trwa synchronizacja, kiedy odbyła się ostatnio albo że nie można znaleźć folderu źródłowego, wraz z opcjami **Synchronizuj teraz**, **Połącz ponownie…** i **Automatyczna synchronizacja**.
 
-Następnie sprawdź osobno stan wyodrębniania treści i stan generowania embeddingów: w widoku **Pipeline** elementu widać dwa etapy — **Content parsing** i **Search index** — a sam fakt wyodrębnienia czytelnego tekstu nie oznacza jeszcze, że indeksowanie wektorowe dobiegło końca. Po naprawieniu błędu dostawcy lub dostępu do pliku uruchom ponownie indeksowanie elementu.
+Następnie sprawdź osobno stan wyodrębniania treści oraz tworzenia embeddingów dla danego elementu: sekcja **Potok przetwarzania** elementu pokazuje **Analizę treści** i **Indeks wyszukiwania** jako dwa osobne etapy, a czytelny wyodrębniony tekst nie gwarantuje jeszcze zakończenia indeksowania wektorowego. Po naprawieniu błędu dostawcy lub dostępu do pliku uruchom ponowne indeksowanie elementu.
 
-Folder źródłowy pozostaje źródłem prawdy dla połączonych plików. Odzyskiwanie dysku offline traktowane jest osobno od usuwania plików: gdy folder źródłowy jest niedostępny, baza wiedzy zachowuje swoje elementy. Zanim uznasz import za zakończony, sprawdź liczbę pominiętych plików.
+Folder źródłowy pozostaje nadrzędnym źródłem dla powiązanych plików. Oddzielaj odzyskiwanie dysku offline od usuwania plików: gdy folder źródłowy nie może zostać znaleziony, baza wiedzy zachowuje swoje elementy. Przed uznaniem importu za zakończony sprawdź liczbę pominiętych plików.
 
-## Organizacja kilku baz wiedzy
+## Organizacja wielu baz wiedzy
 
-Każda baza wiedzy ma własne dokumenty, indeks i tabelę. Podziel treści zgodnie ze sposobem, w jaki ich szukasz:
+Każda baza wiedzy ma własne dokumenty, indeks i tabelę. Podziel swoje materiały tak, jak je przeszukujesz:
 
 | Strategia | Opis | Przykład |
-|----------|-------------|---------|
+|----------|------|----------|
 | **Według projektu** | Jedna baza wiedzy na projekt | `project-alpha`, `project-beta` |
-| **Według typu** | Osobne bazy według typu treści | `code-docs`, `meeting-notes`, `research` |
-| **Według zespołu** | Wiedza konkretnego zespołu | `engineering`, `marketing`, `support` |
-| **Według zasięgu** | Prywatne kontra współdzielone | `personal-notes`, `company-wiki` |
+| **Według typu** | Osobne bazy wiedzy według typu treści | `code-docs`, `meeting-notes`, `research` |
+| **Według zespołu** | Wiedza specyficzna dla zespołu | `engineering`, `marketing`, `support` |
+| **Według zakresu** | Osobiste a współdzielone | `personal-notes`, `company-wiki` |
 
-Aby przeszukiwać kilka baz naraz, dołącz je w oknie wyboru kontekstu albo ustaw bazy wiedzy przypięte do agenta. Wyszukiwanie bez wskazania konkretnej bazy wiedzy przeszukuje wszystkie Twoje bazy z wyjątkiem **Memory**.
+Aby przeszukiwać kilka baz naraz, dołącz je za pomocą selektora kontekstu albo ustaw powiązane bazy wiedzy danego agenta. Wyszukiwanie bez wskazania konkretnej bazy wiedzy przeszukuje wszystkie Twoje bazy z wyjątkiem funkcji Pamięć.
 
-## Korzystanie z baz wiedzy z poziomu kodu
+## Korzystanie z baz wiedzy w kodzie
 
-Wtyczka Knowledge Base udostępnia swoje trasy w [Local API](/pl/advanced/cli-local-api), więc mogą je wywoływać inne wtyczki, przepływy pracy i skrypty. Najważniejsze z nich to:
+Wtyczka Baza wiedzy udostępnia swoje ścieżki w [lokalnym API](/pl/advanced/cli-local-api), dzięki czemu inne wtyczki, przepływy pracy i skrypty mogą je wywoływać. Najważniejsze z nich:
 
-| Trasa | Przeznaczenie |
+| Ścieżka | Przeznaczenie |
 |---|---|
 | `knowledge_base/create` | Utworzenie bazy wiedzy |
-| `knowledge_base/delete` | Usunięcie bazy wiedzy wraz ze wszystkimi danymi |
+| `knowledge_base/delete` | Usunięcie bazy wiedzy i wszystkich jej danych |
 | `knowledge_base/add`, `knowledge_base/add_attachments` | Dodanie plików, tekstu, linków lub multimediów |
 | `knowledge_base/search` | Przeszukanie jednej lub kilku baz wiedzy |
 | `knowledge_base/list` | Wyświetlenie listy baz wiedzy |
 | `knowledge_base/get_attachments` | Wyświetlenie listy elementów w bazie wiedzy |
 | `knowledge_base/delete_attachments` | Usunięcie elementów z bazy wiedzy |
-| `knowledge_base/reindex` | Przebudowanie indeksu bazy wiedzy lub elementu |
+| `knowledge_base/reindex` | Przebudowanie indeksu bazy wiedzy lub pojedynczego elementu |
 | `knowledge_base/summarize` | Podsumowanie jednego elementu |
 
-Parametry każdej trasy dla zainstalowanej wersji znajdziesz w **Settings → APIs**.
+Otwórz **Ustawienia → Interfejsy API**, aby sprawdzić parametry poszczególnych ścieżek w zainstalowanej wersji.
 
-Kroki bazy wiedzy świetnie wpisują się w przepływy pracy i automatyzacje, na przykład:
+Kroki Bazy wiedzy dobrze sprawdzają się w przepływach pracy i automatyzacjach, na przykład:
 
 ```
 Trigger: New file in ~/Documents/research/
@@ -156,31 +155,30 @@ Trigger: New file in ~/Documents/research/
   → Save summary to notes
 ```
 
-Dla innego klienta AI użyj [Knowledge Base MCP](/pl/advanced/knowledge-base-mcp). Udostępnia wybrane bazy wiedzy poprzez lokalną usługę tylko do odczytu; nie eksportuje pamięci agenta (**Memory**) ani nagrań.
+W przypadku innego klienta AI użyj [MCP Bazy wiedzy](/pl/advanced/knowledge-base-mcp). Udostępnia ono wybrane bazy wiedzy za pośrednictwem lokalnej usługi tylko do odczytu; nie eksportuje funkcji Pamięć agenta ani nagrań.
 
 ## Rozwiązywanie problemów
 
 | Problem | Co zrobić |
 |---|---|
-| Wyszukiwanie zwraca nietrafne wyniki | Sprawdź, czy zakończył się etap **Search index** danego elementu, a następnie przebuduj indeks bazy wiedzy. Szukaj słowami użytymi w dokumencie — dokładne nazwy i liczby są dopasowywane przez indeks pełnotekstowy |
-| Indeksowanie działa powoli | Duże dokumenty wymagają więcej czasu. Przy ustawieniu **This Mac** indeksowanie obciąża GPU; przełącz **Embedding model** na **Enconvo Cloud**, aby odciążyć Maca |
-| Nowych elementów nie da się wyszukać w trybie Enconvo Cloud | Zaloguj się na swoje konto Enconvo. Dopóki się nie zalogujesz, nowe treści nie są indeksowane, a wyszukiwanie dopasowuje wyłącznie słowa |
-| Typ pliku nie jest obsługiwany | Przekonwertuj plik do formatu PDF, TXT lub MD i dodaj go ponownie |
-| Nie można znaleźć bazy wiedzy po identyfikatorze | Skopiuj identyfikator z **Knowledge Base Settings → Advanced** i przekaż go w polu `knowledge_base_id` |
-
-## Zobacz też
+| Wyszukiwanie zwraca nieistotne wyniki | Sprawdź, czy etap **Indeks wyszukiwania** dla elementu został zakończony, a następnie ponownie zindeksuj bazę wiedzy. Wyszukuj za pomocą słów użytych w dokumencie: dokładne nazwy i liczby są dopasowywane przez indeks pełnotekstowy |
+| Indeksowanie trwa długo | Duże dokumenty wymagają więcej czasu. Przy ustawieniu **Ten Mac** indeksowanie wykorzystuje GPU; przełącz **Model embeddingów** na **Enconvo Cloud**, aby odciążyć Maca |
+| Nowe elementy nie są widoczne w wyszukiwaniu w trybie Enconvo Cloud | Zaloguj się na swoje konto Enconvo. Dopóki tego nie zrobisz, nowe treści nie są indeksowane, a wyszukiwanie znajduje wyłącznie pasujące słowa |
+| Typ pliku nie jest obsługiwany | Przekonwertuj go do formatu PDF, TXT lub MD, a następnie dodaj ponownie |
+| Nie można znaleźć bazy wiedzy po jej identyfikatorze | Skopiuj identyfikator z **Ustawienia bazy wiedzy → Zaawansowane** i przekaż go jako `knowledge_base_id` |
+## Powiązane
 
 <CardGroup cols={2}>
-  <Card title="Podstawy Knowledge Base" icon="book" href="/pl/ai/knowledge-base">
+  <Card title="Podstawy Bazy wiedzy" icon="book" href="/pl/ai/knowledge-base">
     Pierwsze kroki z bazami wiedzy
   </Card>
-  <Card title="Knowledge Base MCP" icon="plug" href="/pl/advanced/knowledge-base-mcp">
+  <Card title="Baza wiedzy MCP" icon="plug" href="/pl/advanced/knowledge-base-mcp">
     Przeszukuj swoje bazy wiedzy z innego klienta AI
   </Card>
-  <Card title="Memory" icon="brain" href="/pl/ai/memory">
-    Model wyszukiwania i to, co pamiętają agenci
+  <Card title="Pamięć" icon="brain" href="/pl/ai/memory">
+    Model wyszukiwania i to, co zapamiętują agenci
   </Card>
-  <Card title="Workflows" icon="diagram-project" href="/pl/workflows/introduction">
+  <Card title="Przepływy pracy" icon="diagram-project" href="/pl/workflows/introduction">
     Automatyzuj zadania związane z bazą wiedzy
   </Card>
 </CardGroup>

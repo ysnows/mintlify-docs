@@ -1,22 +1,22 @@
 ---
 title: "Tworzenie przepływów pracy"
-description: "Twórz, edytuj, uruchamiaj i udostępniaj przepływy pracy w edytorze Visual lub w YAML — z pomocą asystenta, który buduje i naprawia kroki za Ciebie."
+description: "Twórz, edytuj, uruchamiaj i udostępniaj przepływy pracy w edytorze Wizualny lub w YAML — z pomocą asystenta, który buduje i naprawia kroki za Ciebie."
 ---
 
 Ten przewodnik opisuje wszystko, co robisz w edytorze przepływów pracy: rozpoczęcie przepływu, budowanie go na płótnie lub w YAML, edycję z asystentem, uruchamianie oraz przeglądanie wyników. Ostatnie sekcje to opis formatu pliku oraz każdego typu kroku.
 
-Aby otworzyć edytor, wybierz **Workflows** na pasku bocznym okna Chat Window albo otwórz **Settings → Workflows → Manage**. Następnie kliknij **New workflow** lub otwórz istniejący przepływ pracy przyciskiem **Edit**. W oknie Chat Window przełączenie się na czat i powrót zachowuje otwarty przepływ pracy w trakcie edycji.
+Aby otworzyć edytor, wybierz **Przepływy pracy** na pasku bocznym Okna czatu albo otwórz **Ustawienia → Przepływy pracy → Zarządzaj**. Następnie wybierz **Nowy przepływ pracy** lub otwórz istniejący przepływ pracy przyciskiem **Edytuj**. W Oknie czatu przełączenie się na czat i powrót zachowuje otwarty przepływ pracy w trakcie edycji.
 
 Na tej stronie znajdziesz po kolei:
 
 - Pierwsze kroki: [podstawowe pojęcia](#podstawowe-pojęcia), [Twoja lista przepływów pracy](#zarządzanie-przepływami-pracy) oraz [rozpoczynanie nowego przepływu pracy](#rozpoczynanie-nowego-przepływu-pracy).
-- Budowanie: [edytor Visual](#budowanie-w-edytorze-visual), [zachowanie kroku](#zachowanie-kroku) oraz [asystent edycji](#korzystanie-z-asystenta-edycji).
+- Budowanie: [edytor Wizualny](#budowanie-w-edytorze-wizualny), [zachowanie kroku](#zachowanie-kroku) oraz [asystent edycji](#korzystanie-z-asystenta-edycji).
 - Uruchamianie: [uruchamianie przepływu pracy i odczytywanie wyników](#uruchamianie-i-sprawdzanie-wyników).
 - Dokumentacja: [plik YAML](#edycja-pliku-yaml), [odczytywanie wcześniejszych wyników](#odwoływanie-się-do-wcześniejszych-wyników) oraz [wszystkie typy kroków](#typy-kroków).
 
 ## Podstawowe pojęcia
 
-- Przepływ pracy deklaruje swoje **Inputs**, a następnie jedno lub więcej zadań (jobs), z których każde zawiera uporządkowaną listę kroków. Ogólny przegląd znajdziesz w przewodniku [Przepływy pracy](/pl/workflows/introduction).
+- Przepływ pracy deklaruje swoje **Dane wejściowe**, a następnie jedno lub więcej zadań (jobs), z których każde zawiera uporządkowaną listę kroków. Ogólny przegląd znajdziesz w przewodniku [Przepływy pracy](/pl/workflows/introduction).
 - Kroki w ramach zadania wykonują się od góry do dołu. Zadania działają równolegle, chyba że jedno czeka na inne.
 - Krok odczytuje wejścia uruchomienia oraz wcześniejsze wyniki za pomocą szablonów `{{ }}`, takich jak `{{ inputs.topic }}` czy `{{ steps.fetch.output }}`.
 - Edytowanie przepływu pracy i jego uruchamianie to osobne działania. Zapisywanie zapisuje plik, natomiast uruchomienie wywołuje prawdziwe modele i narzędzia.
@@ -30,23 +30,23 @@ Lista przepływów pracy to miejsce, w którym je otwierasz, uruchamiasz, sortuj
 Każdy wiersz pokazuje liczbę kroków przepływu pracy, czas ostatniej edycji oraz wynik ostatniego uruchomienia.
 
 - Kliknij ostatnie uruchomienie, aby otworzyć przepływ pracy z wynikami tego uruchomienia na płótnie.
-- Kliknij przycisk odtwarzania, aby otworzyć przepływ pracy i od razu go uruchomić. Jeśli wymaga niewypełnionych danych wejściowych, najpierw otworzy się panel **Inputs**. Podczas działania przepływu przycisk odtwarzania zmienia się w przycisk zatrzymania — kliknij go, aby przerwać uruchomienie bez otwierania przepływu pracy.
-- Przepływ pracy działający według harmonogramu pokazuje czas kolejnego uruchomienia albo komunikat **Schedule paused**, gdy wszystkie jego automatyzacje są wyłączone. Kliknij go, aby otworzyć przepływ z harmonogramami w panelu Runs.
+- Kliknij przycisk odtwarzania, aby otworzyć przepływ pracy i od razu go uruchomić. Jeśli wymaga niewypełnionych danych wejściowych, najpierw otworzy się panel **Dane wejściowe**. Podczas działania przepływu przycisk odtwarzania zmienia się w przycisk zatrzymania — kliknij go, aby przerwać uruchomienie bez otwierania przepływu pracy.
+- Przepływ pracy działający według harmonogramu pokazuje czas kolejnego uruchomienia albo komunikat **Harmonogram wstrzymany**, gdy wszystkie jego automatyzacje są wyłączone. Kliknij go, aby otworzyć przepływ z harmonogramami w panelu Uruchomienia.
 - Kliknij przycisk kopiowania, aby zduplikować przepływ pracy pod nowym tytułem i wprowadzać zmiany bez naruszania oryginału. Lista przewinie się do kopii i ją podświetli.
-- Użyj menu sortowania nad listą, aby ułożyć przepływy według **Recently edited**, **Recently run** lub **Name**. Twój wybór jest zapamiętywany.
+- Użyj menu sortowania nad listą, aby ułożyć przepływy według opcji **Ostatnio edytowane**, **Ostatnio uruchomione** lub **Nazwa**. Twój wybór jest zapamiętywany.
 
 Lista odświeża się automatycznie po powrocie do niej oraz w chwili startu zaplanowanego uruchomienia.
 
 ### Wyszukiwanie przepływu pracy
 
-Wpisz frazę w polu **Search workflows** — lista aktualizuje się na bieżąco podczas pisania. Przycisk czyszczenia lub klawisz Esc ponownie wyświetla wszystkie przepływy pracy.
+Wpisz frazę w polu **Szukaj przepływów pracy** — lista aktualizuje się na bieżąco podczas pisania. Przycisk czyszczenia lub klawisz Esc ponownie wyświetla wszystkie przepływy pracy.
 
-Kliknij tag w wierszu, aby pokazać wyłącznie przepływy z tym tagiem — działa to wspólnie z polem **Search workflows**. Wiersz wyświetla maksymalnie cztery tagi; kliknij **+N**, aby zobaczyć pozostałe. Aby wrócić do pełnej listy, kliknij tag ponownie, kliknij krzyżyk × obok niego nad listą albo naciśnij Esc w polu **Search workflows**.
+Kliknij tag w wierszu, aby pokazać wyłącznie przepływy z tym tagiem — działa to wspólnie z polem **Szukaj przepływów pracy**. Wiersz wyświetla maksymalnie cztery tagi; kliknij **+N**, aby zobaczyć pozostałe. Aby wrócić do pełnej listy, kliknij tag ponownie, kliknij krzyżyk × obok niego nad listą albo naciśnij Esc w polu **Szukaj przepływów pracy**.
 
 | Klawisz | Na liście przepływów pracy |
 | --- | --- |
-| **⌘F** lub **/** | Przejście do **Search workflows** |
-| ↓ w **Search workflows** | Przejście do pierwszego przepływu pracy |
+| **⌘F** lub **/** | Przejście do **Szukaj przepływów pracy** |
+| ↓ w **Szukaj przepływów pracy** | Przejście do pierwszego przepływu pracy |
 | ↑ i ↓ | Poruszanie się między przepływami pracy |
 | Return | Otwarcie zaznaczonego przepływu pracy |
 | Delete | Usunięcie zaznaczonego przepływu pracy |
@@ -59,58 +59,58 @@ Usunięcie przepływu pracy najpierw zatrzymuje jego bieżące uruchomienie, je�
 
 ## Rozpoczynanie nowego przepływu pracy
 
-Wybierz **New workflow**, aby otworzyć okno z poniższymi sposobami rozpoczęcia. Najpierw wybierz rodzaj przepływu pracy:
+Wybierz **Nowy przepływ pracy**, aby otworzyć okno z poniższymi sposobami rozpoczęcia. Najpierw wybierz rodzaj przepływu pracy:
 
 - **Task workflow**: określa sposób wykonania jednego rodzaju zadania.
-- **Team workflow**: określa drogę celu od planu do ukończenia z udziałem kilku członków zespołu. Jego szablony obejmują m.in. **Plan, build, review** oraz **One member**.
+- **Team workflow**: określa drogę celu od planu do ukończenia z udziałem kilku członków zespołu. Jego szablony obejmują m.in. **Plan, build, review** oraz **Jeden członek**.
 
-Gdy nie masz jeszcze żadnych przepływów pracy, lista oferuje te same opcje od razu: **Describe what it should do**, **Blank workflow** oraz szablony.
+Gdy nie masz jeszcze żadnych przepływów pracy, lista oferuje te same opcje od razu: **Opisz, co ma robić**, **Pusty przepływ pracy** oraz szablony.
 
 | Sposób rozpoczęcia | Jak to zrobić |
 | --- | --- |
-| Opisz działanie | Napisz, co przepływ pracy ma robić — na przykład „Translate a text into Japanese and Spanish at the same time” — i wybierz **Build it** (lub naciśnij **⌘↩**). Przepływ otworzy się z asystentem budującym jego kroki. Przejrzyj je i kliknij **Save**, gdy będą wyglądać dobrze. |
-| Zacznij od szablonu | Wybierz **Blank**, **Research a topic**, **Summarize a web page**, **Notes from a YouTube video**, **Write and read aloud** albo **Tour of step kinds** (polecenie powłoki, narzędzie, prompt i agent z dwoma równoległymi zadaniami). Każdy szablon to kompletny przepływ pracy gotowy do uruchomienia od razu. |
-| Zaimportuj plik | Wybierz **Choose file…** albo upuść plik przepływu `.yaml`, `.yml` lub `.json` w dowolnym miejscu okna — na przykład udostępniony przez osobę z zespołu. Zapisuje się jako nowy przepływ pracy, więc nigdy nie nadpisuje istniejącego. Jeśli tytuł pokrywa się z pozycją na liście, otrzymuje nazwę jak kopia (np. „News copy”). Jeśli plik nie jest poprawnym przepływem pracy, okno pozostaje otwarte i podaje przyczynę. |
-| Wklej treść | Wklej kod YAML lub JSON przepływu pracy — na przykład udostępniony na czacie — do pola opisu. Przycisk **Build it** zmieni się na **Import it**, a przepływ utworzy się dokładnie w takiej postaci, jaką wklejono. |
+| Opisz działanie | Napisz, co przepływ pracy ma robić — na przykład „Przetłumacz tekst na japoński i hiszpański jednocześnie” — i wybierz **Zbuduj to** (lub naciśnij **⌘↩**). Przepływ otworzy się z asystentem budującym jego kroki. Przejrzyj je i wybierz **Zapisz**, gdy będą wyglądać dobrze. |
+| Zacznij od szablonu | Wybierz **Pusty**, **Zbadaj temat**, **Podsumuj stronę internetową**, **Notatki z filmu na YouTube**, **Napisz i przeczytaj na głos** albo **Przegląd rodzajów kroków** (polecenie powłoki, narzędzie, prompt i agent z dwoma równoległymi zadaniami). Każdy szablon to kompletny przepływ pracy gotowy do uruchomienia od razu. |
+| Zaimportuj plik | Wybierz **Wybierz plik…** albo upuść plik przepływu `.yaml`, `.yml` lub `.json` w dowolnym miejscu okna — na przykład udostępniony przez osobę z zespołu. Zapisuje się jako nowy przepływ pracy, więc nigdy nie nadpisuje istniejącego. Jeśli tytuł pokrywa się z pozycją na liście, otrzymuje nazwę jak kopia (np. „News copy”). Jeśli plik nie jest poprawnym przepływem pracy, okno pozostaje otwarte i podaje przyczynę. |
+| Wklej treść | Wklej kod YAML lub JSON przepływu pracy — na przykład udostępniony na czacie — do pola opisu. Przycisk **Zbuduj to** zmieni się na **Zaimportuj to**, a przepływ utworzy się dokładnie w takiej postaci, jaką wklejono. |
 
 ### Wbudowane przepływy pracy
 
-Przepływy pracy dołączone do Enconvo otwierają się w trybie tylko do odczytu. Aby wprowadzić zmiany, wybierz **Make a copy** i edytuj kopię.
+Przepływy pracy dołączone do Enconvo otwierają się w trybie tylko do odczytu. Aby wprowadzić zmiany, wybierz **Utwórz kopię** i edytuj kopię.
 
 ### Udostępnianie przepływu pracy
 
 Aby udostępnić przepływ pracy lub zachować jego kopię, wybierz przycisk udostępniania (ikona pobierania) w jego wierszu na liście przepływów lub na pasku narzędzi edytora:
 
-- **Export as a YAML file…** zapisuje plik `.yaml` w wybranym miejscu. Zaimportujesz go przez **New workflow** > **Choose file…** na dowolnym Macu.
-- **Copy YAML** kopiuje kod przepływu pracy gotowy do wklejenia na czat lub do pola opisu w oknie **New workflow**, które automatycznie go zaimportuje.
+- **Eksportuj jako plik YAML…** zapisuje plik `.yaml` w wybranym miejscu. Zaimportujesz go przez **Nowy przepływ pracy** > **Wybierz plik…** na dowolnym Macu.
+- **Kopiuj YAML** kopiuje kod przepływu pracy gotowy do wklejenia na czat lub do pola opisu w oknie **Nowy przepływ pracy**, które automatycznie go zaimportuje.
 
 Obie opcje uwzględniają niezapisane jeszcze zmiany, jeśli użyjesz ich z poziomu edytora.
 
-## Budowanie w edytorze Visual
+## Budowanie w edytorze Wizualny
 
-<Frame caption="Edytor Visual pokazuje równoległe zadania, kolejne kroki oraz konfigurację wybranego kroku.">
+<Frame caption="Edytor Wizualny pokazuje równoległe zadania, kolejne kroki oraz konfigurację wybranego kroku.">
   <img src="/images/guides/workflow-visual.jpg" alt="Rzeczywisty graf przepływu pracy Enconvo z dwoma równoległymi zadaniami i inspektorem kroku" />
 </Frame>
 
 Edytor oferuje dwa sposoby przeglądania tego samego przepływu pracy:
 
-- **Visual**: kroki w postaci kart na płótnie z równoległymi zadaniami ułożonymi obok siebie.
-- **Steps**: kroki ułożone w liście od góry do dołu wraz z warunkami, powtórzeniami i krokami równoległymi. Użyj menu **Add** między dwoma krokami, aby wstawić nowy.
+- **Wizualny**: kroki w postaci kart na płótnie z równoległymi zadaniami ułożonymi obok siebie.
+- **Kroki**: kroki ułożone w liście od góry do dołu wraz z warunkami, powtórzeniami i krokami równoległymi. Użyj menu **Dodaj** między dwoma krokami, aby wstawić nowy.
 
-Wybierz **Guide** w nagłówku, aby zobaczyć przystępne wyjaśnienie przepływu pracy w Twoim języku.
+Wybierz **Przewodnik** w nagłówku, aby zobaczyć przystępne wyjaśnienie przepływu pracy w Twoim języku.
 
-1. Wybierz **Visual** na pasku narzędzi edytora.
-2. Użyj **Add step here** między węzłami, aby wstawić krok, albo **Add parallel job**, aby utworzyć osobną gałąź. Lista kroków otwiera się od sekcji **Recently used** z kilkoma ostatnio wybieranymi krokami i narzędziami, dzięki czemu najczęściej dodawane masz pod jednym kliknięciem. Wtyczka z wieloma narzędziami wyświetla pierwszych osiem; wybierz **Show N more**, aby zobaczyć resztę, albo zacznij pisać, aby wyszukać.
-3. Kliknij krok, aby otworzyć jego inspektor. Edytuj jego identyfikator, tytuł i ustawienia wykonawcy, a następnie otwórz **Behavior**, aby zmienić sposób jego uruchamiania.
-4. Kliknij węzeł **Inputs**, aby skonfigurować zadeklarowane wejścia przepływu: nazwę, typ (tekst, liczba, prawda/fałsz, lista lub obiekt), opis, wartość domyślną oraz to, czy uruchomienie wymaga tej wartości. Pod każdą nazwą panel pokazuje, jak kroki odczytują dane wejście (np. `{{ inputs.topic }}`) oraz ile kroków z niego korzysta. Zmiana nazwy wejścia automatycznie aktualizuje te odwołania. Nazwa może zawierać litery, cyfry i podkreślenia, nie może zaczynać się od cyfry ani powtarzać nazwy innego wejścia.
-5. Przejrzyj graf; w trakcie edycji korzystaj z **Undo** i **Redo**.
-6. Po sprawdzeniu zmian kliknij **Save**.
+1. Wybierz **Wizualny** na pasku narzędzi edytora.
+2. Użyj **Dodaj krok tutaj** między węzłami, aby wstawić krok, albo **Dodaj zadanie równoległe**, aby utworzyć osobną gałąź. Lista kroków otwiera się od sekcji **Ostatnio używane** z kilkoma ostatnio wybieranymi krokami i narzędziami, dzięki czemu najczęściej dodawane masz pod jednym kliknięciem. Wtyczka z wieloma narzędziami wyświetla pierwszych osiem; wybierz **Show N more**, aby zobaczyć resztę, albo zacznij pisać, aby wyszukać.
+3. Wybierz krok, aby otworzyć jego inspektor. Edytuj jego ID, tytuł i ustawienia wykonawcy, a następnie otwórz **Zachowanie**, aby zmienić sposób jego uruchamiania.
+4. Wybierz węzeł **Dane wejściowe**, aby skonfigurować zadeklarowane wejścia przepływu: nazwę, typ (tekst, liczba, prawda/fałsz, lista lub obiekt), opis, wartość domyślną oraz to, czy uruchomienie wymaga tej wartości. Pod każdą nazwą panel pokazuje, jak kroki odczytują dane wejście (np. `{{ inputs.topic }}`) oraz ile kroków z niego korzysta. Zmiana nazwy wejścia automatycznie aktualizuje te odwołania. Nazwa może zawierać litery, cyfry i podkreślenia, nie może zaczynać się od cyfry ani powtarzać nazwy innego wejścia.
+5. Przejrzyj graf; w trakcie edycji korzystaj z **Cofnij** i **Ponów**.
+6. Po sprawdzeniu zmian wybierz **Zapisz**.
 
 ### Odczytywanie karty kroku
 
-Każda karta kroku wyświetla nazwę kroku, a pod nią opis jego działania: nazwę narzędzia lub typ kroku oraz początek głównego ustawienia, na przykład *Web Search · ‹topic› news* albo pierwsze słowa promptu. Wartości odczytywane z wejść i wcześniejszych kroków pojawiają się po nazwie w nawiasach ‹ ›. Krok bez nazwy pokazuje swój identyfikator zapisany słowami; najedź na kartę, aby zobaczyć jego dokładny identyfikator.
+Każda karta kroku wyświetla nazwę kroku, a pod nią opis jego działania: nazwę narzędzia lub typ kroku oraz początek głównego ustawienia, na przykład *Wyszukiwanie w sieci · ‹topic› news* albo pierwsze słowa promptu. Wartości odczytywane z wejść i wcześniejszych kroków pojawiają się po nazwie w nawiasach ‹ ›. Krok bez nazwy pokazuje swój identyfikator zapisany słowami; najedź na kartę, aby zobaczyć jego dokładny identyfikator.
 
-Karta kroku narzędziowego pokazuje ikonę jego wtyczki. Małe oznaczenia na karcie sygnalizują sposób działania kroku: tylko gdy spełniony jest warunek, raz dla każdego elementu listy, w pętli, z ponawianiem po błędzie, nawet po niepowodzeniu wcześniejszego kroku albo z pozwoleniem na kontynuację przepływu mimo błędu. Najedź na oznaczenie, aby przeczytać jego znaczenie; zmienisz je w sekcji **Behavior** tego kroku.
+Karta kroku narzędziowego pokazuje ikonę jego wtyczki. Małe oznaczenia na karcie sygnalizują sposób działania kroku: tylko gdy spełniony jest warunek, raz dla każdego elementu listy, w pętli, z ponawianiem po błędzie, nawet po niepowodzeniu wcześniejszego kroku albo z pozwoleniem na kontynuację przepływu mimo błędu. Najedź na oznaczenie, aby przeczytać jego znaczenie; zmienisz je w sekcji **Zachowanie** tego kroku.
 
 ### Wybór kroku
 
@@ -120,57 +120,57 @@ Jeśli nie masz pewności, którego kroku potrzebujesz, wpisz, co krok ma zrobi�
 
 ### Edycja kroku
 
-Inspektor ma karty **Config** i **Output**. Przycisk **Run step** uruchamia wybrany krok — może wykonywać prawdziwe wywołania narzędzi lub polecenia powłoki. Przed uruchomieniem pojedynczego kroku upewnij się, że istnieją wymagane wartości z wcześniejszych kroków.
+Inspektor ma karty **Konfiguracja** i **Dane wyjściowe**. Przycisk **Uruchom krok** uruchamia wybrany krok — może wykonywać prawdziwe wywołania narzędzi lub polecenia powłoki. Przed uruchomieniem pojedynczego kroku upewnij się, że istnieją wymagane wartości z wcześniejszych kroków.
 
-Karta **Config** zaczyna się od pola **Name** (wyświetlanego na karcie kroku) oraz **Step id** (którego używają inne kroki do odczytu wyniku). Sekcja **What it does** wskazuje narzędzie lub rodzaj kroku.
+Karta **Konfiguracja** zaczyna się od pola **Nazwa** (wyświetlanego na karcie kroku) oraz **ID kroku** (którego używają inne kroki do odczytu wyniku). Sekcja **Co robi** wskazuje narzędzie lub rodzaj kroku.
 
-Aby krok robił coś innego, kliknij **Change** i wybierz inne narzędzie lub typ kroku albo opisz pożądane działanie i kliknij **Ask the assistant to change it**:
+Aby krok robił coś innego, wybierz **Zmień** i wybierz inne narzędzie lub typ kroku albo opisz pożądane działanie i wybierz **Ask the assistant to change it**:
 
 - Krok zachowuje swój identyfikator, więc kroki odczytujące jego wynik nadal działają.
 - Zachowuje również zasady uruchamiania: warunek, powtórzenia, ponowienia i zależności.
 - Ustawienia nowego narzędzia zaczynają jako puste. Prompt zamieniony na agenta (albo agent zamieniony na prompt) zachowuje swój tekst, model i schemat wyjścia.
 - Nazwa nadana krokowi przez edytor zmienia się na nazwę nowego narzędzia; nazwa wpisana przez Ciebie zostaje zachowana.
 
-Kliknij **Undo**, aby cofnąć zmianę.
+Wybierz **Cofnij**, aby wrócić.
 
 ### Duplikowanie, zmiana kolejności i wyłączanie kroku
 
-Aby ponownie użyć kroku, wybierz **Duplicate** w inspektorze albo na karcie kroku po najechaniu kursorem. Kopia zachowuje wszystkie ustawienia kroku, pojawia się tuż za oryginałem i otrzymuje kolejny wolny identyfikator, np. `fetch_2`.
+Aby ponownie użyć kroku, wybierz **Duplikuj** w inspektorze albo na karcie kroku po najechaniu kursorem. Kopia zachowuje wszystkie ustawienia kroku, pojawia się tuż za oryginałem i otrzymuje kolejny wolny identyfikator, np. `fetch_2`.
 
-Kroki w zadaniu wykonują się od góry do dołu. Aby zmienić kolejność, przeciągnij kartę kroku w górę lub w dół w ramach tego samego zadania — pozostałe karty rozsuną się, pokazując docelowe miejsce. Możesz też zaznaczyć krok i wybrać **Move up** lub **Move down** w inspektorze albo nacisnąć **⌥↑** lub **⌥↓**. Naciśnij **⌘Z**, aby cofnąć przesunięcie. Jeśli krok znajdzie się powyżej kroku, z którego wyniku korzysta, na jego karcie pojawi się ostrzeżenie, dopóki nie przeniesiesz go z powrotem poniżej.
+Kroki w zadaniu wykonują się od góry do dołu. Aby zmienić kolejność, przeciągnij kartę kroku w górę lub w dół w ramach tego samego zadania — pozostałe karty rozsuną się, pokazując docelowe miejsce. Możesz też zaznaczyć krok i wybrać **Przenieś w górę** lub **Przenieś w dół** w inspektorze albo nacisnąć **⌥↑** lub **⌥↓**. Naciśnij **⌘Z**, aby cofnąć przesunięcie. Jeśli krok znajdzie się powyżej kroku, z którego wyniku korzysta, na jego karcie pojawi się ostrzeżenie, dopóki nie przeniesiesz go z powrotem poniżej.
 
-Aby tymczasowo pominąć krok bez jego usuwania, zaznacz go i wybierz **Turn off step**. Jego karta przygasa i pokazuje etykietę **Off**, uruchomienia go pomijają, a kolejne kroki nadal się wykonują. Wybierz **Turn on step**, aby go przywrócić.
+Aby tymczasowo pominąć krok bez jego usuwania, zaznacz go i wybierz **Wyłącz krok**. Jego karta przygasa i pokazuje etykietę **Wyłączone**, uruchomienia go pomijają, a kolejne kroki nadal się wykonują. Wybierz **Włącz krok**, aby go przywrócić.
 
 ### Praca z wieloma krokami naraz
 
-Aby zmienić kilka kroków jednocześnie, przytrzymaj klawisz ⌘ lub Shift i kliknij ich karty. Pasek u góry płótna pokazuje liczbę zaznaczonych kroków wraz z przyciskami **Turn off** (lub **Turn on**) i **Delete** dla wszystkich naraz. Naciśnij Esc lub kliknij puste miejsce na płótnie, aby wyczyścić zaznaczenie, a **⌘Z**, aby cofnąć.
+Aby zmienić kilka kroków jednocześnie, przytrzymaj klawisz ⌘ lub Shift i kliknij ich karty. Pasek u góry płótna pokazuje liczbę zaznaczonych kroków wraz z przyciskami **Wyłącz** (lub **Włącz**) i **Usuń** dla wszystkich naraz. Naciśnij Esc lub kliknij puste miejsce na płótnie, aby wyczyścić zaznaczenie, a **⌘Z**, aby cofnąć.
 
-Jeśli usunięcie uszkodziłoby inne kroki albo opróżniło zadanie, Enconvo najpierw zapyta o zgodę. Okno potwierdzenia wymienia każdy krok zależny od usuwanych wraz z powodem, na przykład **Uses its output** lub **Waits for it to finish**. Kliknij wybrany krok na liście, aby anulować usuwanie i otworzyć go do wcześniejszej poprawy. To samo dotyczy usuwania pojedynczego kroku.
+Jeśli usunięcie uszkodziłoby inne kroki albo opróżniło zadanie, Enconvo najpierw zapyta o zgodę. Okno potwierdzenia wymienia każdy krok zależny od usuwanych wraz z powodem, na przykład **Korzysta z jego wyniku** lub **Czeka na zakończenie**. Wybierz jeden z nich, aby anulować usuwanie i otworzyć go do wcześniejszej poprawy. To samo dotyczy usuwania pojedynczego kroku.
 
-Aby skopiować kroki, zaznacz jeden lub kilka i naciśnij **⌘C** albo kliknij **Copy** na pasku; **⌘X** wycina kroki. Następnie zaznacz krok, za którym mają się znaleźć, i naciśnij **⌘V**:
+Aby skopiować kroki, zaznacz jeden lub kilka i naciśnij **⌘C** albo wybierz **Kopiuj** na pasku; **⌘X** wycina kroki. Następnie zaznacz krok, za którym mają się znaleźć, i naciśnij **⌘V**:
 
 - Kopie trafiają bezpośrednio za zaznaczony krok (albo na koniec zadania, jeśli zaznaczono zadanie) i zachowują swoje ustawienia.
 - Kopia, której identyfikator jest już zajęty, dostaje nowy, np. `fetch_2`, a wklejone kroki odczytujące wyniki od siebie nawzajem automatycznie dopasowują się do nowych nazw.
 - W ten sam sposób wkleisz kroki do innego przepływu pracy, a **⌘V** obsługuje również listę kroków YAML lub JSON skopiowaną z pliku przepływu.
 
-Po usunięciu lub wklejeniu kroków pojawia się powiadomienie z informacją o zmianie; wybierz w nim Undo, aby ją cofnąć.
+Po usunięciu lub wklejeniu kroków pojawia się powiadomienie z informacją o zmianie; wybierz w nim Cofnij, aby ją cofnąć.
 
 ### Wyszukiwanie, powiększanie, zapisywanie i uruchamianie
 
 - Aby szybko przeskoczyć do kroku w dużym przepływie pracy, naciśnij **⌘F** lub wybierz przycisk wyszukiwania na płótnie, wpisz fragment nazwy kroku, identyfikatora, narzędzia lub tekstu i wybierz wynik. Krok zostanie zaznaczony i wyśrodkowany na widoku.
 - Korzystaj z kontrolek powiększenia w prawym dolnym rogu płótna. Kliknij wartość powiększenia, aby wrócić do 100%.
-- Wybierz **Find step** albo naciśnij **⌘F** na płótnie i wpisz fragment nazwy kroku, aby go zaznaczyć i przewinąć do niego widok. Działa to również we wbudowanych przepływach tylko do odczytu.
-- Naciśnij **⌘S**, aby zapisać z dowolnego miejsca w edytorze — w widoku Visual i YAML, nawet podczas pisania w ustawieniach kroku.
-- Naciśnij **⌘↩**, aby uruchomić przepływ pracy (jeśli zawiera zmiany, najpierw zostanie zapisany). W edytorze YAML, panelu asystenta i innych polach wielowierszowych kliknij zamiast tego **Run**.
-- W trakcie działania przycisk **Run** zmienia się w **Stop**. Po jego kliknięciu wyświetla **Stopping…**, dopóki uruchomienie się nie zatrzyma.
+- Wybierz **Znajdź krok** albo naciśnij **⌘F** na płótnie i wpisz fragment nazwy kroku, aby go zaznaczyć i przewinąć do niego widok. Działa to również we wbudowanych przepływach tylko do odczytu.
+- Naciśnij **⌘S**, aby zapisać z dowolnego miejsca w edytorze — w widoku Wizualny i YAML, nawet podczas pisania w ustawieniach kroku.
+- Naciśnij **⌘↩**, aby uruchomić przepływ pracy (jeśli zawiera zmiany, najpierw zostanie zapisany). W edytorze YAML, panelu asystenta i innych polach wielowierszowych wybierz zamiast tego **Uruchom**.
+- W trakcie działania przycisk **Uruchom** zmienia się w **Zatrzymaj**. Po jego wybraniu wyświetla **Zatrzymywanie…**, dopóki uruchomienie się nie zatrzyma.
 
-Jeśli przepływ pracy zawiera błąd — na przykład krok z pustym promptem albo brakujący opis — Save i Run zatrzymują się i wskazują, co naprawić. Wybierz **Show**, aby przejść bezpośrednio do kroku albo tytułu i opisu przepływu. Kroki z błędami mają czerwony znacznik na karcie; najedź na niego, aby przeczytać opis problemu. W widoku YAML kliknij **Validate**, aby sprawdzić cały dokument.
+Jeśli przepływ pracy zawiera błąd — na przykład krok z pustym promptem albo brakujący opis — Zapisz i Uruchom zatrzymują się i wskazują, co naprawić. Wybierz **Pokaż**, aby otworzyć krok albo tytuł i opis przepływu. Kroki z błędami mają czerwony znacznik na karcie; najedź na niego, aby przeczytać opis problemu. W widoku YAML wybierz **Sprawdź poprawność**, aby sprawdzić cały dokument.
 
 ### Niezapisane zmiany
 
-Gdy przepływ pracy ma niezapisane zmiany, w nagłówku edytora widać etykietę **Unsaved**. Kliknij ją, aby zobaczyć wiersze YAML dodane i usunięte od ostatniego zapisu, albo wybierz **Discard changes**, aby wrócić do zapisanej wersji; w edytorze Visual **⌘Z** przywraca Twoje zmiany. Przy powrocie do listy przepływów pracy z niezapisanymi zmianami wybierz **Save and leave**, **Discard** albo **Keep editing**.
+Gdy przepływ pracy ma niezapisane zmiany, w nagłówku edytora widać etykietę **Niezapisane**. Wybierz ją, aby zobaczyć wiersze YAML dodane i usunięte od ostatniego zapisu, i wybierz **Odrzuć zmiany**, aby wrócić do zapisanej wersji; w edytorze Wizualny **⌘Z** przywraca Twoje zmiany. Jeśli wrócisz do listy przepływów pracy z niezapisanymi zmianami, wybierz **Zapisz i wyjdź**, **Odrzuć** albo **Kontynuuj edycję**.
 
-Niezapisane zmiany przechowują się również lokalnie na tym Macu podczas edycji. Jeśli okno zamknie się lub przeładuje przed zapisaniem, ponowne otwarcie przepływu wyświetli u góry pasek z opcjami **Restore** (przywraca Twoje zmiany jako jeden krok możliwy do cofnięcia) albo **Discard**. Przywracanie pojawia się wyłącznie wtedy, gdy zapisany przepływ nie zmienił się w międzyczasie. Na liście przepływów pracy taki element ma tag **Unsaved changes**, a jego usunięcie kasuje także te zmiany.
+Niezapisane zmiany przechowują się również lokalnie na tym Macu podczas edycji. Jeśli okno zamknie się lub przeładuje przed zapisaniem, ponowne otwarcie przepływu wyświetli u góry pasek z opcjami **Przywróć** (przywraca Twoje zmiany jako jeden krok możliwy do cofnięcia) albo **Odrzuć**. Przywracanie pojawia się wyłącznie wtedy, gdy zapisany przepływ nie zmienił się w międzyczasie. Na liście przepływów pracy taki element ma tag **Niezapisane zmiany**, a jego usunięcie kasuje także te zmiany.
 
 ### Skróty klawiszowe na płótnie
 
@@ -188,64 +188,64 @@ Niezapisane zmiany przechowują się również lokalnie na tym Macu podczas edyc
 | **⌘0** | Dopasowanie całego przepływu do widoku |
 | **?** | Wyświetlenie wszystkich skrótów płótna |
 
-Listę wszystkich skrótów płótna otworzysz także przyciskiem klawiatury obok **Add parallel job**.
+Listę wszystkich skrótów płótna otworzysz także przyciskiem klawiatury obok **Dodaj zadanie równoległe**.
 
 ## Zachowanie kroku
 
-Sekcja **Behavior** w inspektorze pozwala ustawić sposób działania kroku bez edycji kodu YAML. Jej nagłówek podsumowuje wprowadzone zmiany — na przykład *Only if… · Retries 2×* — albo pokazuje **Default**.
+Sekcja **Zachowanie** w inspektorze pozwala ustawić sposób działania kroku bez edycji kodu YAML. Jej nagłówek podsumowuje wprowadzone zmiany — na przykład *Tylko jeśli… · Ponowne próby 2×* — albo pokazuje **Domyślne**.
 
 | Ustawienie | Opcje | Generowany YAML |
 |---|---|---|
-| **Runs** | Za każdym razem; tylko gdy warunek jest prawdziwy; w przeciwnym razie, gdy warunek wcześniejszego kroku jest fałszywy. Opcja **Run even if earlier steps fail or are skipped** sprawia, że krok wykona się również po błędzie na wcześniejszym etapie. | `if`, `else_of`, `run_when` |
-| **Repeats** | Raz; raz dla każdego elementu listy; w rundach aż do spełnienia warunku, maksymalnie przez zadaną liczbę rund | `foreach`, `loop` |
-| **If it fails** | Zatrzymanie przepływu pracy albo kontynuacja, by wykonały się kolejne kroki. **Retries** ponawia krok, zanim zostanie uznany za nieudany, z opcjonalną przerwą między próbami. | `required: false`, `retries` |
-| **Waits for** | Poprzedni krok; nic (startuje od razu); albo wybrane przez Ciebie wcześniejsze kroki i kroki z innych zadań | `needs` |
+| **Uruchomienia** | Za każdym razem; tylko gdy warunek jest prawdziwy; w przeciwnym razie, gdy warunek wcześniejszego kroku jest fałszywy. Opcja **Uruchom nawet wtedy, gdy wcześniejsze kroki zawiodą lub zostaną pominięte** sprawia, że krok wykona się również po błędzie na wcześniejszym etapie. | `if`, `else_of`, `run_when` |
+| **Powtórzenia** | Raz; raz dla każdego elementu listy; w rundach aż do spełnienia warunku, maksymalnie przez zadaną liczbę rund | `foreach`, `loop` |
+| **Jeśli się nie powiedzie** | Zatrzymanie przepływu pracy albo kontynuacja, by wykonały się kolejne kroki. **Ponowne próby** ponawia krok, zanim zostanie uznany za nieudany, z opcjonalną przerwą między próbami. | `required: false`, `retries` |
+| **Czeka na** | Poprzedni krok; nic (startuje od razu); albo wybrane przez Ciebie wcześniejsze kroki i kroki z innych zadań | `needs` |
 
-Pole **Output schema** przyjmuje opcjonalny schemat JSON Schema dla wyniku ustrukturyzowanego. Ponowny wybór wartości domyślnej usuwa dane ustawienie z YAML. Szczegółowy opis każdego ustawienia znajdziesz w przewodniku [Zaawansowane przepływy pracy](/pl/workflows/advanced-workflows).
+Pole **Schemat wyjściowy** przyjmuje opcjonalny schemat JSON Schema dla wyniku ustrukturyzowanego. Ponowny wybór wartości domyślnej usuwa dane ustawienie z YAML. Szczegółowy opis każdego ustawienia znajdziesz w przewodniku [Zaawansowane przepływy pracy](/pl/workflows/advanced-workflows).
 
 ## Korzystanie z asystenta edycji
 
-Wybierz **Assistant** na pasku narzędzi edytora, aby otworzyć panel asystenta obok płótna, a następnie opisz, czego potrzebujesz — na przykład: „Dodaj krok promptu podsumowujący poprzedni wynik.” W nowym, pustym przepływie możesz opisać cały proces naraz, na przykład: „Codziennie rano pobierz najpopularniejsze wpisy z Hacker News i je podsumuj.” Naciśnij Return, aby wysłać, i **⇧↩**, aby przejść do nowego wiersza; model wybierzesz pod polem wprowadzania.
+Wybierz **Asystent** na pasku narzędzi edytora, aby otworzyć panel asystenta obok płótna, a następnie opisz, czego potrzebujesz — na przykład: „Dodaj krok promptu podsumowujący poprzedni wynik.” W nowym, pustym przepływie możesz opisać cały proces naraz, na przykład: „Codziennie rano pobierz najpopularniejsze wpisy z Hacker News i je podsumuj.” Naciśnij Return, aby wysłać, i **⇧↩**, aby przejść do nowego wiersza; model wybierzesz pod polem wprowadzania.
 
-Podczas pracy asystenta panel pokazuje, co aktualnie robi — na przykład odczytuje przepływ, sprawdza parametry narzędzia lub wprowadza zmiany — a płótno aktualizuje się na bieżąco. Do zakończenia odpowiedzi płótno pozostaje tylko do odczytu; kliknij **Stop**, aby przerwać wcześniej.
+Podczas pracy asystenta panel pokazuje, co aktualnie robi — na przykład odczytuje przepływ, sprawdza parametry narzędzia lub wprowadza zmiany — a płótno aktualizuje się na bieżąco. Do zakończenia odpowiedzi płótno pozostaje tylko do odczytu; wybierz **Zatrzymaj**, aby przerwać wcześniej.
 
 ### Wysyłanie kolejnych wiadomości podczas pracy
 
 Nie musisz czekać na zakończenie odpowiedzi, aby poprosić o coś jeszcze. Naciśnij Return w trakcie pracy asystenta, a Twoja wiadomość trafi do kolejki nad polem wprowadzania. Wiadomości w kolejce wysyłają się po kolei po zakończeniu każdej odpowiedzi.
 
 - Przeciągnij zakolejkowaną wiadomość, aby zmienić jej kolejność, użyj jej menu **⋯**, aby ją edytować, albo kliknij ikonę kosza, aby ją usunąć.
-- Jeśli klikniesz **Stop** albo odpowiedź zakończy się błędem, kolejka dostaje status **Parked** i nic więcej nie wysyła się samo. Gdy zechcesz kontynuować, kliknij **Send** przy zakolejkowanej wiadomości.
-- Gdy wiadomość nie może czekać — na przykład zawiera poprawkę do tego, co asystent właśnie robi — naciśnij **⌘↩** zamiast Return albo kliknij **Send now** przy wiadomości w kolejce. Bieżąca odpowiedź zatrzyma się (zachowując już wprowadzone zmiany) ze statusem **Interrupted**, a Twoja wiadomość zostanie wysłana od razu. Pozostała kolejka nie przechodzi w stan wstrzymania i wysyła się po niej w ustalonej kolejności.
+- Jeśli wybierzesz **Zatrzymaj** albo odpowiedź zakończy się błędem, kolejka dostaje status **Odłożone** i nic więcej nie wysyła się samo. Gdy zechcesz kontynuować, wybierz **Wyślij** przy zakolejkowanej wiadomości.
+- Gdy wiadomość nie może czekać — na przykład zawiera poprawkę do tego, co asystent właśnie robi — naciśnij **⌘↩** zamiast Return albo wybierz **Wyślij teraz** przy wiadomości w kolejce. Bieżąca odpowiedź zatrzyma się (zachowując już wprowadzone zmiany) ze statusem **Przerwano**, a Twoja wiadomość zostanie wysłana od razu. Pozostała kolejka nie przechodzi w stan wstrzymania i wysyła się po niej w ustalonej kolejności.
 
 ### Przegląd wprowadzonych zmian
 
-Każda odpowiedź modyfikująca przepływ kończy się kartą z listą kroków dodanych, zmienionych i usuniętych. Po zakończeniu odpowiedzi dodane kroki otrzymują na płótnie etykietę **Added**, a zmienione — **Edited**, dzięki czemu od razu widzisz, co przejrzeć. Etykiety znikają po zapisaniu, cofnięciu lub przywróceniu odpowiedzi.
+Każda odpowiedź modyfikująca przepływ kończy się kartą z listą kroków dodanych, zmienionych i usuniętych. Po zakończeniu odpowiedzi dodane kroki otrzymują na płótnie etykietę **Dodano**, a zmienione — **Edytowano**, dzięki czemu od razu widzisz, co przejrzeć. Etykiety znikają po zapisaniu, cofnięciu lub przywróceniu odpowiedzi.
 
 - Kliknij krok na karcie, aby zaznaczyć go na płótnie i przewinąć do niego widok. Identyfikatory kroków wymienione w treści odpowiedzi asystenta, takie jak `summarize`, działają tak samo.
-- Kliknij **Run** na karcie odpowiedzi, aby od razu wypróbować ostatnią zmianę asystenta. Działa to tak samo jak **Run** na pasku narzędzi — w razie potrzeby najpierw pyta o dane wejściowe.
-- Kliknij **Revert** na ostatniej karcie, aby cofnąć przepływ pracy do stanu sprzed tej odpowiedzi. **Undo** (**⌘Z**) również cofa całą odpowiedź w jednym kroku.
+- Wybierz **Uruchom** na karcie odpowiedzi, aby od razu wypróbować ostatnią zmianę asystenta. Działa to tak samo jak **Uruchom** na pasku narzędzi — w razie potrzeby najpierw pyta o dane wejściowe.
+- Wybierz **Cofnij** na ostatniej karcie, aby cofnąć przepływ pracy do stanu sprzed tej odpowiedzi. **Cofnij** (**⌘Z**) również cofa całą odpowiedź w jednym kroku.
 
-Jeśli odpowiedź sprawi, że przepływ będzie niepoprawny, edytor przełączy się na YAML i wyświetli błędy. Popraw je ręcznie albo poproś asystenta o ich naprawienie. Zmiany asystenta pozostają niezapisane, dopóki nie klikniesz **Save**.
+Jeśli odpowiedź sprawi, że przepływ będzie niepoprawny, edytor przełączy się na YAML i wyświetli błędy. Popraw je ręcznie albo poproś asystenta o ich naprawienie. Zmiany asystenta pozostają niezapisane, dopóki nie wybierzesz **Zapisz**.
 
 ### Wskazywanie konkretnego kroku lub wyniku
 
-- Aby zapytać o jeden krok, zaznacz go na płótnie i wybierz **Ask Assistant** w jego inspektorze. Krok zostanie załączony do następnej wiadomości, więc polecenie „zrób to bardziej niezawodnie” będzie dotyczyć właśnie jego.
-- Gdy krok zawiedzie podczas uruchomienia, wybierz **Fix with Assistant** w podsumowaniu uruchomienia lub na karcie **Output** kroku. Wiadomość automatycznie zawiera krok i jego błąd, bez potrzeby kopiowania treści błędu.
-- Aby zapytać o fragment wyniku kroku, zaznacz tekst na karcie **Output** i wybierz **Ask Assistant** pod zaznaczeniem. Fragment pojawi się jako cytat nad polem wiadomości i trafi do asystenta razem z kolejnym pytaniem, dzięki czemu możesz zapytać o jego znaczenie lub sposób zmiany kroku.
+- Aby zapytać o jeden krok, zaznacz go na płótnie i wybierz **Zapytaj asystenta** w jego inspektorze. Krok zostanie załączony do następnej wiadomości, więc polecenie „zrób to bardziej niezawodnie” będzie dotyczyć właśnie jego.
+- Gdy krok zawiedzie podczas uruchomienia, wybierz **Napraw z Asystentem** w podsumowaniu uruchomienia lub na karcie **Dane wyjściowe** kroku. Wiadomość automatycznie zawiera krok i jego błąd, bez potrzeby kopiowania treści błędu.
+- Aby zapytać o fragment wyniku kroku, zaznacz tekst na karcie **Dane wyjściowe** i wybierz **Zapytaj asystenta** pod zaznaczeniem. Fragment pojawi się jako cytat nad polem wiadomości i trafi do asystenta razem z kolejnym pytaniem, dzięki czemu możesz zapytać o jego znaczenie lub sposób zmiany kroku.
 
 ### Czaty i stałe instrukcje
 
-Kliknij **New chat** u góry panelu, aby zacząć od nowa — poprzedni czat zostaje na liście. Kliknij nazwę czatu u góry panelu, aby przełączyć się na wcześniejszy czat dotyczący tego samego przepływu pracy albo usunąć wybrany wątek. Zapisany przepływ pracy przechowuje ostatnie dziesięć czatów w tej przeglądarce.
+Wybierz **Nowy czat** u góry panelu, aby zacząć od nowa — poprzedni czat zostaje na liście. Kliknij nazwę czatu u góry panelu, aby przełączyć się na wcześniejszy czat dotyczący tego samego przepływu pracy albo usunąć wybrany wątek. Zapisany przepływ pracy przechowuje ostatnie dziesięć czatów w tej przeglądarce.
 
-Aby ustawić domyślne zasady, których asystent ma zawsze przestrzegać, wybierz **Settings** (ikona suwaków) u góry panelu i wpisz je w polu **Instructions** — na przykład „Zapisuj pliki w ~/Downloads.”, „Używaj anthropic/claude-haiku-4-5 dla kroków promptu.” albo „Odpowiadaj po chińsku.” Naciśnij **⌘↩** lub kliknij **Save**. Instrukcje obowiązują w każdym przepływie budowanym lub edytowanym przez asystenta, a kropka na ikonie Settings wskazuje, że są aktywne. Aby przestać z nich korzystać, wyczyść pole i zapisz.
+Aby ustawić domyślne zasady, których asystent ma zawsze przestrzegać, wybierz **Ustawienia** (ikona suwaków) u góry panelu i wpisz je w polu **Instrukcje** — na przykład „Zapisuj pliki w ~/Downloads.”, „Używaj anthropic/claude-haiku-4-5 dla kroków promptu.” albo „Odpowiadaj po chińsku.” Naciśnij **⌘↩** lub wybierz **Zapisz**. Instrukcje obowiązują w każdym przepływie budowanym lub edytowanym przez asystenta, a kropka na ikonie Ustawienia wskazuje, że są aktywne. Aby przestać z nich korzystać, wyczyść pole i zapisz.
 
 ## Uruchamianie i sprawdzanie wyników
 
-1. Wybierz **Inputs** i uzupełnij wartości dla tego uruchomienia.
+1. Wybierz **Dane wejściowe** i uzupełnij wartości dla tego uruchomienia.
 2. Zweryfikuj definicję i sprawdź wszystkie polecenia oraz wywołania narzędzi.
-3. Kliknij **Run** i obserwuj status kroków na grafie.
-4. Otwórz kartę **Output** wybranego kroku, aby sprawdzić jego wynik lub błąd. Po zakończeniu uruchomienia każda karta kroku pokazuje również pierwszy wiersz wyniku (lub przyczynę błędu) zamiast opisu; kliknięcie tego wiersza otwiera kartę **Output**. Kliknij **Copy** na karcie **Output**, aby skopiować wynik kroku — lub komunikat błędu, jeśli nic nie zwrócono — na przykład do wklejenia na czat lub do dokumentu.
-5. Otwórz **Runs**, aby przejrzeć poprzednie uruchomienia.
+3. Wybierz **Uruchom** i obserwuj status kroków na grafie.
+4. Otwórz kartę **Dane wyjściowe** wybranego kroku, aby sprawdzić jego wynik lub błąd. Po zakończeniu uruchomienia każda karta kroku pokazuje również pierwszy wiersz wyniku (lub przyczynę błędu) zamiast opisu; kliknięcie tego wiersza otwiera kartę **Dane wyjściowe**. Wybierz **Kopiuj** na karcie **Dane wyjściowe**, aby skopiować wynik kroku — lub komunikat błędu, jeśli nic nie zwrócono — na przykład do wklejenia na czat lub do dokumentu.
+5. Otwórz **Uruchomienia**, aby przejrzeć poprzednie uruchomienia.
 6. Zapisz przepływ pracy, gdy jego definicja będzie gotowa.
 
 <Warning>
@@ -254,50 +254,50 @@ Uruchomienie może zużywać kredyty dostawcy lub modyfikować zewnętrzne dane 
 
 ### Dane wejściowe uruchomienia
 
-Przycisk **Inputs** na pasku narzędzi otwiera formularz z jednym polem dla każdego wejścia zadeklarowanego przez przepływ pracy — wraz z jego typem, opisem i wartością domyślną:
+Przycisk **Dane wejściowe** na pasku narzędzi otwiera formularz z jednym polem dla każdego wejścia zadeklarowanego przez przepływ pracy — wraz z jego typem, opisem i wartością domyślną:
 
 - Pozostaw pole puste, aby użyć jego wartości domyślnej. Listy i obiekty przyjmują format JSON, na przykład `["a", "b"]`.
-- Pole oznaczone jako **Required** bez wartości domyślnej wymaga wpisania wartości. Jeśli jest puste albo wartość ma zły typ, **Run** zatrzymuje się przed zapisaniem i uruchomieniem oraz wskazuje pole do poprawy.
+- Pole oznaczone jako **Wymagane** bez wartości domyślnej wymaga wpisania wartości. Jeśli jest puste albo wartość ma zły typ, **Uruchom** zatrzymuje się przed zapisaniem i uruchomieniem oraz wskazuje pole do poprawy.
 - Naciśnij **⌘↩** w polu formularza, aby uruchomić przepływ.
-- Formularz zaczyna od wartości użytych przy ostatnim uruchomieniu tego przepływu w Enconvo. Kliknij **Clear**, aby wyczyścić wszystkie pola naraz i wrócić do wartości domyślnych. Zmiana nazwy wejścia zachowuje wpisaną dla niego wartość.
-- Gdy na płótnie wyświetlany jest wynik wcześniejszego uruchomienia z **Recent runs**, wybierz **Use that run’s values**, aby wypełnić formularz tamtymi danymi wejściowymi i uruchomić go ponownie w tej samej postaci lub ze zmianą.
-- Puste pole wyświetla wartość domyślną na szaro. Aby zmodyfikować długą wartość domyślną bez przepisywania jej od zera, kliknij **Edit default** obok pola, a następnie ją edytuj.
-- W edytorze Visual wybierz **Edit inputs**, aby zmienić listę wejść przepływu. Jeśli usuwane wejście jest wciąż używane przez kroki, Enconvo wskaże je i zapyta przed usunięciem. Wybierz **Edit as JSON**, aby wpisać wejścia jako jeden obiekt JSON — łącznie z kluczami niezadeklarowanymi w przepływie. **Use form** wraca do formularza.
+- Formularz zaczyna od wartości użytych przy ostatnim uruchomieniu tego przepływu w Enconvo. Wybierz **Wyczyść**, aby wyczyścić wszystkie pola naraz i wrócić do wartości domyślnych. Zmiana nazwy wejścia zachowuje wpisaną dla niego wartość.
+- Gdy na płótnie wyświetlany jest wynik wcześniejszego uruchomienia z **Ostatnie uruchomienia**, wybierz **Użyj wartości z tamtego uruchomienia**, aby wypełnić formularz tamtymi danymi wejściowymi i uruchomić go ponownie w tej samej postaci lub ze zmianą.
+- Puste pole wyświetla wartość domyślną na szaro. Aby zmodyfikować długą wartość domyślną bez przepisywania jej od zera, wybierz **Edytuj domyślne** obok pola, a następnie ją edytuj.
+- W edytorze Wizualny wybierz **Edytuj dane wejściowe**, aby zmienić listę wejść przepływu. Jeśli usuwane wejście jest wciąż używane przez kroki, Enconvo wskaże je i zapyta przed usunięciem. Wybierz **Edytuj jako JSON**, aby wpisać wejścia jako jeden obiekt JSON — łącznie z kluczami niezadeklarowanymi w przepływie. **Użyj formularza** wraca do formularza.
 
 ### Po zakończeniu uruchomienia
 
 Po zakończeniu uruchomienia u dołu płótna pojawia się podsumowanie:
 
-- Jeśli jakiś krok zawiódł, podsumowanie wskazuje go i wyświetla konkretny wiersz błędu opisujący problem, na przykład `command not found: datex`, zamiast samego kodu wyjścia. Kliknij **Show error**, aby otworzyć kartę **Output** tego kroku i wyśrodkować go na płótnie.
-- Kliknij **Fix with Assistant**, aby przekazać nieudany krok i błąd asystentowi. Rozpocznie on odpowiedź od przyczyny, a następnie naprawi krok. Jeśli przyczyna leży poza przepływem — np. brak klucza API, błąd sieci lub brakujący plik — podpowie, co zmienić, zamiast edytować przepływ. Ten sam przycisk **Fix with Assistant** znajduje się na karcie **Output** nieudanego kroku.
-- Kliknij **Resume**, aby wznowić nieudane lub zatrzymane uruchomienie. Kroki już ukończone zachowują swoje wyniki, a nieudany krok oraz wszystko po nim uruchamiają się ponownie. Jeśli po uruchomieniu zedytowano któryś krok, on i kolejne kroki też zostaną wykonane ponownie. Zmiana danych wejściowych uruchamia cały przepływ od początku. Przycisk **Resume** jest również dostępny obok **Run** na pasku narzędzi do czasu rozpoczęcia kolejnego uruchomienia.
-- Po poprawnym uruchomieniu wybierz **Show output**, aby zobaczyć wynik ostatniego kroku. Podsumowanie znika po kilku sekundach, o ile nic nie wymaga Twojej uwagi; kliknij **×**, aby zamknąć je wcześniej.
+- Jeśli jakiś krok zawiódł, podsumowanie wskazuje go i wyświetla konkretny wiersz błędu opisujący problem, na przykład `command not found: datex`, zamiast samego kodu wyjścia. Wybierz **Pokaż błąd**, aby otworzyć kartę **Dane wyjściowe** tego kroku i wyśrodkować go na płótnie.
+- Wybierz **Napraw z Asystentem**, aby przekazać nieudany krok i błąd asystentowi. Rozpocznie on odpowiedź od przyczyny, a następnie naprawi krok. Jeśli przyczyna leży poza przepływem — np. brak klucza API, błąd sieci lub brakujący plik — podpowie, co zmienić, zamiast edytować przepływ. Ten sam przycisk **Napraw z Asystentem** znajduje się na karcie **Dane wyjściowe** nieudanego kroku.
+- Wybierz **Wznów**, aby wznowić nieudane lub zatrzymane uruchomienie. Kroki już ukończone zachowują swoje wyniki, a nieudany krok oraz wszystko po nim uruchamiają się ponownie. Jeśli po uruchomieniu zedytowano któryś krok, on i kolejne kroki też zostaną wykonane ponownie. Zmiana danych wejściowych uruchamia cały przepływ od początku. Przycisk **Wznów** jest również dostępny obok **Uruchom** na pasku narzędzi do czasu rozpoczęcia kolejnego uruchomienia.
+- Po poprawnym uruchomieniu wybierz **Pokaż wynik**, aby zobaczyć wynik ostatniego kroku. Podsumowanie znika po kilku sekundach, o ile nic nie wymaga Twojej uwagi; kliknij **×**, aby zamknąć je wcześniej.
 
 ### Ostatnie uruchomienia
 
-Sekcja **Recent runs** wyświetla wcześniejsze uruchomienia przepływu od najnowszych. Każdy wiersz pokazuje:
+Sekcja **Ostatnie uruchomienia** wyświetla wcześniejsze uruchomienia przepływu od najnowszych. Każdy wiersz pokazuje:
 
 - czy uruchomienie zakończyło się sukcesem, błędem czy nadal trwa;
 - kiedy się rozpoczęło i jak długo trwało;
-- czy uruchomił je harmonogram (**Scheduled**) czy czat (**From chat**);
+- czy uruchomił je harmonogram (**Zaplanowane**) czy czat (**Z czatu**);
 - dane wejściowe uruchomienia (najedź kursorem, aby zobaczyć wszystkie) oraz komunikat błędu w razie niepowodzenia.
 
-Uruchomienie aktualnie widoczne na płótnie jest oznaczone jako **Showing**. Kliknij wiersz, aby wyświetlić wyniki kroków tamtego uruchomienia na płótnie. Gdy część uruchomień zakończyła się błędem, kliknij **Failed** nad listą, aby zobaczyć tylko nieudane, oraz **All runs**, aby wrócić do wszystkich.
+Uruchomienie aktualnie widoczne na płótnie jest oznaczone jako **Wyświetlanie**. Kliknij wiersz, aby wyświetlić wyniki kroków tamtego uruchomienia na płótnie. Gdy część uruchomień zakończyła się błędem, wybierz **Niepowodzenie** nad listą, aby zobaczyć tylko nieudane, oraz **Wszystkie uruchomienia**, aby wrócić do wszystkich.
 
 ### Uruchamianie według harmonogramu
 
-Sekcja **Schedule** u góry panelu Runs pokazuje automatyzacje uruchamiające ten przepływ wraz z czasem następnego uruchomienia i przekazywanymi danymi wejściowymi.
+Sekcja **Harmonogram** u góry panelu Uruchomienia pokazuje automatyzacje uruchamiające ten przepływ wraz z czasem następnego uruchomienia i przekazywanymi danymi wejściowymi.
 
-- Gdy ostatnie uruchomienie automatyzacji nie powiodło się, najedź na **Last run failed**, aby poznać przyczynę, albo kliknij ten napis, aby otworzyć tamto uruchomienie na płótnie i sprawdzić, który krok zawiódł.
+- Gdy ostatnie uruchomienie automatyzacji nie powiodło się, najedź na **Ostatnie uruchomienie nie powiodło się**, aby poznać przyczynę, albo kliknij ten napis, aby otworzyć tamto uruchomienie na płótnie i sprawdzić, który krok zawiódł.
 - Włączaj lub wyłączaj automatyzację jej przełącznikiem albo kliknij ikonę ołówka, aby zmienić harmonogram.
-- Wybierz **Add schedule**, aby otworzyć formularz na miejscu z już wybranym bieżącym przepływem i danymi wypełnionymi z **Run inputs**.
-- Kliknij **Delete** przy harmonogramie, aby usunąć daną automatyzację.
+- Wybierz **Dodaj harmonogram**, aby otworzyć formularz na miejscu z już wybranym bieżącym przepływem i danymi wypełnionymi z **Dane wejściowe wykonania**.
+- Wybierz **Usuń** przy harmonogramie, aby usunąć daną automatyzację.
 
-Zaplanowane uruchomienia korzystają z zapisanej wersji przepływu, dlatego zapisz swoje zmiany przed kolejnym uruchomieniem. Wszystkie automatyzacje znajdziesz również w sekcji **Automations** na pasku bocznym okna Chat Window — zobacz [Automatyzacje](/pl/workflows/scheduled-jobs).
+Zaplanowane uruchomienia korzystają z zapisanej wersji przepływu, dlatego zapisz swoje zmiany przed kolejnym uruchomieniem. Wszystkie automatyzacje znajdziesz również w sekcji **Automatyzacje** na pasku bocznym Okna czatu — zobacz [Automatyzacje](/pl/workflows/scheduled-jobs).
 
 ## Edycja pliku YAML
 
-Zapisywanie umieszcza przepływ pracy w pliku `~/.enconvo/workflows/<id>.yaml`. Wybierz **YAML**, aby pracować z tym samym dokumentem w formie kodu źródłowego. Edytor weryfikuje składnię podczas pisania: błąd podaje numer wiersza i kolumny, a ostrzeżenie zaznacza pola, które nic nie robią. Wskaźnik **Valid** lub **Invalid** oraz przycisk **Validate** sprawdzają cały dokument. W identyfikatorach zadań i kroków używaj liter, cyfr oraz podkreśleń, zaczynając od litery lub podkreślenia. Po powrocie do widoku **Visual** skrót **⌘Z** cofa Twoje edycje YAML w jednym kroku.
+Zapisywanie umieszcza przepływ pracy w pliku `~/.enconvo/workflows/<id>.yaml`. Wybierz **YAML**, aby pracować z tym samym dokumentem w formie kodu źródłowego. Edytor weryfikuje składnię podczas pisania: błąd podaje numer wiersza i kolumny, a ostrzeżenie zaznacza pola, które nic nie robią. Wskaźnik **Prawidłowy** lub **Nieprawidłowe** oraz przycisk **Sprawdź poprawność** sprawdzają cały dokument. W identyfikatorach zadań i kroków używaj liter, cyfr oraz podkreśleń, zaczynając od litery lub podkreślenia. Po powrocie do widoku **Wizualny** skrót **⌘Z** cofa Twoje edycje YAML w jednym kroku.
 
 ```yaml
 version: agent-workflow/v1
@@ -318,7 +318,7 @@ jobs:
         value: "Result: {{ steps.greeting.output }}"
 ```
 
-Uruchom ten przykład, wpisując `Ada` w polu **name** w sekcji **Inputs**. Ostatni krok wygeneruje `Result: Hello, Ada!`.
+Uruchom ten przykład, wpisując `Ada` w polu **name** w sekcji **Dane wejściowe**. Ostatni krok wygeneruje `Result: Hello, Ada!`.
 
 ## Odwoływanie się do wcześniejszych wyników
 
@@ -330,11 +330,11 @@ Uruchom ten przykład, wpisując `Ada` w polu **name** w sekcji **Inputs**. Osta
 | `{{ item }}` oraz `{{ index }}` | Bieżący element i indeks w pętli `foreach` |
 | `{{ round }}` oraz `{{ last }}` | Numer rundy i poprzedni wynik w pętli |
 
-Dodaj `needs` na poziomie zadania, zanim odczytasz wynik innego zadania. Zamiast zakładać, że każde narzędzie zwraca te same pola, sprawdzaj wyniki narzędzi na karcie **Output**.
+Dodaj `needs` na poziomie zadania, zanim odczytasz wynik innego zadania. Zamiast zakładać, że każde narzędzie zwraca te same pola, sprawdzaj wyniki narzędzi na karcie **Dane wyjściowe**.
 
 ### Wstawianie wartości bez wpisywania ręcznego
 
-W edytorze Visual nie musisz wpisywać tych wyrażeń ręcznie. Wybierz **Insert value** (przycisk `{x}` po prawej stronie pola kroku — np. promptu, polecenia, parametru narzędzia lub warunku), aby zobaczyć listę dostępnych wartości: wejścia przepływu, wyniki wcześniejszych kroków w tym samym zadaniu, kroki z zadań, na które bieżące zadanie czeka, a dla kroku powtarzanego — bieżący element lub numer rundy. Przeszukaj listę i kliknij pozycję: zostanie wstawiona w miejscu kursora lub zastąpi zaznaczony tekst.
+W edytorze Wizualny nie musisz wpisywać tych wyrażeń ręcznie. Wybierz **Wstaw wartość** (przycisk `{x}` po prawej stronie pola kroku — np. promptu, polecenia, parametru narzędzia lub warunku), aby zobaczyć listę dostępnych wartości: wejścia przepływu, wyniki wcześniejszych kroków w tym samym zadaniu, kroki z zadań, na które bieżące zadanie czeka, a dla kroku powtarzanego — bieżący element lub numer rundy. Przeszukaj listę i kliknij pozycję: zostanie wstawiona w miejscu kursora lub zastąpi zaznaczony tekst.
 
 - Krok powłoki (Shell) udostępnia swój wypisany tekst jako `{{ steps.<id>.stdout | trim }}`.
 - Krok ze schematem wyjścia lub wcześniejszym uruchomieniem wyświetla również nazwy pól swojego wyniku.
@@ -344,7 +344,7 @@ Pole odwołujące się do niedostępnej wartości pokazuje pod spodem ostrzeżen
 
 ## Typy kroków
 
-Każdy poniższy fragment jest wpisem kroku: umieść go na liście `steps` wewnątrz zadania. W edytorze Visual wybierz ten sam typ kroku w selektorze kroków.
+Każdy poniższy fragment jest wpisem kroku: umieść go na liście `steps` wewnątrz zadania. W edytorze Wizualny wybierz ten sam typ kroku w selektorze kroków.
 
 ### Shell
 
@@ -383,7 +383,7 @@ Podaj klucz polecenia zainstalowanego agenta. O jego możliwościach decydują w
     limit: 5
 ```
 
-Pole `tool` to trasa Local API rozdzielona ukośnikiem, a `with` przekazuje parametry (`params` jest aliasem). Dostępne trasy sprawdzisz w **Settings → APIs** albo prosząc asystenta edycji o przejrzenie zainstalowanych narzędzi.
+Pole `tool` to trasa Local API rozdzielona ukośnikiem, a `with` przekazuje parametry (`params` jest aliasem). Dostępne trasy sprawdzisz w **Ustawienia → Interfejsy API** albo prosząc asystenta edycji o przejrzenie zainstalowanych narzędzi.
 
 ### Transform
 
@@ -391,7 +391,7 @@ Użyj `uses: transform` z polem `value`, aby łączyć dane wejściowe lub poprz
 
 ### Subworkflow
 
-Użyj `uses: workflow` z zapisanym identyfikatorem `workflowId` albo osadzonym dokumentem `workflow`, aby uruchomić podrzędny proces wielokrotnego użytku. W edytorze Visual wybierz zapisany przepływ po nazwie i wypełnij w formularzu wymagane przez niego wejścia. Krok Subworkflow bez wybranego przepływu nie przechodzi dalej — zatrzymuje uruchomienie i informuje, czego brakuje. Zobacz [Zaawansowane przepływy pracy](/pl/workflows/advanced-workflows).
+Użyj `uses: workflow` z zapisanym identyfikatorem `workflowId` albo osadzonym dokumentem `workflow`, aby uruchomić podrzędny proces wielokrotnego użytku. W edytorze Wizualny wybierz zapisany przepływ po nazwie i wypełnij w formularzu wymagane przez niego wejścia. Krok Subworkflow bez wybranego przepływu nie przechodzi dalej — zatrzymuje uruchomienie i informuje, czego brakuje. Zobacz [Zaawansowane przepływy pracy](/pl/workflows/advanced-workflows).
 
 ### Approval
 
@@ -401,7 +401,7 @@ Użyj `uses: workflow` z zapisanym identyfikatorem `workflowId` albo osadzonym d
   message: "Post this summary to the team? {{ inputs.text }}"
 ```
 
-Enconvo wyświetla treść `message` wraz z przyciskami **Approve** i **Decline** i czeka na Twoją odpowiedź — domyślnie do 24 godzin, chyba że krok określa `timeoutMs`. Po zatwierdzeniu wykonują się kolejne kroki. Po odrzuceniu lub braku odpowiedzi krok jest traktowany jak niespełniony warunek: kolejne kroki zostają pominięte, a uruchamia się jego krok `else_of`. Pole `steps.confirm.output.feedback` przechowuje komentarz wpisany przy odrzuceniu. Umieszczaj ten krok tuż przed działaniem, które wysyła, publikuje, usuwa lub płaci. Gdy po odrzuceniu klikniesz **Try again**, nowe uruchomienie otrzymuje informację o tym, co i dlaczego zostało odrzucone. Odrzucenie zatwierdzenia wewnątrz podprzepływu zatrzymuje całe uruchomienie, nie tylko podprzepływ.
+Enconvo wyświetla treść `message` wraz z przyciskami **Zatwierdź** i **Odrzuć** i czeka na Twoją odpowiedź — domyślnie do 24 godzin, chyba że krok określa `timeoutMs`. Po zatwierdzeniu wykonują się kolejne kroki. Po odrzuceniu lub braku odpowiedzi krok jest traktowany jak niespełniony warunek: kolejne kroki zostają pominięte, a uruchamia się jego krok `else_of`. Pole `steps.confirm.output.feedback` przechowuje komentarz wpisany przy odrzuceniu. Umieszczaj ten krok tuż przed działaniem, które wysyła, publikuje, usuwa lub płaci. Gdy po odrzuceniu wybierzesz **Spróbuj ponownie**, nowe uruchomienie otrzymuje informację o tym, co i dlaczego zostało odrzucone. Odrzucenie zatwierdzenia wewnątrz podprzepływu zatrzymuje całe uruchomienie, nie tylko podprzepływ.
 
 ### Judge
 
@@ -438,7 +438,7 @@ Kroki Judge i Classify działają w Enconvo Cloud, więc wymagają zalogowania n
   [Pobierz przewodnik wideo](/videos/guides/workflow-editor.mp4).
 </video>
 
-Przełączanie między Visual i YAML, podgląd danych wejściowych uruchomienia oraz otwieranie inspektora kroku. Przepływ pracy nie jest przy tym zmieniany ani uruchamiany. Ten niemy przewodnik wideo prezentuje prawdziwy interfejs z pauzami ułatwiającymi czytanie. Powyższe instrukcje tekstowe opisują te same kroki.
+Przełączanie między widokami Wizualny i YAML, podgląd danych wejściowych uruchomienia oraz otwieranie inspektora kroku. Przepływ pracy nie jest przy tym zmieniany ani uruchamiany. Ten niemy przewodnik wideo prezentuje prawdziwy interfejs z pauzami ułatwiającymi czytanie. Powyższe instrukcje tekstowe opisują te same kroki.
 
 ## Zobacz też
 

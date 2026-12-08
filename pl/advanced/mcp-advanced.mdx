@@ -1,17 +1,17 @@
 ---
 title: "Tworzenie serwera MCP"
-description: "Napisz mały lokalny serwer MCP, podłącz go do Enconvo i udostępnij jego narzędzia swojemu agentowi."
+description: "Napisz prosty lokalny serwer MCP, połącz go z Enconvo i udostępnij jego narzędzia swojemu agentowi."
 ---
 
-Ta strona jest przeznaczona dla programistów, którzy chcą wyposażyć agenta Enconvo we własne narzędzia. Własny serwer MCP udostępnia narzędzia, które agent Enconvo może wywoływać. Zacznij od niewielkiego serwera lokalnego, sprawdź jego dane wejściowe i wynik, a następnie dodaj właściwą logikę swojej usługi.
+Ta strona jest przeznaczona dla programistów, którzy chcą wyposażyć agenta Enconvo we własne narzędzia. Niestandardowy serwer MCP udostępnia narzędzia, które agent Enconvo może wywoływać. Zacznij od niewielkiego lokalnego serwera, zweryfikuj jego dane wejściowe i wyniki, a następnie dodaj logikę specyficzną dla potrzebnej usługi.
 
-Aby zainstalować gotowy serwer napisany przez kogoś innego, zobacz [Serwery MCP](/pl/features/mcp). Aby opublikować swój serwer tak, by dało się go instalować również w Codex i Claude Code, spakuj go jako wtyczkę z flagą `--template mcp` (zobacz [Formaty wtyczek](/extensions/plugin-formats#one-package-for-enconvo-codex-and-claude-code)).
+Aby zainstalować serwer utworzony przez kogoś innego, zobacz [Serwery MCP](/pl/features/mcp). Jeśli chcesz dystrybuować swój serwer tak, aby można go było zainstalować także w Codex i Claude Code, spakuj go jako wtyczkę z flagą `--template mcp` (zobacz [Formaty wtyczek](/extensions/plugin-formats#one-package-for-enconvo-codex-and-claude-code)).
 
 ## Zanim zaczniesz
 
-Potrzebujesz Node.js i npm. Ten przykład wykorzystuje **1.x JavaScript API** z TypeScript SDK w wersji przypiętej do 1.29.0. Główne wersje SDK mogą mieć inne importy i konfigurację — wybierając inną wersję, zajrzyj do [oficjalnego przewodnika tworzenia serwera MCP](https://modelcontextprotocol.io/docs/develop/build-server).
+Potrzebujesz Node.js i npm. W tym przykładzie używamy **interfejsu JavaScript API 1.x** z SDK TypeScript w przypiętej wersji 1.29.0. Główne wersje SDK mogą różnić się importami i konfiguracją; przed wyborem innej wersji zapoznaj się z [oficjalnym przewodnikiem po serwerze MCP](https://modelcontextprotocol.io/docs/develop/build-server).
 
-## Napisanie minimalnego serwera lokalnego
+## Napisz minimalny lokalny serwer
 
 ```sh
 mkdir hello-mcp
@@ -20,7 +20,7 @@ npm init -y
 npm install @modelcontextprotocol/sdk@1.29.0 zod@3
 ```
 
-Zapisz poniższy kod jako `server.mjs`:
+Zapisz ten kod jako `server.mjs`:
 
 ```javascript
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -39,22 +39,22 @@ server.registerTool("greet", {
 await server.connect(new StdioServerTransport());
 ```
 
-Serwer stdio oczekuje na komunikaty protokołu — uruchomienie go w terminalu nie wyświetla interfejsu czatu. Wszystkie logi diagnostyczne kieruj na stderr (na przykład przez `console.error`), ponieważ strumień stdout przesyła komunikaty protokołu MCP. To wymaganie transportu wyjaśnia [oficjalny przewodnik](https://modelcontextprotocol.io/docs/develop/build-server).
+Serwer stdio oczekuje na komunikaty protokołu; uruchomienie go w terminalu nie wyświetla interfejsu czatu. Diagnostykę kieruj na stderr (na przykład przez `console.error`), ponieważ stdout służy do przesyłania komunikatów protokołu MCP. Szczegóły tego wymagania transportowego opisuje [oficjalny przewodnik](https://modelcontextprotocol.io/docs/develop/build-server).
 
-## Podłączenie serwera do Enconvo
+## Połącz serwer z Enconvo
 
 <Steps>
   <Step title="Dodaj serwer">
-    Otwórz **Settings → MCP Servers** i kliknij **Add server**. Wpisz **Server name**, na przykład `hello-mcp`.
+    Otwórz **Ustawienia → Serwery MCP** i kliknij **Dodaj serwer**. Nadaj mu **Nazwę serwera**, na przykład `hello-mcp`.
   </Step>
-  <Step title="Ustaw sposób uruchamiania">
-    Wybierz **STDIO**. W polu **Command** wpisz `node`. W polu **Arguments** wpisz bezwzględną ścieżkę do pliku `server.mjs`. Jeśli Enconvo nie może znaleźć Node, podaj bezwzględną ścieżkę do pliku wykonywalnego `node`.
+  <Step title="Skonfiguruj sposób uruchamiania">
+    Wybierz **STDIO**. W polu **Polecenie** wpisz `node`. W polu **Argumenty** wpisz bezwzględną ścieżkę do pliku `server.mjs`. Jeśli Enconvo nie może znaleźć Node, użyj bezwzględnej ścieżki do jego pliku wykonywalnego.
   </Step>
-  <Step title="Zapisz i sprawdź działanie">
-    Kliknij **Save**. Potwierdź, że serwer się łączy i udostępnia narzędzie `greet`.
+  <Step title="Zapisz i sprawdź połączenie">
+    Kliknij **Zapisz**. Upewnij się, że serwer nawiązuje połączenie i udostępnia narzędzie `greet`.
   </Step>
-  <Step title="Wypróbuj narzędzie">
-    Udostępnij serwer swojemu agentowi i poproś go o przywitanie „Ada”. Oczekiwany wynik narzędzia to `Hello, Ada!`.
+  <Step title="Przetestuj działanie">
+    Udostępnij go swojemu agentowi i poproś, aby przywitał „Adę”. Oczekiwany wynik działania narzędzia to `Hello, Ada!`.
   </Step>
 </Steps>
 
@@ -69,39 +69,39 @@ Równoważna konfiguracja:
 
 Zastąp przykładową ścieżkę rzeczywistą ścieżką do swojego pliku.
 
-## Projektowanie użytecznych narzędzi
+## Projektowanie przydatnych narzędzi
 
-- Nadaj każdemu narzędziu konkretne działanie i jasny opis.
-- Waliduj dane wejściowe na granicy narzędzia i zwracaj pomocne komunikaty błędów.
+- Przypisz każdemu narzędziu konkretne działanie oraz jasny opis.
+- Waliduj dane wejściowe na granicy narzędzia i zwracaj pomocne komunikaty o błędach.
 - Oddzielaj odczyt danych od operacji modyfikujących, takich jak wysyłanie czy usuwanie.
-- Zwracaj zwięzły wynik, który agent potrafi zinterpretować.
-- Przechowuj poświadczenia w odpowiedniej konfiguracji serwera, poza przykładami w kodzie źródłowym i logami.
+- Zwracaj zwięzły wynik, który agent będzie w stanie zinterpretować.
+- Przechowuj dane uwierzytelniające w odpowiedniej konfiguracji serwera, poza przykładowym kodem źródłowym i logami.
 
 ## Serwery zdalne i uwierzytelnianie
 
-Dla serwera zdalnego użyj transportu HTTP lub SSE podanego w jego instrukcji konfiguracji oraz odpowiadającego mu formularza w Enconvo (**HTTP** lub **SSE** zamiast **STDIO**). Adres URL serwera musi wskazywać punkt końcowy MCP, a nie zwykłą stronę internetową. Przejdź obsługiwany proces autoryzacji i potwierdź połączenie, zanim włączysz narzędzia serwera.
+W przypadku serwera zdalnego użyj transportu HTTP lub SSE wskazanego w jego instrukcji konfiguracji oraz odpowiedniego formularza w Enconvo (**HTTP** lub **SSE** zamiast **STDIO**). Adres URL serwera musi prowadzić bezpośrednio do punktu końcowego MCP, a nie do zwykłej strony internetowej. Przejdź obsługiwany proces autoryzacji i potwierdź nawiązanie połączenia przed włączeniem narzędzi serwera.
 
-Transport zdalny, wykrywanie uwierzytelniania i obsługa sesji zależą od serwera i wersji protokołu. Szczegóły implementacji sprawdzaj w oficjalnym SDK i dokumentacji protokołu, zamiast wymyślać manifest `auth`, którego Enconvo nie obsługuje.
+Transport zdalny, wykrywanie uwierzytelniania oraz obsługa sesji zależą od konkretnego serwera i wersji protokołu. Szczegóły implementacji znajdziesz w oficjalnej dokumentacji SDK i protokołu — nie twórz manifestu `auth`, którego Enconvo nie obsługuje.
 
 ## Rozwiązywanie problemów
 
 | Problem | Co zrobić |
 | --- | --- |
-| Proces kończy działanie natychmiast | Sprawdź ścieżkę do pliku wykonywalnego, zależności, błędy składniowe oraz strumień stderr |
-| Połączono, ale nie pojawia się żadne narzędzie | Sprawdź rejestrację narzędzia, czy narzędzie jest włączone oraz wybranego agenta |
-| Nieprawidłowa odpowiedź protokołu | Poszukaj przypadkowego logowania na stdout albo sprawdź, czy nie uruchamiany jest niewłaściwy program |
-| Błąd walidacji schematu | Porównaj rzeczywisty kształt danych wejściowych z używaną wersją SDK |
-| Błąd połączenia zdalnego | Sprawdź adres URL punktu końcowego, transport, uwierzytelnianie i dostęp do sieci |
+| Proces kończy działanie natychmiast | Sprawdź ścieżkę do pliku wykonywalnego, zależności, błędy składni oraz stderr |
+| Połączono, ale nie widać żadnego narzędzia | Sprawdź rejestrację narzędzia, upewnij się, że jest włączone, oraz zweryfikuj wybranego agenta |
+| Nieprawidłowa odpowiedź protokołu | Sprawdź, czy kod nie loguje przypadkowo na stdout lub czy nie uruchamia się niewłaściwy program |
+| Błąd walidacji schematu | Porównaj rzeczywistą strukturę danych wejściowych z używaną wersją SDK |
+| Błąd połączenia zdalnego | Sprawdź adres URL punktu końcowego, transport, uwierzytelnianie i dostęp sieciowy |
 
-Aby udostępnić własne dokumenty z Enconvo innemu klientowi AI, użyj wbudowanego serwera [Knowledge Base MCP](/pl/advanced/knowledge-base-mcp) — nie trzeba pisać własnego serwera.
+Jeśli chcesz udostępnić własne dokumenty z Enconvo innemu klientowi AI, użyj wbudowanego [serwera MCP Bazy wiedzy](/pl/advanced/knowledge-base-mcp); nie wymaga to pisania własnego serwera.
 
-## Zobacz też
+## Powiązane
 
 <CardGroup cols={2}>
   <Card title="Serwery MCP" icon="plug" href="/pl/features/mcp">
-    Instaluj serwery MCP i zarządzaj nimi w Enconvo
+    Instalowanie serwerów MCP i zarządzanie nimi w Enconvo
   </Card>
   <Card title="Formaty wtyczek" icon="box" href="/extensions/plugin-formats">
-    Spakuj serwer jako wtyczkę dla Enconvo, Codex i Claude Code
+    Pakowanie serwera jako wtyczki dla Enconvo, Codex i Claude Code
   </Card>
 </CardGroup>
