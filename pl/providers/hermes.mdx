@@ -26,29 +26,29 @@ Enconvo nie korzysta z Hermes Responses API w przypadku tego dostawcy. Skonfigur
 
 ## Automatyczna konfiguracja
 
-Otwórz **Settings → AI Model → Hermes Agent**. Karta konfiguracji potrafi automatycznie uruchomić, zatrzymać i skonfigurować lokalny serwer API Hermes.
+Otwórz **Ustawienia → Model AI → Hermes Agent**. Karta konfiguracji potrafi automatycznie uruchomić, zatrzymać i skonfigurować lokalny serwer API Hermes.
 
-Użyj opcji **Auto Setup**, gdy Hermes jest zainstalowany na tym samym Macu co Enconvo. Enconvo wykona wtedy następujące kroki:
+Użyj opcji **Automatyczna konfiguracja**, gdy Hermes jest zainstalowany na tym samym Macu co Enconvo. Enconvo wykona wtedy następujące kroki:
 
 <Steps>
-  <Step title="Wyszukanie Hermes">
+  <Step title="Znajdź Hermes">
     Sprawdzi, czy na tym Macu dostępne jest narzędzie CLI `hermes`.
   </Step>
-  <Step title="Włączenie serwera API">
+  <Step title="Włącz serwer API">
     Zaktualizuje `~/.hermes/.env` o `API_SERVER_ENABLED=true` oraz doda `API_SERVER_KEY`, jeśli brakuje tego wpisu.
   </Step>
-  <Step title="Uruchomienie bramki">
+  <Step title="Uruchom bramę">
     Uruchomi usługę bramki Hermes.
   </Step>
-  <Step title="Weryfikacja API">
+  <Step title="Zweryfikuj API">
     Sprawdzi lokalny serwer API wywołaniami `/v1/health` i `/v1/models`.
   </Step>
-  <Step title="Zapisanie poświadczeń">
+  <Step title="Zapisz dane logowania">
     Zapisze bazowy adres URL i klucz serwera API w poświadczeniach Hermes w Enconvo.
   </Step>
 </Steps>
 
-Karta konfiguracji pokazuje etykietę stanu działania, na przykład **Running** lub **Stopped**. Dopóki karta jest widoczna, Enconvo okresowo odświeża ten stan i przestaje go odświeżać po jej zamknięciu.
+Karta konfiguracji pokazuje etykietę stanu działania, na przykład **Działa** lub **Zatrzymano**. Dopóki karta jest widoczna, Enconvo okresowo odświeża ten stan i przestaje go odświeżać po jej zamknięciu.
 
 ## Pobranie bazowego adresu URL i klucza API
 
@@ -88,14 +88,14 @@ Podaj bazowy adres URL zakończony na `/v1`, a nie pełną ścieżkę `/v1/chat/
 
 ## Ręczne połączenie z Hermes
 
-Otwórz **Settings → AI Model → Hermes Agent**, a następnie skonfiguruj dostawcę poświadczeń.
+Otwórz **Ustawienia → Model AI → Hermes Agent**, a następnie skonfiguruj dostawcę poświadczeń.
 
 | Ustawienie | Wartość |
 |---------|-------|
 | **Hermes Base URL** | `http://127.0.0.1:8642/v1` |
 | **API Server Key** | `API_SERVER_KEY` z pliku `~/.hermes/.env` |
 
-Po wpisaniu bazowego adresu URL i tokena kliknij **Validate**.
+Po wpisaniu bazowego adresu URL i tokena kliknij **Sprawdź poprawność**.
 
 ## Jak działają zapytania i załączniki
 
@@ -137,8 +137,8 @@ Enconvo pobiera listę modeli Hermes z punktu końcowego `/v1/models`. Jeśli He
 Możesz też utworzyć agenta Enconvo, który koordynuje Hermes Agent. Przydaje się to, gdy chcesz zbudować przepływ pracy, zestaw narzędzi albo prompt po stronie Enconvo wokół środowiska uruchomieniowego agenta Hermes.
 
 <Steps>
-  <Step title="Otwórz Create Agent">
-    Otwórz SmartBar i wyszukaj **Create Agent**.
+  <Step title="Otwórz Utwórz agenta">
+    Otwórz SmartBar i wyszukaj **Utwórz agenta**.
   </Step>
   <Step title="Nadaj agentowi nazwę">
     Wpisz czytelną nazwę, na przykład `Hermes Agent`.
@@ -177,7 +177,7 @@ http://<hermes-host-lan-ip>:8642/v1
 
 <AccordionGroup>
   <Accordion title="Hermes Agent nie pojawia się na liście wyboru modeli">
-    Upewnij się, że dostawca Hermes jest włączony w **Settings → AI Model**. Jeśli lista modeli jest pusta, sprawdź, czy bramka działa poleceniem `hermes gateway status`.
+    Upewnij się, że dostawca Hermes jest włączony w **Ustawienia → Model AI**. Jeśli lista modeli jest pusta, sprawdź, czy bramka działa poleceniem `hermes gateway status`.
   </Accordion>
   <Accordion title="Walidacja kończy się błędem braku autoryzacji">
     Sprawdź ponownie wartość `API_SERVER_KEY` w pliku `~/.hermes/.env`. Enconvo oczekuje tej wartości i wysyła ją jako token Bearer.
@@ -203,5 +203,5 @@ http://<hermes-host-lan-ip>:8642/v1
 
 <CardGroup cols={2}>
   <Card title="OpenClaw" icon="server" href="/pl/providers/openclaw">Podłącz kolejną bramkę agentów w ten sam sposób.</Card>
-  <Card title="Agents" icon="robot" href="/pl/ai/agents">Nadaj agentowi własne instrukcje i narzędzia.</Card>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Nadaj agentowi własne instrukcje i narzędzia.</Card>
 </CardGroup>

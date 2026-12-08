@@ -7,9 +7,9 @@ import { YouTubePlayer } from '/snippets/youtube-player.mdx';
 
 Ta strona jest przeznaczona dla programistów i zaawansowanych użytkowników, którzy chcą sterować Enconvo z Terminala, skryptu lub innej aplikacji. Polecenie `enconvo` jest instalowane razem z desktopową aplikacją Enconvo bez osobnej instalacji, a aplikacja udostępnia trasy każdej zainstalowanej wtyczki przez lokalne API HTTP.
 
-To wideo omawia stronę APIs, przewodnik CLI Guide oraz Hooks.
+To wideo omawia stronę Interfejsy API, Przewodnik CLI oraz Hooki.
 
-<YouTubePlayer videoId="52s8NEIzxDo" title="Jak korzystać z API, CLI i Hooks w Enconvo | Samouczek krok po kroku" />
+<YouTubePlayer videoId="52s8NEIzxDo" title="Jak korzystać z Interfejsów API, CLI i Hooków w Enconvo | Samouczek krok po kroku" />
 
 Enconvo musi być uruchomione, aby działały polecenia korzystające z jego lokalnego środowiska uruchomieniowego.
 
@@ -22,9 +22,9 @@ enconvo knowledge_base -h
 
 Dopisz `-h` do sprawdzanego polecenia, aby wyświetlić jego bieżące podpolecenia i opcje.
 
-Otwórz **Settings → CLI Guide**, aby zobaczyć zainstalowane rozszerzenia udostępniające polecenia CLI. Kliknij nazwę, aby skopiować polecenie `enconvo <name> -h`. Lista zainstalowanych rozszerzeń jest miarodajnym źródłem tego, co obsługuje Twoja aplikacja.
+Otwórz **Ustawienia → Przewodnik CLI**, aby zobaczyć zainstalowane rozszerzenia udostępniające polecenia CLI. Kliknij nazwę, aby skopiować polecenie `enconvo <name> -h`. Lista zainstalowanych rozszerzeń jest miarodajnym źródłem tego, co obsługuje Twoja aplikacja.
 
-Jeśli Twoja powłoka nie znajduje polecenia `enconvo`, otwórz **CLI Guide** w aplikacji i sprawdź wersję aplikacji oraz konfigurację wiersza poleceń.
+Jeśli Twoja powłoka nie znajduje polecenia `enconvo`, otwórz **Przewodnik CLI** w aplikacji i sprawdź zainstalowaną wersję aplikacji oraz konfigurację wiersza poleceń.
 
 ## Wywoływanie Local API
 
@@ -36,7 +36,7 @@ curl -X POST http://localhost:54535/api/enconvo/extension/available_list \
   -d '{}'
 ```
 
-Otwórz **Settings → APIs** i kliknij **Check APIs**, aby sprawdzić dostępne trasy oraz schematy żądań wraz z przykładami. Podczas pisania integracji korzystaj ze schematu z zainstalowanej kompilacji — parametry tras mogą się zmieniać wraz z rozwojem rozszerzeń.
+Otwórz **Ustawienia → Interfejsy API** i kliknij **Sprawdź API**, aby sprawdzić dostępne trasy oraz schematy żądań wraz z przykładami. Podczas pisania integracji korzystaj ze schematu z zainstalowanej kompilacji — parametry tras mogą się zmieniać wraz z rozwojem rozszerzeń.
 
 ## Uruchamianie agenta lub polecenia AI spoza Enconvo
 
@@ -72,17 +72,17 @@ Odpowiadające trasy Local API to `agent/call` (`agentId`, `message`, `context_f
 
 ### Sprawdzanie działających czatów
 
-- `agent/session/list` wyświetla działające obecnie czaty wszystkich agentów i projektów, w tym czaty Claude Code i Codex, z tytułem, agentem i nazwą **Project** dla każdego z nich. Przekaż `filter: "waiting"`, aby zobaczyć czaty czekające na Twoją odpowiedź, albo `"active"` dla obu grup.
+- `agent/session/list` wyświetla działające obecnie czaty wszystkich agentów i projektów, w tym czaty Claude Code i Codex, z tytułem, agentem i projektem dla każdego z nich. Przekaż `filter: "waiting"`, aby zobaczyć czaty czekające na Twoją odpowiedź, albo `"active"` dla obu grup.
 - `agent/session/status` sprawdza jeden czat według jego `sessionId`.
-- `agent/session/steer` dodaje wiadomość do bieżącej tury działającego czatu bez przerywania jego pracy. Czat, który nie działa, zwraca `not_running` — w takim przypadku rozpocznij nową turę przez `agent/call`. Uruchomienie z uprawnieniami niższymi niż pełny dostęp nie może sterować turą w Enconvo.
+- `agent/session/steer` dodaje wiadomość do bieżącej tury działającego czatu bez przerywania jego pracy. Czat, który nie działa, zwraca `not_running` — w takim przypadku rozpocznij nową turę przez `agent/call`. Uruchomienie z uprawnieniami niższymi niż Pełny dostęp nie może sterować turą w Enconvo.
 
 ## Bezpieczne korzystanie
 
-Dla klienta AI, który potrzebuje wyłącznie przeszukiwania bazy wiedzy, użyj dedykowanego połączenia [Knowledge Base MCP](/pl/advanced/knowledge-base-mcp) zamiast udostępniać ogólne Local API.
+Dla klienta AI, który potrzebuje wyłącznie przeszukiwania bazy wiedzy, użyj dedykowanego połączenia [Baza wiedzy MCP](/pl/advanced/knowledge-base-mcp) zamiast udostępniać ogólne Local API.
 
 Traktuj dostęp przez Local API i powłokę jako potężne narzędzie: polecenia mogą odczytywać lub modyfikować lokalne dane zgodnie ze swoją implementacją. W skryptach zawsze jawnie określaj polecenie, dane wejściowe i miejsce docelowe.
 
-Gdy program odczytuje ustawienia przez Local API, zapisane klucze API zwracane są jako `[hidden]`, a adres docelowy zapisanego klucza można zmienić wyłącznie w oknach samego Enconvo. Zobacz [Credentials](/pl/configuration/credentials).
+Gdy program odczytuje ustawienia przez Local API, zapisane klucze API zwracane są jako `[hidden]`, a adres docelowy zapisanego klucza można zmienić wyłącznie w oknach samego Enconvo. Zobacz [Poświadczenia](/pl/configuration/credentials).
 
 Skrót klawiszowy ustawiany przez Local API może używać krótkich nazw modyfikatorów (`cmd`, `ctrl`, `alt`, `opt`, `fn`) albo symboli modyfikatorów. Skrót zawierający nieznane dla Enconvo słowo nie zostanie zarejestrowany, a klawisz znakowy wymaga modyfikatora Command, Control, Option lub Function.
 
@@ -90,8 +90,8 @@ Skrót klawiszowy ustawiany przez Local API może używać krótkich nazw modyfi
 
 - [Tworzenie rozszerzeń](/pl/extensions/developing): dodaj własne polecenia i trasy. Plik w katalogu `src/api/` wtyczki staje się tutaj trasą API.
 - [Dokumentacja API rozszerzeń](/extensions/extension-api-reference): punkty wejścia SDK.
-- [Hooks](/pl/configuration/hooks): uruchamiaj własne polecenia w wybranych momentach pracy agenta. Pochodzą z Twojej konfiguracji JSON, a ich załadowaną listę pokazuje **Settings → Hooks**.
-- [Automations](/pl/workflows/scheduled-jobs): uruchamiaj zadania o wybranej porze.
+- [Hooki](/pl/configuration/hooks): uruchamiaj własne polecenia w wybranych momentach pracy agenta. Pochodzą z Twojej konfiguracji JSON, a ich załadowaną listę pokazuje **Ustawienia → Hooki**.
+- [Automatyzacje](/pl/workflows/scheduled-jobs): uruchamiaj zadania o wybranej porze.
 - [Konfiguracja Enconvo na serwerze Linux](/pl/advanced/linux-server): ustaw modele, agentów i wtyczki serwera dodanego z Twojego Maca za pomocą tego samego polecenia `enconvo`.
 
 ## Zobacz też
@@ -100,7 +100,7 @@ Skrót klawiszowy ustawiany przez Local API może używać krótkich nazw modyfi
   <Card title="Tworzenie rozszerzeń" icon="code" href="/pl/extensions/developing">
     Zbuduj polecenie albo trasę Local API
   </Card>
-  <Card title="Knowledge Base MCP" icon="plug" href="/pl/advanced/knowledge-base-mcp">
+  <Card title="Baza wiedzy MCP" icon="plug" href="/pl/advanced/knowledge-base-mcp">
     Udostępnij swoje bazy wiedzy innemu klientowi AI
   </Card>
 </CardGroup>

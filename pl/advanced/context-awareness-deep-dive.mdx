@@ -1,114 +1,114 @@
 ---
-title: "Jak działa Context Awareness"
-description: "Sprawdź, co Enconvo odczytuje z aplikacji, z której korzystasz, kiedy to robi i które uprawnienia oraz ustawienia tym sterują."
+title: "Jak działa Świadomość kontekstu"
+description: "Dowiedz się, co Enconvo odczytuje z używanej przez Ciebie aplikacji, kiedy to robi oraz które uprawnienia i ustawienia tym sterują."
 ---
 
-Ta strona wyjaśnia, jak pod spodem działa [Context Awareness](/pl/features/context-awareness): jakie elementy Enconvo może odczytywać z Twojego Maca, jak pobiera każdy z nich i jak decydujesz, co trafia do wiadomości. Zajrzyj tutaj, gdy chcesz kontrolować, jakie informacje docierają do modelu, albo gdy oczekiwany kontekst się nie pojawia.
+Ta strona wyjaśnia, co kryje się za funkcją [Świadomość kontekstu](/pl/features/context-awareness): jakie elementy Enconvo może odczytać z Twojego Maca, jak odczytuje każdy z nich i jak decydujesz, co trafia do wiadomości. Przeczytaj ją, jeśli chcesz kontrolować, jakie dane docierają do modelu, lub gdy oczekiwany kontekst się nie pojawia.
 
-Funkcja Context Awareness nie obserwuje Twojego ekranu w tle. Odczytuje kontekst dopiero w momencie otwarcia SmartBar albo ręcznego dodania elementu — zawsze z aplikacji, której użyto tuż wcześniej.
+Świadomość kontekstu nie obserwuje Twojego ekranu w tle. Odczytuje kontekst dopiero w momencie otwarcia paska SmartBar lub gdy samodzielnie dodasz element — z aplikacji, z której korzystałeś chwilę wcześniej.
 
-## Co Enconvo potrafi odczytać
+## Co Enconvo może odczytać
 
-Każdy rodzaj kontekstu to element, który można dołączyć do wiadomości.
+Każdy rodzaj kontekstu to element, który można dodać do wiadomości.
 
-| Element kontekstu | Zawartość | Jak Enconvo go odczytuje |
+| Element kontekstu | Co zawiera | Jak Enconvo go odczytuje |
 |---|---|---|
-| **Selected Text** | Tekst zaznaczony w aplikacji | Dostępność |
-| **Current Application Content** | Tytuł i tekst okna, adres dokumentu (gdy aplikacja go udostępnia) oraz zrzut ekranu okna | Dostępność i przechwytywanie okna |
-| **Browser Current Tab URL** | Adres aktywnej karty, jej tytuł oraz treść strony | Apple Events; zobacz [Przeglądarki](#przeglądarki) |
-| **Finder Selected Items** | Pliki i foldery zaznaczone w Finderze (jako ścieżki) | Apple Events |
-| **Finder Current Directory URL** | Folder otwarty w aktywnym oknie Findera | Apple Events |
-| **Clipboard Text** | Tekst znajdujący się w schowku | Schowek, wyłącznie gdy go dodasz |
-| **User Select Area Screenshot** | Wybrany przez Ciebie fragment ekranu | Przechwytywanie ekranu |
-| **Current Application Screenshot** | Okno używanej aplikacji | Przechwytywanie ekranu |
-| **Current Screen Screenshot** | Cały ekran | Przechwytywanie ekranu |
-| **Live Screen Screenshot** | Ekran w bieżącym stanie, bez okien Enconvo | Przechwytywanie ekranu |
+| **Zaznaczony tekst** | Tekst zaznaczony w aplikacji | Dostępność |
+| **Zawartość bieżącej aplikacji** | Tytuł i tekst okna, adres dokumentu (jeśli aplikacja go udostępnia) oraz zrzut ekranu okna | Dostępność i przechwytywanie okna |
+| **URL bieżącej karty przeglądarki** | Adres aktywnej karty, jej tytuł oraz treść strony | Apple Events; zobacz [Przeglądarki](#przeglądarki) |
+| **Zaznaczone elementy Findera** | Pliki i foldery zaznaczone w Finderze, w postaci ścieżek | Apple Events |
+| **URL bieżącego katalogu Findera** | Folder otwarty w aktywnym oknie Findera | Apple Events |
+| **Tekst ze schowka** | Tekst znajdujący się w schowku | Schowek, tylko gdy samodzielnie go dodasz |
+| **Zrzut ekranu wybranego obszaru** | Wskazany przez Ciebie obszar ekranu | Przechwytywanie ekranu |
+| **Zrzut ekranu bieżącej aplikacji** | Aplikacja, z której korzystałeś | Przechwytywanie ekranu |
+| **Zrzut ekranu bieżącego ekranu** | Cały ekran | Przechwytywanie ekranu |
+| **Zrzut ekranu na żywo** | Aktualny widok ekranu bez okien Enconvo | Przechwytywanie ekranu |
 
-Dla elementów z Findera Enconvo odczytuje ścieżki, a nie zawartość samych plików.
+W przypadku elementów Findera Enconvo odczytuje ścieżki, a nie zawartość plików.
 
 ### Przeglądarki
 
-- **Adres i tytuł**: odczytywane przez Apple Events z Safari, Chrome, Edge, Arc i innych przeglądarek opartych na Chromium. Firefox nie udostępnia adresu aktywnej karty, więc Enconvo nie może go odczytać.
-- **Tekst strony**: Safari przekazuje go bezpośrednio. W przypadku pozostałych przeglądarek Enconvo odczytuje okno przez uprawnienie Dostępność, co działa tylko wtedy, gdy przeglądarka jest aplikacją na pierwszym planie.
+- **Adres i tytuł**: odczytywane przez Apple Events z przeglądarek Safari, Chrome, Edge, Arc oraz innych opartych na Chromium. Firefox nie udostępnia adresu swojej karty, dlatego Enconvo nie może go odczytać.
+- **Treść strony**: Safari udostępnia ją bezpośrednio. W przypadku pozostałych przeglądarek Enconvo odczytuje okno poprzez Dostępność, co działa wyłącznie wtedy, gdy przeglądarka jest aplikacją na pierwszym planie.
 
-### Inne aplikacje
+### Pozostałe aplikacje
 
-Edytory kodu, edytory tekstu i wszystkie pozostałe aplikacje udostępniają **Current Application Content**: tytuł okna, tekst udostępniany przez Dostępność, adres dokumentu (jeśli aplikacja go podaje) oraz zrzut ekranu okna. Ilość dostępnego tekstu zależy od konkretnej aplikacji.
+Edytory kodu, edytory tekstu i wszystkie inne aplikacje przekazują element **Zawartość bieżącej aplikacji**: tytuł okna, tekst udostępniany przez mechanizm Dostępności, adres dokumentu (jeśli aplikacja go udostępnia) oraz zrzut ekranu okna. Ilość przekazanego tekstu zależy od konkretnej aplikacji.
 
 ## Gdy otwierasz SmartBar
 
-Przy otwarciu SmartBar sprawdza trzy źródła w aplikacji, z której właśnie korzystasz. W **Settings → Context Awareness** ustawiasz zachowanie dla każdego z nich:
+Gdy otwierasz SmartBar, sprawdza on trzy źródła w używanej przez Ciebie aplikacji. Sekcja **Ustawienia → Świadomość kontekstu** określa, co dzieje się z każdym z nich:
 
 | Źródło | Domyślnie | Co pobiera |
 |---|---|---|
-| **Selected Text** | **Attach** | Tekst zaznaczony w używanej aplikacji |
-| **Finder Selection** | **Suggest** | Pliki i foldery zaznaczone w Finderze |
-| **Current Browser Page** | **Suggest** | Stronę otwartą w Safari, Chrome, Arc, Edge lub innej przeglądarce Chromium |
+| **Zaznaczony tekst** | **Dołącz** | Tekst zaznaczony w używanej aplikacji |
+| **Zaznaczenie w Finderze** | **Sugeruj** | Pliki i foldery zaznaczone w Finderze |
+| **Bieżąca strona przeglądarki** | **Sugeruj** | Strona otwarta w Safari, Chrome, Arc, Edge lub innej przeglądarce Chromium |
 
-- **Attach** dodaje element do pola wpisywania natychmiast po otwarciu SmartBar.
-- **Suggest** wyświetla go nad listą poleceń, aby można go było dodać jednym kliknięciem. Treść sugerowanej strony jest odczytywana dopiero po kliknięciu.
-- **Off** całkowicie pomija dane źródło.
+- **Dołącz** dodaje element do pola wpisywania natychmiast po otwarciu paska SmartBar.
+- **Sugeruj** wyświetla go nad poleceniami, dzięki czemu dodasz go jednym kliknięciem. Treść sugerowanej strony jest odczytywana dopiero po jej kliknięciu.
+- **Wyłączone** pomija dane źródło.
 
-Te ustawienia dotyczą wyłącznie SmartBar. Polecenia uruchamiane na zaznaczeniu zawsze otrzymują zaznaczony tekst.
+Tylko SmartBar korzysta z tych ustawień. Polecenia uruchamiane na zaznaczeniu zawsze otrzymują zaznaczony tekst.
 
-## Ręczne dodawanie kontekstu
+## Samodzielne dodawanie kontekstu
 
-1. W SmartBar wpisz `#`.
+1. W pasku SmartBar wpisz `#`.
 2. Wpisz kilka liter, aby przefiltrować listę elementów kontekstu.
-3. Wybierz element. Enconvo go odczyta i doda do Twojej wiadomości.
+3. Wybierz jeden z nich. Enconvo odczyta go i doda do Twojej wiadomości.
 
-Aby używać innego znaku, zmień pole **Context** w **Settings → SmartBar** w sekcji **Search**. W tej samej grupie ustawisz `@` dla poleceń, `$` dla umiejętności oraz `>` dla ostatnich zadań.
+Aby używać innego znaku, zmień opcję **Kontekst** w **Ustawienia → SmartBar**, w sekcji **Wyszukiwanie**. Ta sama grupa ustawień definiuje `@` dla poleceń, `$` dla umiejętności oraz `>` dla ostatnich zadań.
 
 ## Uprawnienia
 
 | Uprawnienie | Do czego jest potrzebne |
 |---|---|
-| **Dostępność** | Zaznaczony tekst, zawartość okien oraz treść stron w przeglądarkach innych niż Safari |
-| **Automatyzacja** | Elementy Findera i strony w przeglądarkach. System macOS pyta o zgodę przy pierwszym odczycie każdej aplikacji |
-| **Nagrywanie ekranu** (Nagrywanie ekranu i dźwięku systemowego) | Zrzuty ekranu oraz przechwytywanie okna w **Current Application Content** |
+| **Dostępność** | Zaznaczony tekst, zawartość okna oraz treść stron z przeglądarek innych niż Safari |
+| **Automatyzacja** | Elementy Findera i strony przeglądarek. System macOS pyta o zgodę przy pierwszym odczycie każdej aplikacji |
+| **Nagrywanie ekranu** (Nagrywanie ekranu i dźwięku systemowego) | Zrzuty ekranu oraz przechwytywanie okna w elemencie **Zawartość bieżącej aplikacji** |
 
-Przyznaj je w **Ustawienia systemowe → Prywatność i ochrona**. Zmianę uprawnienia Dostępność Enconvo wykrywa automatycznie. Pełną listę znajdziesz w przewodniku [Uprawnienia](/pl/configuration/permissions).
+Przyznaj je w **Ustawienia systemowe → Prywatność i ochrona**. Enconvo samodzielnie wykrywa zmiany w uprawnieniu Dostępność. Pełną listę znajdziesz w sekcji [Uprawnienia](/pl/configuration/permissions).
 
 ## Kontekst a tokeny
 
-Kontekst wlicza się do okna kontekstu modelu. Treść strony internetowej i zrzuty ekranu to największe elementy, które mogą:
+Kontekst wlicza się do okna kontekstowego modelu. Treść stron oraz zrzuty ekranu to największe elementy i mogą one:
 
-- wydłużać czas odpowiedzi,
-- zwiększać koszt w modelach w chmurze,
-- zostawiać mniej miejsca na historię rozmowy.
+- Wydłużać czas odpowiedzi
+- Zwiększać koszty przy korzystaniu z modeli w chmurze
+- Zostawiać mniej miejsca na historię rozmowy
 
 <Tip>
-W długim czacie dodawaj stronę lub zrzut ekranu wyłącznie do tej wiadomości, która tego potrzebuje, zamiast dołączać go za każdym razem.
+W długim czacie dodawaj stronę lub zrzut ekranu tylko do tej wiadomości, która tego potrzebuje, zamiast dołączać je za każdym razem.
 </Tip>
 
 ## Prywatność i przepływ danych
 
-Przechwycony kontekst może stać się częścią zapisanej rozmowy lub elementu bazy wiedzy. Odpowiednie treści mogą trafiać do zapytań kierowanych do modeli oraz wybranych dostawców OCR, embeddingów, transkrypcji i innych narzędzi. Przeczytaj [Prywatność i bezpieczeństwo](/pl/configuration/privacy-security), aby poznać różnicę między lokalnym przechowywaniem a przetwarzaniem u dostawców.
+Przechwycony kontekst może stać się częścią zapisanej rozmowy lub elementem Bazy wiedzy. Żądania do modeli oraz wybrani dostawcy OCR, osadzeń (embeddingów), transkrypcji lub innych narzędzi mogą otrzymywać powiązane treści. Zobacz [Prywatność i bezpieczeństwo](/pl/configuration/privacy-security), aby poznać różnicę między przechowywaniem lokalnym a przetwarzaniem przez dostawców.
 
-Sam lokalny model czatowy nie sprawia, że każde narzędzie działa offline. Sprawdzaj cały przepływ danych — w tym dostęp do przeglądarki, przechwytywanie ekranu i przetwarzanie przez dostawców. Uprawnienia systemu macOS ograniczają dostępny kontekst, ale nie gwarantują, że każde wrażliwe pole w aplikacji zewnętrznej zostanie odpowiednio sklasyfikowane.
+Sam lokalny model czatu nie sprawia, że wszystkie narzędzia działają offline. Sprawdź cały przepływ danych, w tym dostęp do przeglądarki, przechwytywanie ekranu oraz przetwarzanie realizowane przez dostawców. Uprawnienia systemu macOS ograniczają dostępny kontekst, ale nie gwarantują, że każde pole w aplikacji zewnętrznej zostanie rozpoznane jako wrażliwe.
 
 ## Rozwiązywanie problemów
 
 | Problem | Co zrobić |
 |---|---|
-| Brak zaznaczonego tekstu lub zawartości okna | Włącz Enconvo w **Ustawienia systemowe → Prywatność i ochrona → Dostępność**. Część aplikacji nie udostępnia tekstu przez Dostępność — skopiuj wtedy tekst i dodaj **Clipboard Text** za pomocą `#`. |
+| Brak zaznaczonego tekstu lub zawartości okna | Włącz Enconvo w **Ustawienia systemowe → Prywatność i ochrona → Dostępność**. Niektóre aplikacje nie udostępniają tekstu przez mechanizm Dostępności; w takiej sytuacji skopiuj tekst i dodaj **Tekst ze schowka** za pomocą `#`. |
 | Brak strony z przeglądarki lub elementów Findera | Włącz Enconvo dla tej aplikacji w **Ustawienia systemowe → Prywatność i ochrona → Automatyzacja**. |
-| Brak adresu z Firefoksa | Firefox nie udostępnia adresu aktywnej karty. Użyj innej przeglądarki albo skopiuj adres ręcznie. |
-| Strona dodaje się bez tekstu | Poza Safari tekst strony jest odczytywany tylko wtedy, gdy przeglądarka jest na pierwszym planie. Otwórz SmartBar bezpośrednio z okna przeglądarki. |
-| Kontekst pochodzi z niewłaściwej aplikacji | Kontekst jest pobierany z aplikacji aktywnej w momencie otwarcia SmartBar. Przełącz się najpierw na właściwą aplikację, a dopiero potem otwórz SmartBar. |
+| Brak adresu z Firefoksa | Firefox nie udostępnia adresu swojej karty. Użyj innej przeglądarki albo skopiuj adres ręcznie. |
+| Strona dodaje się bez tekstu | Poza Safari treść strony jest odczytywana tylko wtedy, gdy przeglądarka znajduje się na pierwszym planie. Otwórz SmartBar z poziomu przeglądarki. |
+| Kontekst pochodzi z niewłaściwej aplikacji | Kontekst jest pobierany z aplikacji aktywnej w chwili otwarcia paska SmartBar. Zaczekaj, aż żądana aplikacja znajdzie się na pierwszym planie, i dopiero wtedy otwórz SmartBar. |
 | Zrzuty ekranu nie działają | Włącz Enconvo w **Ustawienia systemowe → Prywatność i ochrona → Nagrywanie ekranu i dźwięku systemowego**. |
 
-## Zobacz też
+## Powiązane
 
 <CardGroup cols={2}>
-  <Card title="Context Awareness" icon="eye" href="/pl/features/context-awareness">
+  <Card title="Świadomość kontekstu" icon="eye" href="/pl/features/context-awareness">
     Dodawanie kontekstu do wiadomości w codziennej pracy
   </Card>
   <Card title="SmartBar" icon="magnifying-glass" href="/pl/features/smartbar">
     Zadawanie pytań z kontekstem z dowolnej aplikacji
   </Card>
   <Card title="Uprawnienia" icon="shield-check" href="/pl/configuration/permissions">
-    Do czego służy każde uprawnienie systemu macOS
+    Do czego służy każde uprawnienie w systemie macOS
   </Card>
   <Card title="OCR" icon="text" href="/pl/ai/ocr">
     Wyodrębnianie tekstu z zawartości ekranu

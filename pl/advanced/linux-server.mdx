@@ -1,9 +1,9 @@
 ---
-title: "Konfiguracja Enconvo na serwerze Linux"
-description: "Wybieraj modele, agentów i wtyczki instancji Enconvo działającej na serwerze z Linuksem: w jej interfejsie WWW, z wiersza poleceń albo przez Sync z Twojego Maca."
+title: "Konfiguracja Enconvo na serwerze z Linuksem"
+description: "Wybieraj modele, agentów i wtyczki instancji Enconvo działającej na serwerze z Linuksem: w jej interfejsie WWW, z wiersza poleceń albo przez Synchronizację z Twojego Maca."
 ---
 
-Ta strona jest dla Ciebie, jeśli Twój Mac dodał serwer z Linuksem w **Settings → Connections** i zainstalował na nim Enconvo. Serwer uruchamia Enconvo bez ekranu, a Twój Mac otwiera jego czaty, ale nie jego ustawienia. Serwer możesz skonfigurować na trzy sposoby: przez jego interfejs WWW, z wiersza poleceń albo synchronizując konfigurację ze swojego Maca.
+Ta strona jest dla Ciebie, jeśli Twój Mac dodał serwer z Linuksem w **Ustawienia → Połączenia** i zainstalował na nim Enconvo. Serwer uruchamia Enconvo bez ekranu, a Twój Mac otwiera jego czaty, ale nie jego ustawienia. Serwer możesz skonfigurować na trzy sposoby: w jego interfejsie WWW, z wiersza poleceń albo przez synchronizację konfiguracji ze swojego Maca.
 
 ## Co Twój Mac współdzieli z serwerem
 
@@ -15,7 +15,7 @@ Parowanie pozwala Twojemu Macowi korzystać z czatów, agentów i plików na ser
 
 ## Otwieranie interfejsu WWW serwera
 
-Serwer potrafi udostępniać **Chat Window** i **Settings** jako stronę internetową, dzięki czemu możesz korzystać z **Settings** w przeglądarce na swoim Macu. Instalacja z Maca nie włącza tej funkcji automatycznie — włącz ją raz przez SSH.
+Serwer potrafi udostępniać Okno czatu i Ustawienia jako stronę internetową, dzięki czemu możesz korzystać z Ustawień w przeglądarce na swoim Macu. Instalacja z Maca nie włącza tej funkcji automatycznie — włącz ją raz przez SSH.
 
 <Steps>
   <Step title="Włącz interfejs WWW">
@@ -37,7 +37,7 @@ Serwer potrafi udostępniać **Chat Window** i **Settings** jako stronę interne
     Pozostaw to polecenie uruchomione podczas korzystania z interfejsu WWW. Naciśnij Control-C, aby zamknąć tunel.
   </Step>
   <Step title="Otwórz interfejs WWW">
-    Otwórz `http://127.0.0.1:54580` w przeglądarce na Macu. Okno **Settings** działa tak samo jak na Macu: wybierzesz modele w **Settings → AI Model**, dodasz wtyczki w **Settings → Plugins** i wpiszesz tam również klucze API.
+    Otwórz `http://127.0.0.1:54580` w przeglądarce na Macu. Ustawienia działają tak samo jak na Macu: wybierasz modele w **Ustawienia → Model AI**, dodajesz wtyczki w **Ustawienia → Wtyczki** i wpisujesz tam również klucze API.
   </Step>
 </Steps>
 
@@ -124,14 +124,14 @@ enconvo agent create -h
 
 Polecenie `enconvo agent -h` wypisuje pozostałe akcje, takie jak usuwanie lub wstrzymywanie agenta.
 
-## Użycie konfiguracji z Maca przez Sync
+## Użycie konfiguracji z Maca przez Synchronizację
 
-Funkcja **Sync** kopiuje ustawienia Twojego Maca na serwer poprzez Twoje konto Enconvo. Jest dostępna w planach Enconvo Cloud oraz licencjach dożywotnich.
+**Synchronizacja** kopiuje ustawienia Twojego Maca na serwer poprzez Twoje konto Enconvo. Jest dostępna w planach Enconvo Cloud oraz licencjach dożywotnich.
 
-1. Na Macu otwórz **Settings → Sync**, włącz **Sync across computers** i wybierz **Enconvo account** w polu **Storage**. Serwer z Linuksem nie ma dostępu do iCloud.
-2. W interfejsie WWW serwera otwórz **Settings → Sync** i włącz **Sync across computers**.
-3. W sekcji **What syncs** wybierz na obu komputerach elementy do przeniesienia, na przykład **Settings**, **Plugins** i **Skills**.
-4. Aby przenieść również klucze API, włącz **API Keys** na obu komputerach (domyślnie jest wyłączone). Twój Mac wyświetli wtedy kod: sprawdź, czy na serwerze pojawił się ten sam kod, i kliknij **Allow**.
+1. Na Macu otwórz **Ustawienia → Synchronizacja**, włącz **Synchronizuj między komputerami** i wybierz **Konto Enconvo** w sekcji **Pamięć**. Serwer z Linuksem nie ma dostępu do iCloud.
+2. W interfejsie WWW serwera otwórz **Ustawienia → Synchronizacja** i włącz **Synchronizuj między komputerami**.
+3. W sekcji **Co się synchronizuje** wybierz na obu komputerach elementy do przeniesienia, na przykład **Ustawienia**, **Wtyczki** i **Umiejętności**.
+4. Aby przenieść również klucze API, włącz **Klucze API** na obu komputerach (domyślnie jest wyłączone). Twój Mac wyświetli wtedy kod: sprawdź, czy na serwerze pojawił się ten sam kod, i kliknij **Zezwól**.
 
 Elementy przypisane do jednego komputera na nim pozostają: skróty klawiszowe, ścieżki i foldery robocze, sesje logowania, automatyzacje oraz boty komunikatorów. Zobacz [Synchronizacja komputerów Mac](/pl/configuration/account), aby sprawdzić zakres każdej opcji.
 
@@ -145,7 +145,7 @@ Elementy przypisane do jednego komputera na nim pozostają: skróty klawiszowe, 
 | Interfejs WWW prosi o token połączenia | Otwórz pełny link wypisany przez `enconvo service url`, z parametrem `?tkn=` na końcu. |
 | `service install` zgłasza, że Enconvo już działa dla tego użytkownika | Twój Mac uruchomił Enconvo jako proces w tle — dzieje się tak, gdy serwer nie podtrzymuje usług użytkownika po wylogowaniu. Uruchom `sudo loginctl enable-linger $USER`, wykonaj ponownie `enconvo service install --web 127.0.0.1:54580`, a potem zrestartuj serwer, aby usługa przejęła kontrolę. |
 | `service install` zgłasza brak systemd | Uruchom zamiast tego `enconvo --headless --web 127.0.0.1:54580` pod własnym menedżerem procesów. |
-| Czaty używają innego modelu niż na Macu | Serwer ma własne modele. Sprawdź `enconvo config get llm --includes selected` albo włącz **Sync**. |
+| Czaty używają innego modelu niż na Macu | Serwer ma własne modele. Sprawdź `enconvo config get llm --includes selected` albo włącz Synchronizację. |
 
 ## Zobacz też
 
@@ -153,7 +153,7 @@ Elementy przypisane do jednego komputera na nim pozostają: skróty klawiszowe, 
   <Card title="CLI i Local API" icon="terminal" href="/pl/advanced/cli-local-api">
     Uruchamiaj polecenia Enconvo z Terminala i ze skryptów
   </Card>
-  <Card title="Konto i Sync" icon="rotate" href="/pl/configuration/account">
+  <Card title="Konto i Synchronizacja" icon="rotate" href="/pl/configuration/account">
     Utrzymuj te same ustawienia na każdym komputerze
   </Card>
 </CardGroup>

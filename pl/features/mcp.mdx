@@ -1,36 +1,36 @@
 ---
 title: "Serwery MCP"
-description: "Dodawaj serwery MCP, aby agenci w Enconvo mogli korzystać z ich narzędzi — w Settings, przez CLI, z istniejącej konfiguracji lub przez link instalacyjny."
+description: "Dodawaj serwery MCP, aby agenci Enconvo mogli korzystać z ich narzędzi: z poziomu Ustawień, CLI, posiadanej konfiguracji lub linku instalacyjnego."
 ---
 
-[Model Context Protocol (MCP)](https://modelcontextprotocol.io) to otwarty standard, który pozwala modelom AI korzystać z zewnętrznych narzędzi i danych. Każdy serwer MCP udostępnia narzędzia, które agent może wywołać — na przykład odczyt plików, zapytanie do bazy danych czy wysłanie wiadomości. Po dodaniu serwera do Enconvo agenci samodzielnie używają jego narzędzi zawsze wtedy, gdy wymaga tego zadanie.
+[Model Context Protocol (MCP)](https://modelcontextprotocol.io) to otwarty standard, który umożliwia modelom AI korzystanie z zewnętrznych narzędzi i danych. Każdy serwer MCP udostępnia narzędzia, które agent może wywołać — na przykład do odczytu plików, odpytywania bazy danych lub wysyłania wiadomości. Dodaj serwer do Enconvo, a agenci sami sięgną po jego narzędzia, gdy zadanie będzie tego wymagać.
 
-## Dodawanie serwera w Settings
+## Dodawanie serwera w Ustawieniach
 
 <Steps>
-  <Step title="Otwórz MCP Servers">
-    Otwórz **Settings** z ikony Enconvo na pasku menu (**Settings...**) albo naciśnij **⌘,**. Następnie przejdź do **Settings → MCP Servers**.
+  <Step title="Otwórz Serwery MCP">
+    Otwórz **Ustawienia** z poziomu ikony Enconvo na pasku menu (**Ustawienia...**) lub naciśnij **⌘,**. Następnie przejdź do **Ustawienia → Serwery MCP**.
   </Step>
   <Step title="Dodaj serwer">
-    Kliknij **Add server** i wpisz nazwę w polu **Server name**. Wybierz transport: **STDIO** dla polecenia uruchamianego na Twoim Macu albo **HTTP** lub **SSE** dla serwera pod adresem URL. Wypełnij pola i kliknij **Save**.
+    Kliknij **Dodaj serwer** i wpisz **Nazwę serwera**. Wybierz transport: **STDIO** dla polecenia uruchamianego na Twoim Macu albo **HTTP** lub **SSE** dla serwera pod adresem URL. Wypełnij pola i kliknij **Zapisz**.
   </Step>
   <Step title="Sprawdź połączenie">
-    Kropka obok serwera zmieni kolor na zielony, a w jego wierszu pojawi się liczba dostępnych narzędzi. Kliknij tę liczbę, aby je zobaczyć.
+    Kropka obok serwera zmieni kolor na zielony, a w wierszu pojawi się liczba dostępnych narzędzi. Kliknij tę liczbę, aby je wyświetlić.
   </Step>
-  <Step title="Wybierz, gdzie mają działać jego narzędzia">
-    Użyj przełącznika w wierszu serwera. Włączony: Enconvo dołącza narzędzia serwera wszędzie, za każdym razem gdy asystent przygotowuje odpowiedź. Wyłączony: nie są ładowane globalnie, ale nadal możesz dodać serwer w SmartBar albo włączyć go dla jednej aplikacji w App Sidebar.
+  <Step title="Wybierz, gdzie mają działać narzędzia">
+    Użyj przełącznika w wierszu serwera. Włączony: Enconvo dołącza narzędzia serwera zawsze, gdy asystent przygotowuje odpowiedź, w każdym miejscu. Wyłączony: narzędzia nie są ładowane globalnie, ale nadal możesz dodać serwer z poziomu SmartBar lub włączyć go dla jednej aplikacji w Pasku bocznym aplikacji.
   </Step>
 </Steps>
 
-Serwery korzystające z OAuth otwierają stronę logowania przy pierwszym połączeniu. Jeśli obok serwera widać **Authenticate**, kliknij ten przycisk i dokończ logowanie. Przycisk **Grant access** pojawia się, gdy połączony serwer poprosi o szerszy zakres dostępu niż przyznany podczas logowania.
+Serwery korzystające z OAuth otwierają stronę logowania przy pierwszym połączeniu. Jeśli przy serwerze widnieje **Uwierzytelnij**, kliknij ten przycisk i dokończ logowanie. Opcja **Przyznaj dostęp** pojawia się wtedy, gdy połączony serwer prosi o szersze uprawnienia niż te nadane podczas logowania.
 
-Serwery dołączone do wtyczek znajdują się w sekcji **From plugins**.
+Serwery dostarczane z wtyczką znajdują się w sekcji **Z wtyczek**.
 
 <Tip>
-Pasek boczny w Settings jest długi. Naciśnij **⌘F** w Settings i wpisz „MCP”, aby od razu przejść do tej sekcji, albo otwórz ją za pomocą deeplinka `enconvo://preference?pane=mcp_management`.
+Pasek boczny Ustawień jest długi. Naciśnij **⌘F** w Ustawieniach i wpisz „MCP”, aby przejść do panelu, albo otwórz go bezpośrednio linkiem `enconvo://preference?pane=mcp_management`.
 </Tip>
 
-## Dodawanie serwera przez CLI
+## Dodawanie serwera z poziomu CLI
 
 ```bash
 # Add a stdio server
@@ -48,18 +48,18 @@ enconvo mcp tools list
 
 ## Importowanie serwerów z innej aplikacji
 
-Zaimportuj konfiguracje MCP, z których już korzystasz w Claude Desktop, Cursorze lub innym narzędziu.
+Przenieś konfiguracje MCP, których używasz już w Claude Desktop, Cursorze lub innym narzędziu.
 
-1. W **Settings → MCP Servers** kliknij **Import**.
-2. W polu **Config Format** wybierz **Claude Desktop** lub **Codex CLI**.
-3. Wklej konfigurację do pola **JSON Config**.
-4. Kliknij **Import**. Wszystkie serwery z konfiguracji zostaną dodane.
+1. W **Ustawienia → Serwery MCP** kliknij **Importuj**.
+2. W polu **Format konfiguracji** wybierz **Claude Desktop** lub **Codex CLI**.
+3. Wklej konfigurację w pole **Konfiguracja JSON**.
+4. Kliknij **Importuj**. Każdy serwer z konfiguracji zostanie dodany.
 
-## Instalacja pakietu MCP
+## Instalowanie pakietu MCP
 
-Pakiet MCP to plik `.mcpb` zawierający serwer gotowy do uruchomienia na Twoim Macu. W **Settings → MCP Servers** kliknij **Install bundle** i wskaż plik. Otwarcie pliku `.mcpb` w Finderze przenosi w to samo miejsce.
+Pakiet MCP to plik `.mcpb`, który zawiera spakowany serwer do uruchomienia na Twoim Macu. W **Ustawienia → Serwery MCP** kliknij **Zainstaluj pakiet** i wskaż plik. Otwarcie pliku `.mcpb` w Finderze przeniesie Cię w to samo miejsce.
 
-Serwer z pakietu działa na Twoim Macu z Twoimi uprawnieniami, dlatego instaluj pakiety wyłącznie od osób, którym ufasz. Aby zaktualizować pakiet, zainstaluj nowszy plik `.mcpb`.
+Serwer z pakietu działa na Twoim Macu z Twoimi uprawnieniami, dlatego instaluj pakiety wyłącznie od zaufanych osób. Aby zaktualizować taki serwer, zainstaluj nowszy plik `.mcpb`.
 
 ## Udostępnianie linku instalacyjnego
 
@@ -73,18 +73,18 @@ https://enconvo.com/mcp/install?name=$NAME&config=$BASE64_ENCODED_CONFIG
 |-----------|-------------|
 | `https://enconvo.com` | Strona instalacji w przeglądarce |
 | `/mcp/install` | Ścieżka |
-| `name` | Parametr zapytania z nazwą serwera |
+| `name` | Parametr zapytania określający nazwę serwera |
 | `config` | Parametr zapytania z konfiguracją JSON zakodowaną w base64 |
 
-Strona internetowa otwiera deeplink `enconvo://`, a jednocześnie wyświetla konfigurację serwera na wypadek, gdyby aplikacja się nie otworzyła.
+Strona internetowa otwiera głęboki link `enconvo://` i wyświetla konfigurację serwera na wypadek, gdyby aplikacja się nie otworzyła.
 
 ### Tworzenie linku
 
-1. Przygotuj nazwę serwera i jego konfigurację JSON.
-2. Przekształć konfigurację za pomocą `JSON.stringify`, a następnie zakoduj wynik w base64.
-3. Podmień `$NAME` i `$BASE64_ENCODED_CONFIG` na nazwę i zakodowaną konfigurację.
+1. Przygotuj nazwę serwera oraz konfigurację JSON.
+2. Przekształć konfigurację za pomocą `JSON.stringify`, a następnie zakoduj ją w base64.
+3. Zastąp `$NAME` i `$BASE64_ENCODED_CONFIG` odpowiednio nazwą oraz zakodowaną konfiguracją.
 
-Na przykład poniższa konfiguracja:
+Na przykład taka konfiguracja:
 
 ```json Single MCP server config
 {
@@ -102,7 +102,7 @@ daje następujące wyniki:
 | Ciemny przycisk | <img src="https://file.enconvo.com/badges/mcp-install-dark.svg?v=20260628-adaptive-logo" alt="Dodaj do Enconvo" height="44" /> |
 | Jasny przycisk | <img src="https://file.enconvo.com/badges/mcp-install-light.svg?v=20260628-adaptive-logo" alt="Dodaj do Enconvo" height="44" /> |
 
-### Dodanie przycisku do pliku README
+### Dodawanie przycisku do pliku README
 
 <CodeGroup>
 
@@ -124,25 +124,25 @@ daje następujące wyniki:
 
 </CodeGroup>
 
-### Co dzieje się po otwarciu linku
+### Co się dzieje po otwarciu linku
 
-1. Odbiorca klika link albo wkleja go do przeglądarki.
-2. Enconvo wyświetla pytanie **Add the MCP server "name"?** wraz z informacją, co serwer uruchamia lub z czym się łączy. Odbiorca klika **Add**.
-3. Otwiera się panel **Settings → MCP Servers**, serwer zostaje dodany i rozpoczyna łączenie.
+1. Użytkownik klika link lub wkleja go w przeglądarce.
+2. Enconvo wyświetla pytanie **Dodać serwer MCP „name”?** i pokazuje, co serwer uruchamia lub z czym się łączy. Użytkownik klika **Dodaj**.
+3. Otwiera się ekran **Ustawienia → Serwery MCP**, serwer zostaje dodany i rozpoczyna łączenie.
 4. Po nawiązaniu połączenia agenci mogą korzystać z jego narzędzi.
 
 ## Rozwiązywanie problemów
 
 | Problem | Co zrobić |
 | --- | --- |
-| Serwer nie uruchamia się | Sprawdź polecenie i argumenty. Dla serwera STDIO upewnij się, że program jest zainstalowany i dostępny w `PATH`. Dla serwera Node.js sprawdź, czy dostępne są `npx` lub `node`. |
-| Narzędzia serwera nie pojawiają się | Upewnij się, że kropka obok serwera jest zielona. Część serwerów wymaga klucza API, zanim udostępni narzędzia. Wyłącz i włącz serwer ponownie. |
-| Serwer wyświetla **Authenticate** | Kliknij ten przycisk i dokończ logowanie na otwartej stronie. |
-| Błędy uwierzytelniania | Sprawdź, czy klucze API są poprawne i nie wygasły oraz czy ustawione są zmienne środowiskowe wymagane przez serwer. |
+| Serwer nie chce się uruchomić | Sprawdź polecenie i argumenty. W przypadku serwera STDIO upewnij się, że program jest zainstalowany i znajduje się w zmiennej `PATH`. W przypadku serwera Node.js upewnij się, że dostępne jest `npx` lub `node`. |
+| Narzędzia się nie pojawiają | Sprawdź, czy kropka przy serwerze jest zielona. Niektóre serwery wymagają klucza API, zanim udostępnią narzędzia. Wyłącz serwer i włącz go ponownie. |
+| Przy serwerze widnieje **Uwierzytelnij** | Kliknij przycisk i dokończ logowanie na stronie, która się otworzy. |
+| Błędy uwierzytelniania | Sprawdź, czy klucze API są poprawne i nie wygasły oraz czy ustawiono wymagane przez serwer zmienne środowiskowe. |
 
 Pełną specyfikację MCP znajdziesz na stronie [modelcontextprotocol.io](https://modelcontextprotocol.io).
 
-## Zobacz też
+## Powiązane
 
 <CardGroup cols={2}>
   <Card title="Tworzenie własnych serwerów MCP" icon="code" href="/pl/advanced/mcp-advanced">
@@ -151,10 +151,10 @@ Pełną specyfikację MCP znajdziesz na stronie [modelcontextprotocol.io](https:
   <Card title="Wtyczki" icon="puzzle-piece" href="/pl/extensions/overview">
     Znajdź wtyczki, konektory i umiejętności.
   </Card>
-  <Card title="App Sidebar" icon="table-columns" href="/pl/features/app-sidebar">
-    Włącz narzędzia serwera dla jednej wybranej aplikacji.
+  <Card title="Pasek boczny aplikacji" icon="table-columns" href="/pl/features/app-sidebar">
+    Włącz narzędzia serwera dla jednej aplikacji.
   </Card>
-  <Card title="CLI i Local API" icon="terminal" href="/pl/advanced/cli-local-api">
-    Automatyzuj Enconvo z terminala.
+  <Card title="CLI i lokalne interfejsy API" icon="terminal" href="/pl/advanced/cli-local-api">
+    Automatyzuj Enconvo z poziomu terminala.
   </Card>
 </CardGroup>

@@ -1,16 +1,16 @@
 ---
-title: "Knowledge Base MCP"
-description: "Pozwól Claude, Cursor, Codex i innym klientom MCP na Twoim Macu przeszukiwać i czytać udostępnione przez Ciebie bazy wiedzy."
+title: "Baza wiedzy MCP"
+description: "Pozwól Claude, Cursor, Codex i innym klientom MCP na Macu przeszukiwać i czytać udostępniane bazy wiedzy."
 ---
 
-Enconvo może udostępniać Twoje bazy wiedzy klientom AI obsługującym MCP na tym samym Macu. Klienci mogą przeszukiwać i odczytywać wyłącznie udostępnione przez Ciebie bazy wiedzy — dostęp działa tylko w trybie do odczytu. Jest to funkcja odrębna od **Settings → MCP Servers**, która dodaje zewnętrzne narzędzia do agentów w Enconvo.
+Enconvo może udostępniać Twoje bazy wiedzy klientom AI zgodnym z MCP na tym samym Macu. Klienci mogą przeszukiwać i czytać wyłącznie te bazy wiedzy, które udostępnisz — dostęp działa tylko do odczytu. Jest to funkcja odrębna od **Ustawienia → Serwery MCP**, gdzie dodajesz zewnętrzne narzędzia dla Agentów Enconvo.
 
-## Podłącz klienta
+## Połącz klienta
 
-1. Otwórz [Knowledge Base](/pl/ai/knowledge-base) i kliknij ikonę koła zębatego (**Knowledge Base Settings**), a następnie **AI Clients (MCP)**.
-2. Włącz opcję **Enable Knowledge Base MCP**. Domyślnie jest wyłączona — dopóki pozostaje wyłączona, połączenia od klientów są odrzucane.
-3. Wybierz, co klienci mogą widzieć. Opcja **Share this knowledge base with AI clients** dotyczy aktualnie otwartej bazy wiedzy, a lista **Shared knowledge bases** obejmuje wszystkie bazy. Elementy Dictation History oraz Memory pozostają ukryte, dopóki ich nie włączysz.
-4. W sekcji **Connect a client** wybierz swojego klienta (Claude Code, Cursor, Codex lub Claude Desktop) i skopiuj jego konfigurację.
+1. Otwórz [Bazę wiedzy](/pl/ai/knowledge-base) i kliknij ikonę koła zębatego (**Ustawienia Bazy wiedzy**), a następnie **Klienci AI (MCP)**.
+2. Włącz opcję **Włącz MCP Bazy wiedzy**. Domyślnie jest ona wyłączona, a gdy pozostaje wyłączona, próby połączenia klientów są odrzucane.
+3. Wybierz, co klienci mogą widzieć. Opcja **Udostępniaj tę bazę wiedzy klientom AI** dotyczy aktualnie otwartej bazy, a lista **Udostępnione bazy wiedzy** obejmuje je wszystkie. Historia dyktowania oraz Pamięć są ukryte, dopóki ich nie włączysz.
+4. W sekcji **Połącz klienta** wybierz swojego klienta (Claude Code, Cursor, Codex lub Claude Desktop) i skopiuj jego konfigurację.
 5. Poproś klienta o wyświetlenie listy baz wiedzy, a następnie przeszukaj jedną z nich i odczytaj pasujący element.
 
 Lokalny punkt końcowy to:
@@ -19,7 +19,7 @@ Lokalny punkt końcowy to:
 http://localhost:54535/knowledge_base/mcp
 ```
 
-Wykorzystuje on transport Streamable HTTP. Dopóki klient z niego korzysta, Enconvo musi pozostać uruchomione. Claude Desktop łączy się przez niewielki mostek `mcp-remote`, więc jego konfiguracja wymaga Node.js — postępuj zgodnie z instrukcjami dla danego klienta wyświetlanymi w oknie dialogowym.
+Korzysta on z transportu Streamable HTTP. Gdy klient z niego korzysta, Enconvo musi pozostawać uruchomione. Claude Desktop łączy się przez niewielki mostek `mcp-remote`, dlatego jego konfiguracja wymaga Node.js; postępuj zgodnie z instrukcjami dla wybranego klienta wyświetlonymi w oknie dialogowym.
 
 ## Dostępne narzędzia
 
@@ -30,36 +30,36 @@ Wykorzystuje on transport Streamable HTTP. Dopóki klient z niego korzysta, Enco
 | `item_list` | Wyświetla listę elementów w widocznej bazie wiedzy |
 | `item_read` | Odczytuje zindeksowany tekst elementu strona po stronie |
 
-Narzędzia działają wyłącznie w trybie do odczytu. Ten punkt końcowy nie udostępnia ogólnych narzędzi funkcji Memory ani Recordings. Odczyt elementu może zwrócić w metadanych jego ścieżkę źródłową lub adres URL.
+Narzędzia działają wyłącznie w trybie do odczytu. Ten punkt końcowy nie udostępnia ogólnych narzędzi Pamięci ani Nagrań. Odczyt elementu może zwrócić ścieżkę źródłową lub adres URL jako metadane.
 
-## Dostęp i przetwarzanie danych
+## Dostęp i przetwarzanie
 
-Serwer akceptuje wyłącznie połączenia lokalne (loopback) i nie wymaga tokena. Włączenie go pozwala lokalnym procesom odczytywać bazy wiedzy, które udostępnisz. Połączony klient AI może wysłać pobrane dane do swojego dostawcy modelu, dlatego warto sprawdzić również ustawienia tego klienta.
+Serwer akceptuje wyłącznie połączenia lokalne (loopback) i nie wymaga tokena. Jego włączenie pozwala lokalnym procesom czytać udostępniane przez Ciebie bazy wiedzy. Połączony klient AI może przesłać otrzymane dane do własnego dostawcy modelu, dlatego sprawdź również ustawienia tego klienta.
 
-Wyszukiwanie korzysta z modelu osadzania (embedding) ustawionego w sekcji **Search** w **Settings → Memory**. Gdy działa on przez Enconvo Cloud, treść zapytania jest tam wysyłana. Określenie „lokalny punkt końcowy” nie oznacza, że cały proces wyszukiwania i generowania odpowiedzi odbywa się offline.
+Wyszukiwanie korzysta z modelu osadzania ustawionego w sekcji **Wyszukiwanie** w **Ustawienia → Pamięć**. Jeśli działa w Enconvo Cloud, tekst zapytania jest tam wysyłany. „Lokalny punkt końcowy” nie oznacza, że każdy etap wyszukiwania i generowania odpowiedzi odbywa się offline.
 
 ## Rozwiązywanie problemów
 
 | Problem | Co zrobić |
 | --- | --- |
-| Odrzucenie połączenia (Connection refused) | Upewnij się, że Enconvo oraz jego Local API są uruchomione. |
-| Brak dostępu (Forbidden / 403) | Sprawdź, czy opcja **Enable Knowledge Base MCP** jest włączona, czy klient łączy się z tego samego Maca oraz czy jego konfiguracja zgadza się z oknem dialogowym. |
-| Nie znaleziono bazy wiedzy | Włącz bazę wiedzy na liście **Shared knowledge bases**. Ukryte i nieistniejące bazy wiedzy wyglądają dla klientów tak samo. |
-| Otwarcie adresu URL w przeglądarce zwraca błąd 405 | Żądanie GET z przeglądarki nie jest żądaniem MCP. Połącz się za pomocą klienta MCP. |
-| Długi dokument wraca niekompletny | Poproś klienta o pobranie kolejnych stron za pomocą narzędzia `item_read`. |
+| Odmowa połączenia (Connection refused) | Upewnij się, że Enconvo oraz jego lokalne API są uruchomione. |
+| Brak dostępu / 403 | Sprawdź, czy opcja **Włącz MCP Bazy wiedzy** jest włączona, czy klient łączy się z tego samego Maca i czy jego konfiguracja zgadza się z oknem dialogowym. |
+| Nie znaleziono bazy wiedzy | Włącz bazę wiedzy w sekcji **Udostępnione bazy wiedzy**. Ukryte i nieistniejące bazy wiedzy wyglądają dla klientów tak samo. |
+| Otwarcie adresu URL w przeglądarce zwraca 405 | Żądanie GET z przeglądarki nie jest żądaniem MCP. Połącz się za pomocą klienta MCP. |
+| Długi dokument wraca niekompletny | Poproś klienta o pobranie kolejnych stron za pomocą `item_read`. |
 
-Aby zablokować cały dostęp, wyłącz **Enable Knowledge Base MCP**. Aby zawęzić zakres danych dostępnych dla klientów, wyłącz poszczególne bazy wiedzy na liście **Shared knowledge bases**.
+Aby całkowicie zablokować dostęp, wyłącz **Włącz MCP Bazy wiedzy**. Aby ograniczyć zakres danych dostępnych dla klientów, wyłącz poszczególne bazy wiedzy w sekcji **Udostępnione bazy wiedzy**.
 
-## Zobacz też
+## Powiązane
 
 <CardGroup cols={2}>
-  <Card title="Knowledge Base" icon="book" href="/pl/ai/knowledge-base">
-    Zbuduj bazy wiedzy, które klienci będą przeszukiwać.
+  <Card title="Baza wiedzy" icon="book" href="/pl/ai/knowledge-base">
+    Twórz bazy wiedzy, które będą przeszukiwać klienci.
   </Card>
-  <Card title="MCP Servers" icon="plug" href="/pl/features/mcp">
-    Dodaj zewnętrzne narzędzia do agentów w Enconvo.
+  <Card title="Serwery MCP" icon="plug" href="/pl/features/mcp">
+    Dodawaj zewnętrzne narzędzia do własnych Agentów w Enconvo.
   </Card>
-  <Card title="CLI i Local API" icon="terminal" href="/pl/advanced/cli-local-api">
-    Inne sposoby łączenia się z Enconvo na Twoim Macu.
+  <Card title="CLI i lokalne API" icon="terminal" href="/pl/advanced/cli-local-api">
+    Inne sposoby komunikacji z Enconvo na Twoim Macu.
   </Card>
 </CardGroup>
