@@ -1,0 +1,91 @@
+---
+title: "Parowanie z telefonem"
+description: "Sparuj aplikację Enconvo na iPhone’a lub Androida z Makiem, komputerem z Windows, desktopowym Linuksem albo serwerem z Linuksem dostępnym tylko w terminalu."
+---
+
+Aplikacja Enconvo na telefonie paruje się z każdym z Twoich komputerów, dzięki czemu masz ich projekty i czaty zawsze pod ręką. Czat otwarty z telefonu cały czas wykonuje się na tym komputerze — z jego plikami, aplikacjami i agentami. Telefon łączy się z komputerem przez przekaźnik (relay) Enconvo, a wiadomości są szyfrowane end-to-end. Gdy telefon i komputer znajdują się w tej samej sieci, aplikacja łączy się bezpośrednio, dzięki czemu połączenie i odpowiedzi w domu lub w biurze są jeszcze szybsze.
+
+Każdy komputer paruje się z telefonem osobno. Sparowanie dwóch komputerów ze sobą (na przykład laptopa z Linuksem i Twojego Maca) nie dodaje żadnego z nich do telefonu — sparuj telefon z każdym komputerem, z którego chcesz korzystać mobilnie.
+
+## Zanim zaczniesz
+
+- **Pobierz aplikację.** iPhone: [TestFlight](https://testflight.apple.com/join/MJQuEN28). Android: Google Play albo plik APK. Przycisk **Get the phone app** w **Settings → Connections** na komputerze wyświetla kod do pobrania dla obu platform; ten sam ekran otwiera przycisk **Get the phone app** we wtyczce Mobile Companion.
+- **Użyj jednego konta.** Zaloguj aplikację na telefonie oraz komputer na to samo konto Enconvo. Sparować można tylko telefony zalogowane na Twoje konto. Konto w planie bezpłatnym również może się parować i korzystać z czatów komputera oraz funkcji Remote Screen na telefonie.
+- **Zostaw komputer włączony z działającym Enconvo.** Telefon może połączyć się z komputerem tylko wtedy, gdy działa na nim Enconvo.
+
+## Mac, Windows lub desktopowy Linux
+
+Kroki są takie same na wszystkich trzech systemach.
+
+<Steps>
+  <Step title="Wyświetl kod parowania na komputerze">
+    Kliknij przełącznik urządzeń u dołu paska bocznego, a następnie **Add a device → Pair a phone**. Możesz też otworzyć **Settings → Connections** i wybrać **Show pairing code**. Pojawi się kod QR — działa jednorazowo i jest ważny przez pięć minut.
+  </Step>
+  <Step title="Zeskanuj go telefonem">
+    W aplikacji Enconvo otwórz **Remote**, stuknij **Pair a computer** i skieruj aparat na kod. Możesz też zeskanować go Aparatem iPhone’a, aparatem w telefonie z Androidem albo Obiektywem Google: kod otworzy Enconvo, gdzie potwierdzisz komputer. Jeśli aplikacja nie jest jeszcze zainstalowana, link w kodzie pomoże ją zainstalować, a potem przeprowadzi parowanie.
+  </Step>
+  <Step title="Korzystaj z komputera na telefonie">
+    Telefon sparuje się po chwili i wyświetli komputer. Jeśli masz sparowanych kilka komputerów, przełączasz się między nimi w sekcji **Remote**.
+  </Step>
+</Steps>
+
+Jeśli kod wygaśnie, wybierz **Show a new code** i zeskanuj ponownie.
+
+## Serwer z Linuksem dostępny tylko w terminalu
+
+Serwer nie ma okna, w którym mógłby wyświetlić kod, więc wypisuje go wiersz poleceń. Wymaga to Enconvo 2.5.15 Beta 1 lub nowszego. Najpierw wykonaj kroki z sekcji [Instalacja na serwerze](/pl/getting-started/linux).
+
+<Steps>
+  <Step title="Zaloguj serwer">
+    ```bash
+    enconvo login
+    ```
+    Zatwierdź wyświetlony kod pod adresem `enconvo.com/device`.
+  </Step>
+  <Step title="Utrzymuj Enconvo uruchomione">
+    ```bash
+    enconvo service install
+    ```
+    Telefon może połączyć się z serwerem tylko wtedy, gdy działa na nim Enconvo.
+  </Step>
+  <Step title="Wyświetl kod parowania">
+    ```bash
+    enconvo companion pair --phone
+    ```
+    Polecenie rysuje kod QR w terminalu wraz z linkiem pod spodem i podaje czas wygaśnięcia. Kod działa jednorazowo i wygasa po pięciu minutach.
+  </Step>
+  <Step title="Zeskanuj kod lub otwórz link">
+    Zeskanuj kod aparatem telefonu albo otwórz link na telefonie. Potwierdź w aplikacji Enconvo, a serwer pojawi się na telefonie.
+  </Step>
+</Steps>
+
+- **Przez SSH**: kod rysowany jest w Twoim własnym terminalu, więc działa także przez SSH. Jeśli zawija się w wierszach, poszerz okno terminala albo użyj samego linku.
+- **Logowanie**: gdy wpisujesz polecenie we własnym terminalu, wygenerowany kod jednocześnie loguje aplikację na telefonie, dlatego wysyłaj go wyłącznie na własny telefon. Wyjście przekierowane potokiem, zapisane do pliku albo wywołane przez agenta wypisuje sam link, który nie loguje aplikacji — w takim przypadku zaloguj się wcześniej w aplikacji na to samo konto.
+- **Wygaśnięcie kodu**: uruchom ponownie `enconvo companion pair --phone`.
+
+## Zarządzanie sparowanymi telefonami
+
+Panel **Settings → Connections** na każdym komputerze wyświetla listę sparowanych z nim telefonów.
+
+| Aby | Zrób to |
+|---|---|
+| Sparować kolejny telefon | Wyświetl nowy kod i zeskanuj go tamtym telefonem. Z jednym komputerem można sparować do 10 telefonów. |
+| Zmienić nazwę telefonu | Kliknij telefon, a następnie kliknij **Rename phone** obok jego nazwy. |
+| Usunąć telefon | Wybierz **Remove** obok telefonu. Ten telefon straci dostęp do tego komputera. |
+| Zacząć od nowa | Wybierz **Reset connection**. Wszystkie telefony zostaną usunięte i będą wymagać ponownego sparowania. |
+
+## Rozwiązywanie problemów
+
+| Problem | Rozwiązanie |
+|---|---|
+| Komputera nie ma na telefonie | Sparuj telefon bezpośrednio z tym komputerem. Sparowanie z innym komputerem go nie dodaje. |
+| **This code expired** | Wyświetl nowy kod albo uruchom polecenie ponownie i zeskanuj go w ciągu pięciu minut. |
+| **Sign in to pair a phone** | Zaloguj komputer do Enconvo. Na serwerze uruchom `enconvo login`. |
+| Serwer zgłasza brak zalogowania | Uruchom `enconvo login`, a potem ponownie `enconvo companion pair --phone`. |
+| Telefon pokazuje serwer jako offline | Sprawdź, czy Enconvo tam działa: wykonaj `enconvo service install` oraz `sudo loginctl enable-linger "$USER"`, jeśli usługa zatrzymuje się po wylogowaniu. |
+
+## Następne kroki
+
+- [Aplikacja na iPhone’a](/pl/integrations/iphone-app): co możesz robić z telefonu wraz z przewodnikiem wideo.
+- [Linux (Beta)](/pl/getting-started/linux): instalacja Enconvo na komputerze desktopowym lub serwerze.
+- [Twoje pozostałe komputery](/pl/integrations/other-computers): parowanie komputerów między sobą.
