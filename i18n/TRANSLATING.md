@@ -57,6 +57,11 @@ English is the source. Every other language is translated from the English page 
   - `update` → `aktualizacja`; `update channel` → `kanał aktualizacji`
   - `guide` → `przewodnik` (`przewodniki`); `walkthrough` / `tutorial` → `przewodnik wideo` / `samouczek`
   - `project` → `projekt` (`projekty`) in generic prose; when naming Enconvo's **Projects**, **Board**, **Space**, or **Workspace** features, keep the English name uninflected (`w widoku **Board**`, `nowy **Space**`, `w obszarze **Workspace**`).
+  - `coding agent` → `agent kodujący` (`agenci kodujący`); `dashboard` → `dashboard` (`dashboardy`; `pulpit` means the desktop); `deck` / `slide` → `prezentacja` / `slajd`
+  - `embedding` → `embedding` (`model embeddingów`); `reranking` → `reranking`; `chunk` → `fragment`; `endpoint` → `punkt końcowy`; `route` → `trasa`
+  - `trigger` → `wyzwalacz`; `placeholder` → `symbol zastępczy`; `step` → `krok`; `variable` → `zmienna`; `template` → `szablon`
+  - `snippet` → `snippet` (`snippety`); `worktree` → `worktree` (uninflected); `fallback` → `model zapasowy`; `rate limit` → `limit zapytań`
+  - `pairing` → `parowanie` (verb: `sparować`); `relay` → `przekaźnik`; `top-up` → `doładowanie`; `badge` → `plakietka`; `speaker` → `mówca`
 
 ## Keeping translations current
 
