@@ -1,0 +1,210 @@
+---
+title: "Tworzenie rozszerzeń"
+description: "Zbuduj wtyczkę Enconvo z poleceniem w TypeScript i endpointem Local API, przetestuj ją w aplikacji i opublikuj w sklepie wtyczek."
+---
+
+Ten przewodnik jest przeznaczony dla programistów, którzy chcą dodać własne polecenia do Enconvo. Utworzysz wtyczkę z jednym poleceniem i jednym punktem końcowym Local API, zbudujesz ją w Enconvo, przetestujesz i opublikujesz w sklepie wtyczek.
+
+Wtyczka Enconvo to pakiet ESM z metadanymi w `package.json`, poleceniami w katalogu `src/` i opcjonalnymi trasami API w `src/api/`. Polecenia działają w środowisku uruchomieniowym rozszerzeń Enconvo; polecenie wtyczki to funkcja eksportowana domyślnie (`default`), a nie klasa implementująca interfejs `Command`.
+
+## Zanim zaczniesz
+
+Potrzebujesz Node.js 18 lub nowszego, npm (albo innego menedżera pakietów) oraz uruchomionego Enconvo na Twoim Macu.
+
+## Szybki start
+
+Utwórz projekt wtyczki w nowym folderze:
+
+```sh
+npx -p @enconvo/api enconvo plugin create hello-enconvo
+cd hello-enconvo
+npm install
+npm run dev
+```
+
+Projekt zawiera jedno polecenie (**Say Hello**), jedną trasę Local API, przykładową ikonę i plik README. Polecenie `npm run dev` buduje wtyczkę do Enconvo i przebudowuje ją przy każdym zapisie pliku. Wyszukaj **Say Hello** w Enconvo, aby je uruchomić.
+
+Nazwa wtyczki pochodzi od nazwy folderu. Możesz podać `--name`, `--title`, `--description` lub `--author`, aby ustawić te pola samodzielnie. Wybierz nazwę, której nie używa żadna zainstalowana już w Enconvo wtyczka, ponieważ budowanie nadpisuje pliki zainstalowanej wtyczki — polecenie `plugin create` odrzuca takie nazwy.
+
+Aby stworzyć wtyczkę, którą można zainstalować także w Codex i Claude Code, zacznij od `--template skills` (umiejętność) lub `--template mcp` (serwer MCP). Zobacz [Formaty wtyczek](/extensions/plugin-formats), aby poznać te pakiety, oraz [Instalacja wtyczek](/pl/extensions/installing-plugins), aby przetestować dowolną wtyczkę z folderu, GitHuba lub marketplace’u.
+
+<Note>
+Polecenia `plugin create`, `plugin validate` oraz publikacja do przeglądu wymagają wersji `@enconvo/api` nowszej niż 0.1.173. Jeśli Twoja wersja ich nie ma, skonfiguruj projekt ręcznie według opisu poniżej.
+</Note>
+
+## Ręczna konfiguracja projektu
+
+```text
+hello-enconvo/
+├── package.json
+├── tsconfig.json
+├── src/
+│   ├── hello.ts
+│   └── api/
+│       └── echo.ts
+└── assets/
+    └── icon.png
+```
+
+Utwórz plik `package.json`:
+
+```json
+{
+  "$schema": "https://enconvo.com/schemas/extension.json",
+  "name": "hello_enconvo",
+  "version": "0.1.0",
+  "title": "Hello Enconvo",
+  "description": "A small example command and API.",
+  "author": "Your Name",
+  "icon": "icon.png",
+  "type": "module",
+  "categories": ["Productivity"],
+  "commands": [
+    {
+      "name": "hello",
+      "title": "Say Hello",
+      "description": "Return a greeting for the input text.",
+      "commandType": "command",
+      "mode": "no-view"
+    }
+  ],
+  "scripts": {
+    "build": "enconvo plugin build",
+    "dev": "enconvo plugin build --dev",
+    "validate": "enconvo plugin validate"
+  }
+}
+```
+
+Pierwszy wpis w `categories` decyduje o tym, w której sekcji wtyczka pojawi się na stronie **Plugins** i w sklepie: Productivity, Communication, Developer Tools, Data & Analytics, Finance, Creativity, Business & Operations, Education & Research lub Security.
+
+Zainstaluj SDK oraz narzędzia do budowania jako zależności deweloperskie:
+
+```sh
+npm install @enconvo/api
+npm install --save-dev tsup typescript @types/node
+```
+
+Polecenie `enconvo plugin build` kompiluje kod za pomocą `tsup` zainstalowanego w samej wtyczce. Bez niego budowanie nie ma czym skompilować kodu — nowsze wersje SDK przerywają proces błędem, a starsze kończą działanie bez zbudowania poleceń.
+
+Utwórz plik `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["src"]
+}
+```
+
+Umieść kwadratową ikonę w formacie PNG, JPEG, WebP lub GIF o rozmiarze do 5 MB w pliku `assets/icon.png`.
+
+## Dodanie polecenia
+
+Pole `commands[].name` odpowiada nazwie pliku źródłowego. Zapisz poniższy kod w `src/hello.ts`:
+
+```typescript
+import { EnconvoResponse, type RequestOptions } from "@enconvo/api";
+
+export default async function main(request: Request) {
+  const options = await request.json() as RequestOptions;
+  const name = String(options.input_text || "").trim() || "World";
+  return EnconvoResponse.text(`Hello, ${name}!`);
+}
+```
+
+Klucz polecenia to `hello_enconvo|hello`. Preferencje środowiska uruchomieniowego oraz parametry żądania są łączone w treści żądania.
+
+## Dodanie trasy Local API
+
+Pliki w katalogu `src/api/` są wykrywane automatycznie podczas budowania i nie wymagają wpisu w `commands[]`. Zapisz poniższy kod w `src/api/echo.ts`:
+
+```typescript
+interface EchoParams {
+  /** Text to return. @required */
+  text: string;
+}
+
+/** Return the supplied text. */
+export default async function main(request: Request) {
+  const params = await request.json() as EchoParams;
+  if (typeof params.text !== "string") {
+    return Response.json({ error: "text must be a string" }, { status: 400 });
+  }
+  return Response.json({ text: params.text });
+}
+```
+
+Tworzy to trasę `hello_enconvo/echo`. Podkatalog, na przykład `src/api/items/list.ts`, tworzy trasę `hello_enconvo/items/list`. Dokładne struktury żądań znajdziesz w zainstalowanych [schematach Local API](/pl/advanced/cli-local-api).
+
+## Budowanie i testowanie
+
+```sh
+npm run build
+npm run dev
+npx enconvo plugin generate-schema
+```
+
+Uruchamiaj budowanie z katalogu wtyczki. Poprawna kompilacja kończy się komunikatem `ready - built extension successfully`. Jeśli pojawi się wiersz z `error`, popraw wskazany problem i zbuduj projekt ponownie. Tryb deweloperski obserwuje pliki i automatycznie przebudowuje wtyczkę. Schematy API są generowane do katalogu `skills/` wewnątrz wtyczki.
+
+Wywołaj trasę przy uruchomionym Enconvo:
+
+```sh
+curl -X POST http://localhost:54535/api/hello_enconvo/echo \
+  -H "Content-Type: application/json" -d '{"text":"hi"}'
+```
+
+Przed udostępnieniem wtyczki przetestuj zarówno poprawne wywołanie, jak i nieprawidłowe dane wejściowe API. Samo udane budowanie nie weryfikuje operacji natywnych ani wszystkich wywołań dostawców.
+
+## Publikacja w sklepie wtyczek
+
+```sh
+npm run validate
+npx enconvo plugin publish
+```
+
+### Weryfikacja wtyczki
+
+Polecenie `plugin validate` sprawdza wtyczkę pod kątem reguł sklepu bez przesyłania czegokolwiek; stronę [Kody walidacji](/extensions/validation-codes) warto sprawdzić dla każdego zgłoszonego problemu. Po zbudowaniu pokazuje także, ile plików znajdzie się w pakiecie i które pliki zostały pominięte. Sprawdza między innymi, czy:
+
+- nazwa zawiera wyłącznie litery, cyfry, kropki, myślniki i podkreślenia,
+- `version` ma postać typu `1.2.3`,
+- wtyczka ma tytuł,
+- ikona jest plikiem PNG, JPEG, WebP lub GIF o rozmiarze do 5 MB.
+
+Możesz dodać do 8 zrzutów ekranu w folderze `metadata/`; strona wtyczki w sklepie wyświetla je pod opisem w kolejności nazw plików.
+
+### Przesłanie do przeglądu
+
+Polecenie `plugin publish` buduje wtyczkę i przesyła ją na aktywne konto Enconvo, więc aplikacja Enconvo musi działać i być zalogowana. Enconvo przegląda każdą wersję, zanim pojawi się ona w sklepie. Do czasu zatwierdzenia nowej wtyczki widzisz ją wyłącznie Ty; gdy aktualizacja czeka na przegląd, sklep nadal udostępnia poprzednią wersję.
+
+Przy każdej aktualizacji zwiększ `version` w `package.json`. Zanim `plugin publish` cokolwiek zbuduje, sprawdza w sklepie ostatnią opublikowaną wersję i przerywa działanie z podpowiedzią kolejnego numeru wersji, jeśli Twoja nie jest wyższa. Wersję będącą w trakcie przeglądu lub odrzuconą można przesłać ponownie z tym samym numerem — nowe przesłanie ją zastępuje.
+
+Pakiet powstaje ze zbudowanej wtyczki. Pliki `.env`, `node_modules`, katalogi systemów kontroli wersji oraz archiwa `.zip` są pomijane, ale upewnij się, że w pakiecie nie znalazły się żadne inne poświadczenia ani prywatne pliki.
+
+Recenzenci kierują się [Wytycznymi publikacji w sklepie wtyczek](/pl/extensions/publishing-guidelines). Dodaj obiekt `review` w `package.json` z promptami do przetestowania, a dane logowania konta demonstracyjnego przekaż przez `--review-notes` — widzą je wyłącznie recenzenci.
+
+## Następne kroki
+
+<CardGroup cols={2}>
+  <Card title="Wtyczki modeli AI i głosu" icon="microchip" href="/extensions/provider-plugins">
+    Dodaj własny model AI lub głos TTS do list wyboru w Enconvo
+  </Card>
+  <Card title="Dokumentacja API rozszerzeń" icon="book" href="/extensions/extension-api-reference">
+    Elementy składowe SDK
+  </Card>
+  <Card title="Formaty wtyczek" icon="box" href="/extensions/plugin-formats">
+    Wtyczki z umiejętnościami i MCP, które działają też w Codex i Claude Code
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/pl/workflows/introduction">
+    Powtarzalne wieloetapowe procesy bez konieczności pisania wtyczki
+  </Card>
+</CardGroup>

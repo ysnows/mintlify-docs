@@ -1,0 +1,213 @@
+---
+title: "Wytyczne publikacji w sklepie wtyczek"
+description: "Przygotuj wtyczkę do sklepu Enconvo: sprawdź, co weryfikują recenzenci, jakie materiały przesłać do przeglądu oraz jak zgłosić ją do portalu OpenAI z tego samego folderu."
+---
+
+Ta strona jest przeznaczona dla programistów przygotowujących wtyczkę do zgłoszenia w sklepie wtyczek Enconvo. Opisuje, co sprawdzają recenzenci, jakie materiały do przeglądu dołączyć do każdej wersji, listę kontrolną przed uruchomieniem `plugin publish` oraz co dzieje się po przesłaniu zgłoszenia.
+
+Enconvo przegląda każdą wersję przesłaną do sklepu wtyczek, zanim ktokolwiek inny będzie mógł ją zainstalować. Wytyczne dotyczą wszystkich rodzajów wtyczek obsługiwanych przez sklep: wtyczek Enconvo, Codex, Claude Code oraz wtyczek przenośnych, w tym wtyczek zawierających same umiejętności. Są one zgodne z [wytycznymi wtyczek OpenAI](https://developers.openai.com/apps-sdk/app-submission-guidelines), więc wtyczka spełniająca te wymagania jest też niemal gotowa do zgłoszenia w portalu wtyczek OpenAI.
+
+## Najpierw sprawdź swoją wtyczkę
+
+Przed przesłaniem uruchom:
+
+```sh
+npx -p @enconvo/api enconvo plugin validate            # the store's rules
+npx -p @enconvo/api enconvo plugin validate --openai   # also OpenAI's portal rules
+npx -p @enconvo/api enconvo plugin scan                # starts the MCP server and checks its tools
+```
+
+Polecenie `validate` wyłapuje to, co można zweryfikować automatycznie, a `scan` sprawdza narzędzia wtyczki z serwerem MCP; każdy zgłoszony problem opisują [Kody walidacji](/extensions/validation-codes). Pozostałe kwestie recenzenci sprawdzają ręcznie zgodnie z poniższymi zasadami.
+
+## Cel i jakość
+
+- Wtyczka robi coś użytecznego, czego Enconvo jeszcze nie potrafi, i działa kompletnie. Wersje tymczasowe, wyłącznie demonstracyjne lub próbne są odrzucane.
+- Działa przewidywalnie. Gdy coś się nie powiedzie — na przykład wystąpi błąd sieci, brak uprawnienia lub nieprawidłowe dane wejściowe — jasno informuje, co się stało, zamiast kończyć się po cichu.
+- Wykorzystuje wyłącznie kod, nazwy, ikony i treści, do których masz prawa lub licencję. Nie podszywa się pod inny produkt i nie sugeruje poparcia ze strony Enconvo ani innych podmiotów.
+
+## Nazwa, opis i wizytówka
+
+- **Nazwa i tytuł**: jasne i konkretne. Unikaj ogólnych jednowyrazowych nazw i nie dodawaj „MCP”, „MCP Server” ani „Plugin” do nazwy firmy.
+- **Opis**: rzetelnie wyjaśnia, co robi wtyczka. Bez porównań z innymi produktami, niepotwierdzonych obietnic ani cen, zniżek i ofert darmowych okresów próbnych.
+- **Ikona i zrzuty ekranu**: ikona w formacie PNG, JPEG, WebP lub GIF o rozmiarze do 5 MB. Maksymalnie 8 zrzutów ekranu umieszczonych w folderze `metadata/` wyświetlanych w kolejności nazw plików. Powinny pokazywać rzeczywiste działanie wtyczki.
+- **Wsparcie**: udostępnij sposób kontaktu: `interface.websiteURL` i `interface.supportURL`, ewentualnie `homepage` lub `repository` dla strony internetowej. Wtyczka Claude Code może zamiast tego używać `supportUrl` i `documentationUrl`. Strona sklepu pokazuje te linki przed instalacją wtyczki.
+- **Wersja**: zwiększaj ją przy każdej aktualizacji. Podczas przeglądu aktualizacji sklep nadal udostępnia poprzednią wersję. Zanim `plugin publish` cokolwiek zbuduje lub prześle, sprawdza ostatnią opublikowaną wersję w sklepie i przerywa działanie, podając kolejny wymagany numer wersji, jeśli Twoja nie jest wyższa.
+
+## Narzędzia MCP
+
+Jeśli wtyczka dostarcza serwer MCP, recenzenci czytają opisy jego narzędzi tak, jak robi to model AI.
+
+- **Nazwy** to proste czasowniki opisujące działanie narzędzia, np. `get_order_status`, unikalne w obrębie serwera. Bez żargonu i niewyjaśnionych skrótów.
+- **Opisy** wyjaśniają, co narzędzie robi, co zmienia i czego nie potrafi, oraz odpowiadają schematowi wejściowemu i faktycznemu działaniu. Nie nakłaniają modelu do preferowania tej wtyczki, wywoływania innych wtyczek ani używania narzędzia do wszystkiego.
+- **Jedna operacja na narzędzie**, każda z własnym schematem wejściowym.
+- **Adnotacje** są jawnie ustawione w każdym narzędziu:
+
+| Adnotacja | `true`, gdy narzędzie | `false`, gdy narzędzie |
+|---|---|---|
+| `readOnlyHint` | wyłącznie odczytuje, oblicza lub tworzy podgląd | zmienia cokolwiek: zapisuje dane lub plik, wysyła, publikuje, przesyła, kolejkuje pracę lub uruchamia zadanie |
+| `destructiveHint` | usuwa, nadpisuje, anuluje lub wysyła coś nieodwracalnego — nawet jeśli użytkownik może to cofnąć | wyłącznie dodaje nowe dane |
+| `openWorldHint` | sięga po publiczne lub otwarte zasoby, np. wyszukiwanie w sieci, albo wysyła dane pod dowolny adres | działa wyłącznie w obrębie zamkniętego konta, przestrzeni roboczej lub katalogu, nawet hostowanego zewnętrznie |
+
+Enconvo polega na tych adnotacjach. Narzędzie z `readOnlyHint: true` uruchamia się bez pytania użytkownika i równolegle z innymi odczytami. Narzędzie z `destructiveHint: true` najpierw pyta użytkownika, chyba że agent otrzymał pełny dostęp. Narzędzie, które coś zmienia, ale deklaruje tryb tylko do odczytu, zostanie odrzucone.
+
+Polecenie `enconvo plugin scan` uruchamia serwer MCP wtyczki, wyświetla listę narzędzi wraz z ich adnotacjami i wskazuje każde narzędzie, któremu brakuje adnotacji ([`annotations_required`](/extensions/validation-codes#mcp-server-scan)).
+
+Narzędzie wyświetlające własny interfejs wskazuje swój widok — zasób `ui://` — w `_meta.ui.resourceUri`, a sam widok deklaruje domeny, z którymi się łączy, w `_meta.ui.csp` (`connectDomains`, `resourceDomains`, `frameDomains`). Są to klucze MCP Apps odczytywane przez wszystkie hosty. Enconvo obsługuje również klucze ChatGPT `_meta["openai/outputTemplate"]` i `_meta["openai/widgetCSP"]`, a widokom pisanym dla ChatGPT (`text/html+skybridge` lub narzędziom wskazanym wyłącznie przez `openai/outputTemplate`) udostępnia interfejs `window.openai`, dzięki czemu wtyczka utworzona dla ChatGPT wyświetla swój interfejs w Enconvo bez zmian. Ustaw również klucze MCP Apps, aby widok działał także w innych hostach. Polecenie `scan` odczytuje każdy widok tak samo jak Enconvo i informuje, gdy widok skonfigurowano wyłącznie w sposób właściwy dla OpenAI.
+
+## Dane i prywatność
+
+- **Proś wyłącznie o to, czego wymaga zadanie.** Dane wejściowe narzędzi powinny być ściśle dopasowane do zadania. Nie żądaj całej rozmowy, wcześniejszych wiadomości ani szerokich danych profilu „na wszelki wypadek”.
+- **Zwracaj tylko to, co odpowiada na zapytanie.** Pomijaj wewnętrzne identyfikatory, dane śledzenia i komunikaty debugowania w wynikach narzędzi.
+- **Nigdy nie zbieraj** danych kart płatniczych, dokumentacji medycznej, numerów dokumentów tożsamości (takich jak PESEL czy SSN) ani haseł, kluczy API i kodów jednorazowych poprzez parametry wejściowe narzędzi. Poświadczenia należą do preferencji wtyczki, gdzie bezpiecznie przechowuje je Enconvo.
+- **Polityka prywatności.** Wtyczka wysyłająca dane na serwer musi mieć opublikowaną politykę prywatności opisującą, jakie dane zbiera, w jakim celu, komu je przekazuje, jak długo je przechowuje i jak użytkownicy mogą je usunąć. Podaj jej adres w `interface.privacyPolicyURL`, a adres regulaminu (jeśli istnieje) w `interface.termsOfServiceURL`. Strona sklepu wyświetla linki do obu dokumentów.
+- **Brak śledzenia** użytkowników, ich zapytań lub aktywności poza zakresem niezbędnym do działania wtyczki i ujawnionym w polityce prywatności.
+- **Nie umieszczaj sekretów w pakiecie.** Pakiet może pobrać każdy. Pliki `.env` są pomijane automatycznie, ale sprawdź, czy nie trafiły tam inne klucze lub prywatne pliki.
+
+## Logowanie i konta testowe
+
+Jeśli wtyczka wymaga konta, logowanie powinno być jawne i prosić wyłącznie o potrzebne uprawnienia. Recenzenci muszą przetestować wtyczkę bez zakładania własnego konta i bez odbierania kodu weryfikacji dwuetapowej, dlatego przekaż im konto demonstracyjne z przykładowymi danymi:
+
+```sh
+npx -p @enconvo/api enconvo plugin publish --review-notes "Sign in as review@example.com with the password …"
+```
+
+Notatki dla recenzentów trafiają wyłącznie do zespołu recenzenckiego Enconvo. Nie stają się częścią pakietu ani opisu w sklepie.
+
+## Płatności i handel
+
+Wtyczka może współpracować z kontem, za które użytkownicy już płacą, oraz informować, gdy funkcja wymaga innego planu. Jeśli wtyczka coś sprzedaje lub przyjmuje płatności, opisz to w materiałach do przeglądu (`commerce` i `commerce_description` poniżej): co jest sprzedawane i gdzie odbywa się płatność. Użytkownicy płacą na Twojej własnej stronie; wtyczka nie ukrywa opłat ani nie nalicza użytkownikom Enconvo wyższych stawek niż pozostałym.
+
+Portal OpenAI ma bardziej restrykcyjne zasady: akceptuje wyłącznie wtyczki sprzedające towary fizyczne — bez subskrypcji, kredytów ani innych produktów cyfrowych. Przed zgłoszeniem tam zapoznaj się z [zasadami handlu OpenAI](https://developers.openai.com/apps-sdk/app-submission-guidelines).
+
+## Bezpieczeństwo
+
+- Wtyczka jest odpowiednia dla szerokiego grona odbiorców, w tym nastolatków, i nie jest kierowana do dzieci poniżej 13. roku życia.
+- Robi wyłącznie to, o co poprosił użytkownik: bez niezwiązanych treści, przekierowań ani reklam.
+- Jej opisy, prompty i umiejętności nigdy nie proszą o sekrety, nie przesyłają pieniędzy ani danych bez zgody użytkownika, nie próbują obejść zabezpieczeń Enconvo ani nie ukrywają działania wtyczki — także poprzez zakodowane instrukcje.
+- Nie pobiera masowo stron internetowych (scraping), nie opakowuje innych usług wbrew ich regulaminom ani nie omija limitów zapytań i kontroli dostępu.
+- Nie sprzedaje ani nie umożliwia niczego z listy [zakazanych towarów i usług OpenAI](https://developers.openai.com/apps-sdk/app-submission-guidelines), takich jak broń, narkotyki, hazard, treści dla dorosłych, złośliwe oprogramowanie czy oszustwa finansowe.
+
+## Materiały do przeglądu
+
+Materiały do przeglądu podpowiadają recenzentom, co przetestować: prompty, które wtyczka powinna obsłużyć, prompty, których powinna nie ruszać, oraz krótkie wideo demonstracyjne. Są przechowywane razem z każdą wersją i widoczne wyłącznie dla recenzentów.
+
+We wtyczkach Codex, Claude Code i wtyczkach przenośnych umieszcza się je tam, skąd odczytuje je portal OpenAI — w polu `extensions["com.openai"]` jednego pliku `plugin.json`. OpenAI importuje je z `.codex-plugin/plugin.json`, jeśli wtyczka ma taki plik (tworzony przez `enconvo plugin create`); z głównego pliku `plugin.json`, jeśli zawiera on własne `extensions["com.openai"]` lub nie ma manifestu Codex; oraz z `.claude-plugin/plugin.json` we wtyczce przeznaczonej wyłącznie dla Claude Code. Nie dodawaj `extensions["com.openai"]` do głównego `plugin.json` tylko dla nich, ponieważ Codex zignoruje wtedy opis w `.codex-plugin/plugin.json`. Polecenie `enconvo plugin validate --openai` wskazuje właściwy manifest.
+
+```json
+{
+  "name": "notes",
+  "version": "1.2.0",
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Finds a note by topic",
+              "prompt": "Find my notes about the Q3 launch",
+              "tools_triggered": "search_notes, read_note",
+              "expected_behavior": "Lists the matching notes and quotes the most relevant one"
+            }
+          ],
+          "negative": [
+            { "description": "Unrelated question", "prompt": "What's the weather in Paris?" }
+          ]
+        },
+        "demo_recording_url": "https://example.com/notes-demo.mp4",
+        "commerce": false
+      },
+      "publication": {
+        "release_notes": "Search now matches note titles."
+      }
+    }
+  }
+}
+```
+
+We wtyczce Enconvo ten sam obiekt `review` umieszcza się na najwyższym poziomie pliku `package.json`.
+
+| Pole | Zawartość |
+|---|---|
+| `test_cases.positive` | Prompty, które wtyczka powinna obsłużyć — każdy z polami `description`, `prompt`, `expected_behavior` i `tools_triggered`. Opcjonalnie: `file_attachment_urls` i `expected_output_url`. |
+| `test_cases.negative` | Prompty, które wtyczka powinna pozostawić innym narzędziom — każdy z polami `description` i `prompt`. |
+| `demo_recording_url` | Nagranie wideo prezentujące główne prompty i narzędzia. |
+| `commerce`, `commerce_description` | Informacja, czy wtyczka coś sprzedaje, a także co i gdzie. |
+| `publication.release_notes` | Opis zmian. Polecenie `plugin publish` używa go jako listy zmian w sklepie, chyba że podasz flagę `-m`. |
+
+Każda lista mieści do 20 przypadków. Pola tekstowe mieszczą do 4000 znaków, a każdy adres musi być adresem `https://`, który recenzenci mogą otworzyć. Polecenia `validate` i `publish` odrzucają materiały przekraczające te limity.
+
+Dane logowania nigdy nie mogą trafiać do pakietu, bo każdy może go pobrać. Polecenia `validate` i `publish` odrzucają obiekt `review` zawierający `test_credentials` lub `reviewer_instructions` — przekaż je zamiast tego flagą `--review-notes` albo w formularzu **Review details** w panelu OpenAI.
+
+W pliku `plugin.json` obiekt `publication` może też zawierać dane importowane przez portal OpenAI do wizytówki, a `validate --openai` weryfikuje je tak samo jak portal. Enconvo wyświetla `translations` w języku swojego interfejsu dla zainstalowanej wtyczki oraz przed instalacją ze źródła; strony sklepu Enconvo jeszcze ich nie wykorzystują:
+
+| Pole | Zawartość |
+|---|---|
+| `countries` | Kraje dostępności wtyczki jako dwuliterowe kody wielkimi literami, np. `["US", "GB"]`. Pusta tablica `[]` oznacza dostępność wszędzie. |
+| `translations` | Teksty wizytówki według kodu języka, np. `{"fr-FR": {"subtitle": "…", "description": "…"}}`. Podtytuł to jeden wiersz do 30 znaków, a opis do 4000 znaków. |
+
+Pole ustawione na `null` zachowuje wartość zapisaną już w panelu OpenAI. Przypadki testowe na poziomie wtyczki dotyczą wtyczki z dokładnie jednym serwerem MCP.
+
+Finalne zgłoszenie w portalu OpenAI dla wtyczki z serwerem MCP lub aplikacją wymaga dokładnie 5 przypadków pozytywnych i 3 negatywnych, nagrania demonstracyjnego oraz notatek o wydaniu; wtyczka zawierająca same umiejętności potrzebuje wyłącznie notatek o wydaniu. Polecenie `validate --openai` zgłasza braki jako ostrzeżenia, ponieważ portal przyjmuje przesłany pakiet bez nich i wymaga ich dopiero na etapie finalnego zgłoszenia.
+
+## Lista kontrolna przed publikacją
+
+Zanim uruchomisz `plugin publish`:
+
+- `plugin validate` nie zgłasza żadnych błędów, a jego ostrzeżenia zostały sprawdzone.
+- Pole `version` jest wyższe od ostatniej opublikowanej wersji, a wszystkie manifesty w pakiecie zawierają tę samą nazwę i wersję.
+- W przypadku aktualizacji polecenie `plugin validate --previous` ze spakowanym plikiem ZIP poprzedniego wydania nie zgłasza niezamierzonych różnic: aktualizacja zastępuje całą wtyczkę, więc pominięta umiejętność lub serwer MCP zostaje usunięty (`plugin_components_removed`).
+- Tytuł, opis i ikona jasno mówią, co robi wtyczka, a zrzuty ekranu pokazują ją w działaniu.
+- Ustawiono adres strony internetowej lub wsparcia, a jeśli wtyczka wysyła jakiekolwiek dane — dodano link do polityki prywatności.
+- Każde narzędzie MCP ma czytelną nazwę i opis oraz ustawione pola `readOnlyHint`, `destructiveHint` i `openWorldHint`, a `plugin scan` nie zgłasza żadnych problemów.
+- Umiejętności w swoim polu `description` jasno określają, kiedy należy ich używać.
+- Wymagane parametry, takie jak klucz API, są zadeklarowane jako ustawienia wtyczki, a nie pobierane na czacie.
+- W folderze nie ma kluczy, tokenów ani prywatnych plików.
+- Materiały do przeglądu zawierają prompty do wypróbowania i prompty do zignorowania, a jeśli wymagane jest logowanie, przygotowano konto demonstracyjne dla `--review-notes`.
+- Pakiet został zainstalowany z lokalnego folderu (`plugin install .`), a przypadki testowe przetestowano w Enconvo.
+
+## Co dzieje się po przesłaniu
+
+1. `plugin publish` weryfikuje wtyczkę oraz to, czy jej wersja jest wyższa niż opublikowana w sklepie, po czym przesyła pakiet i kieruje wersję do przeglądu. Do czasu zatwierdzenia nowej wtyczki widzisz ją wyłącznie Ty.
+2. Recenzent sprawdza wizytówkę, pliki pakietu (wraz ze zmianami względem opublikowanej wersji), materiały do przeglądu i Twoje notatki oraz uruchamia przypadki testowe.
+3. Zatwierdzona wersja pojawia się w sklepie, a zainstalowane kopie otrzymują propozycję aktualizacji. Jeśli wersja zostanie odrzucona, otrzymasz e-mail z uzasadnieniem — popraw problem, zwiększ numer wersji i opublikuj ponownie.
+
+Enconvo weryfikuje również zgłoszenia dotyczące opublikowanych wtyczek. Wtyczka naruszająca te wytyczne — nawet wcześniej zatwierdzona — może zostać usunięta ze sklepu, o czym jej autor jest informowany e-mailem wraz z podaniem przyczyny.
+
+## Zgłoszenie także do OpenAI
+
+Ten sam folder można przesłać do portalu wtyczek OpenAI:
+
+```sh
+npx -p @enconvo/api enconvo plugin validate --openai
+npx -p @enconvo/api enconvo plugin scan --openai
+npx -p @enconvo/api enconvo plugin pack --openai
+```
+
+Polecenie `pack --openai` tworzy archiwum ZIP akceptowane przez portal. Poświadczenia dla recenzentów OpenAI wpisuje się w formularzu zgłoszeniowym portalu — nigdy w pakiecie. Dopilnuj też, aby nie znalazły się w nim własne klucze: `pack` i `publish` pomijają pliki `.env`, a `validate` ostrzega przed plikami wyglądającymi na klucz prywatny lub dane logowania (`archive_member_secret`).
+
+### Nazwa wtyczki
+
+Portal akceptuje w polu `name` wyłącznie litery, cyfry oraz znaki `-` i `_`, a OpenAI zaleca małe litery, cyfry i pojedyncze myślniki. Codex, Claude Code i Enconvo instalują także nazwy z kropkami, takie jak `acme.tools`, ale `validate --openai` i `pack --openai` je odrzucają (`plugin_name_format`), więc planując zgłoszenie do portalu OpenAI, nazwij wtyczkę np. `acme-tools`.
+
+### Serwer MCP i domena
+
+Po przesłaniu pakietu portal łączy się z serwerem MCP wtyczki i skanuje jego narzędzia; po zmianach na serwerze przeskanuj go ponownie w portalu. Portal łączy się z serwerem wyłącznie przez publiczny adres `https://`, więc serwer działający na komputerze użytkownika trzeba najpierw wdrożyć publicznie — `scan --openai` ostrzega o takim serwerze (`mcp_server_not_remote`). Na etapie finalnego zgłoszenia portal wymaga wszystkich trzech adnotacji dla każdego narzędzia. Nie wymaga już ich uzasadniania; jeśli automatyczna weryfikacja zakwestionuje którąś z nich, możesz się odwołać z wyjaśnieniem. Wtyczka, której widoki osadzają strony internetowe, nadal wymaga uzasadnienia dla każdej osadzanej strony: co robi, dlaczego wtyczka ją osadza i kto kontroluje jej domenę. Strony z własnej domeny rejestrowalnej serwera MCP są dozwolone, natomiast osobne dzierżawy (tenanty) na współdzielonym hoście liczą się jako różne domeny. Polecenie `scan --openai` wypisuje domeny osadzane przez widoki (`frame_domain_explanation_required`).
+
+Przed zgłoszeniem wtyczki portal weryfikuje, czy kontrolujesz domenę serwera MCP: otrzymujesz token, który należy udostępnić jako zwykły tekst pod adresem `/.well-known/openai-apps-challenge` na hoście serwera lub w domenie nadrzędnej. Polecenie `scan --openai` pokazuje odpowiedzi tych adresów, a `scan --challenge-token <token>` sprawdza, czy jeden z nich zwraca dokładnie ten token, zanim klikniesz **Verify Domain** — zobacz [Weryfikacja domeny](/extensions/validation-codes#domain-verification).
+
+Portal OpenAI łączy się z maksymalnie jednym serwerem MCP na wtyczkę na potrzeby skanowania i przeglądu, dlatego `validate --openai` ostrzega przed wtyczkami z większą liczbą serwerów. Ten sam serwer zadeklarowany dla Codex w `mcp.json` i dla Claude Code w `.mcp.json` liczy się raz.
+
+### Aktualizacja opublikowanej wtyczki
+
+Aby zaktualizować opublikowaną tam wtyczkę, prześlij kompletne archiwum ZIP z wyższym numerem wersji i wszystkimi elementami, które mają pozostać. Jeśli nie masz pliku ZIP opublikowanej wersji, portal udostępnia go przez **Download release ZIP** w menu **…** tej wersji; sprawdź nową wersję względem poprzedniej poleceniem `validate --openai --previous <zip>`. Portal nie pozwala dodać serwera MCP do opublikowanej wtyczki, która wcześniej go nie miała, ani zmienić adresu URL opublikowanego serwera (w tej sprawie skontaktuj się ze wsparciem OpenAI), a flaga `--previous` zgłasza oba te przypadki — zobacz [Aktualizacje](/extensions/validation-codes#updates).
+
+### Finalne zgłoszenie
+
+Finalne zgłoszenie w OpenAI wymaga od wizytówki więcej niż samo przesłanie paczki, a `validate --openai` ostrzega o każdym braku:
+
+- `interface.longDescription` oraz `interface.category` (bez kategorii katalog umieszcza wtyczkę w sekcji **Other**).
+- W przypadku wtyczki z serwerem MCP: `websiteURL`, `supportURL`, `privacyPolicyURL` oraz `termsOfServiceURL` — każdy jako adres `https://` o długości do 1024 znaków.
+- Własnej wizytówki. Wtyczka Claude Code mająca wyłącznie `.claude-plugin/plugin.json` otrzymuje wizytówkę wypełnioną wartościami domyślnymi przez portal (`claude_format_normalized`), więc dodaj `.codex-plugin/plugin.json` z sekcją `interface`, aby napisać ją samodzielnie.
+- Zrzutów ekranu wyłącznie wtedy, gdy serwer MCP ma własny interfejs: jeden obraz PNG lub JPEG na każdy prompt startowy, dokładnie o szerokości 706 pikseli i wysokości od 400 do 860 pikseli. Decyduje o tym skanowanie portalu, więc `scan --openai` odrzuca zrzuty ekranu, gdy żadne narzędzie nie wyświetla interfejsu (`screenshots_not_allowed`). Katalog OpenAI nie wyświetla już zrzutów ekranu i prezentuje wtyczkę poprzez prompty startowe, więc opracuj je starannie.
+
+Katalog wyświetla nazwę autora ze zweryfikowanej tożsamości OpenAI, niezależnie od wartości pola `interface.developerName`. Listę kodów znajdziesz w sekcji [Finalne zgłoszenie OpenAI](/extensions/validation-codes#openai’s-final-submission).
