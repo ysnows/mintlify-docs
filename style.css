@@ -38,3 +38,63 @@
   width: 12px;
   height: 12px;
 }
+
+/* The Discord pill (discord-button.js): a dark glass pill at the bottom-right corner, the same as
+   on www.enconvo.com, in light and dark mode. It sits over the page, the sidebar and the table of
+   contents, and under the top bar (z-30) and Mintlify's dialogs and menus (z-40 and up). */
+#enconvo-discord {
+  position: fixed;
+  bottom: 16px;
+  inset-inline-end: 16px;
+  z-index: 29;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  box-sizing: border-box;
+  padding-inline: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 9999px;
+  background: rgba(20, 26, 34, 0.9);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #f4f7fb;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+#enconvo-discord:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #202832;
+  color: #f4f7fb;
+}
+#enconvo-discord:focus-visible {
+  outline: 2px solid rgba(239, 68, 68, 0.7);
+  outline-offset: 2px;
+}
+#enconvo-discord svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 640px) {
+  #enconvo-discord {
+    bottom: 24px;
+    inset-inline-end: 24px;
+  }
+}
+/* Below 1280px the Ask AI bar, when shown, spans the bottom of the page: stand above it. */
+@media (max-width: 1279px) {
+  body:has([data-assistant-bar]:not(.invisible)) #enconvo-discord {
+    bottom: 104px;
+  }
+}
+@media print {
+  #enconvo-discord {
+    display: none;
+  }
+}
