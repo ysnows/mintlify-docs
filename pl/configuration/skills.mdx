@@ -1,0 +1,521 @@
+---
+title: "Umiejętności"
+description: "Naucz agentów Enconvo powtarzalnego zadania za pomocą umiejętności: instrukcji, materiałów pomocniczych i opcjonalnych skryptów w jednym folderze."
+---
+
+import { YouTubePlayer } from '/snippets/youtube-player.mdx';
+
+Umiejętność (skill) łączy instrukcje, zasoby i opcjonalne skrypty, dzięki czemu Enconvo potrafi niezawodnie realizować określony przepływ pracy. Utwórz umiejętność, gdy wciąż tłumaczysz tę samą procedurę — na przykład jak przeprowadzać przegląd kodu albo formatować notatki ze spotkań. Umiejętności możesz udostępniać swojemu zespołowi lub społeczności.
+
+<Note>
+Umiejętności wykorzystują mechanizm **stopniowego ujawniania (progressive disclosure)**, aby efektywnie zarządzać kontekstem: Enconvo zaczyna od metadanych każdej umiejętności (nazwy, opisu, ścieżki pliku). Pełne instrukcje ładują się dopiero po aktywacji umiejętności.
+</Note>
+
+Ten film omawia umiejętności (Skills), a następnie serwery MCP, wtyczki i sklep Extension Store.
+
+<YouTubePlayer videoId="eZeUgu54kQw" title="Jak korzystać z umiejętności, MCP i wtyczek w Enconvo | Samouczek krok po kroku" />
+
+## Zarządzanie umiejętnościami
+
+Otwórz **Settings → Skills**. Wszyscy agenci współdzielą te umiejętności, a każdy agent może dodać własne w swoich ustawieniach.
+
+- Karty u góry zliczają **All skills**, umiejętności **On, never used**, umiejętności **In more than one folder** oraz **Off**. Kliknij kartę, aby wyświetlić wyłącznie wybraną grupę.
+- Każdy wiersz pokazuje **Where it is** (wbudowana albo folder bądź aplikacja źródłowa) oraz **Last used**. Wyłączaj niepotrzebne agentom umiejętności przełącznikiem na końcu wiersza albo zaznacz kilka i wyłącz je razem.
+- Przycisk **Add from GitHub** instaluje umiejętność z repozytorium, a **Import** dodaje ją z folderu na Twoim Macu. Zobacz [Instalowanie umiejętności](#instalowanie-umiejętności).
+- Sekcja **Your skills** grupuje utworzone przez Ciebie umiejętności według pochodzenia: **Recorded**, **Learned**, **Script**, **Written** lub **Installed**. Kliknij wybraną umiejętność, aby zobaczyć jej **Steps**, **Gotchas** oraz **History**. Zobacz [Umiejętności z zapisanymi krokami](#umiejętności-z-zapisanymi-krokami).
+
+W oknie Chat Window możesz też otworzyć umiejętności bezpośrednio w oknie z poziomu **Plugins** na pasku ikon.
+
+## Jak wygląda umiejętność
+
+Umiejętność to folder zawierający plik `SKILL.md` oraz opcjonalne skrypty i materiały pomocnicze.
+
+```
+my-skill/
+├── SKILL.md          # Required: instructions + metadata
+├── scripts/          # Optional: executable code
+├── references/       # Optional: documentation
+└── assets/           # Optional: templates, resources
+```
+
+### Format pliku SKILL.md
+
+Plik `SKILL.md` musi zaczynać się od sekcji frontmatter zawierającej pola `name` oraz `description`:
+
+```markdown
+---
+name: my-skill
+description: Explain exactly when this skill should and should not trigger.
+---
+
+Step-by-step instructions for EnConvo to follow.
+```
+
+<Tip>
+Enconvo dobiera umiejętność na podstawie pola `description`, dlatego jasno określ jej zakres i granice. Napisz, **kiedy** używać umiejętności, a **kiedy nie**.
+</Tip>
+
+## Korzystanie z umiejętności
+
+Możesz wywołać umiejętność po nazwie albo pozwolić Enconvo wybrać tę, która najlepiej pasuje do Twojej prośby.
+
+### Wywołanie umiejętności po nazwie
+
+Wpisz `/` i nazwę umiejętności w SmartBar lub na czacie:
+
+```
+/code-reviewer Review this function for security issues
+/meeting-notes Format these raw notes into a structured summary
+/api-checker Check the health of api.example.com
+```
+
+To najbardziej niezawodny sposób — dostajesz dokładnie tę umiejętność, której potrzebujesz. Aby wyświetlić wyłącznie umiejętności, wpisz `$`.
+
+Umiejętności z zainstalowanych wtyczek również pojawiają się w menu `/` oraz `$`, pod nazwą w formacie `plugin:skill`, tak jak w Claude Code.
+
+### Automatyczny wybór przez Enconvo
+
+Gdy nie wskażesz nazwy umiejętności, Enconvo dopasowuje Twoją prośbę do najbardziej trafnej umiejętności na podstawie jej pola `description`:
+
+1. Wpisujesz: „Podsumuj te notatki ze spotkania w formie listy zadań”
+2. Enconvo skanuje wszystkie dostępne opisy umiejętności
+3. Pasuje umiejętność `meeting-notes` („...formatuje surowe transkrypcje spotkań w uporządkowane notatki z zadaniami...”)
+4. Umiejętność zostaje aktywowana, a jej instrukcje kierują odpowiedzią
+
+Dopasowywanie opiera się na znaczeniu, a nie wyłącznie na wspólnych słowach kluczowych — dlatego prośba sformułowana inaczej niż opis albo napisana w innym języku nadal odnajdzie umiejętność. Aby mieć pewność, że agent zawsze widzi daną umiejętność, przypnij ją w ustawieniach **Tools & Skills** tego agenta; zobacz [Agenci](/pl/ai/agents).
+
+### Pisanie opisów, które dobrze się dopasowują
+
+Skuteczne dopasowywanie zależy od dobrze napisanego pola `description`:
+
+| Jakość | Przykład |
+|---------|---------|
+| **Zbyt ogólny** | „Pomaga z kodem” |
+| **Zbyt szeroki** | „Robi wszystko związane z programowaniem” |
+| **Dobry** | „Przeglądaj kod pod kątem błędów, luk bezpieczeństwa i dobrych praktyk. Używaj, gdy użytkownik prosi o przegląd kodu lub chce poprawić jakość kodu. Nie używaj do generowania ani pisania nowego kodu.” |
+
+Dobry opis składa się z trzech części:
+
+- **Co robi**: „Przeglądaj kod pod kątem błędów, luk bezpieczeństwa i dobrych praktyk”
+- **Kiedy uruchamiać**: „Używaj, gdy użytkownik prosi o przegląd kodu”
+- **Kiedy nie uruchamiać**: „Nie używaj do generowania ani pisania nowego kodu”
+
+## Gdzie przechowywane są umiejętności
+
+Enconvo odczytuje umiejętności z kilku lokalizacji o różnym zasięgu:
+
+| Zasięg | Lokalizacja | Zastosowanie |
+|-------|----------|------------|
+| **Project** | `$PROJECT/.agents/skills/` (a także `.enconvo/skills/`, `.claude/skills/` oraz `.codex/skills/`) | Umiejętności dla jednego projektu lub obszaru Workspace |
+| **User** | `~/.agents/skills/` (a także `~/.enconvo/skills/`, `~/.claude/skills/` oraz `~/.codex/skills/`) | Osobiste umiejętności dla wszystkich Twoich projektów |
+| **System** | Dołączone do Enconvo | Wbudowane umiejętności dostępne dla wszystkich |
+
+Każdy agent może też mieć własne umiejętności — dodasz je w sekcji **Skills** ustawień agenta.
+
+Jeśli dwie umiejętności w różnych lokalizacjach mają tę samą nazwę, obie pozostają dostępne; Enconvo ich nie scala. Widok **Settings → Skills** pokazuje je w grupie **In more than one folder**.
+
+### Umiejętności projektowe
+
+Umiejętności projektowe znajdują się wewnątrz folderu projektu i są dostępne wyłącznie wtedy, gdy ten projekt jest aktywny:
+
+```
+my-project/
+├── .agents/
+│   └── skills/
+│       ├── deploy-checklist/
+│       │   └── SKILL.md
+│       └── pr-template/
+│           └── SKILL.md
+├── src/
+└── package.json
+```
+
+Używaj ich do umiejętności zależnych od konwencji, struktury plików lub narzędzi konkretnego projektu.
+
+### Umiejętności użytkownika
+
+Umiejętności użytkownika w katalogu `~/.agents/skills/` są dostępne w każdym projekcie. Używaj ich do osobistych umiejętności niezwiązanych z jednym projektem:
+
+```
+~/.agents/skills/
+├── email-composer/
+│   └── SKILL.md
+├── meeting-notes/
+│   └── SKILL.md
+└── code-reviewer/
+    └── SKILL.md
+```
+
+## Tworzenie umiejętności
+
+### Za pomocą kreatora umiejętności
+
+Najszybszy sposób utworzenia umiejętności to wbudowany kreator:
+
+```
+/skill-creator
+```
+
+Kreator przeprowadzi Cię przez:
+
+1. Działanie umiejętności
+2. Warunki jej wyzwalania
+3. Decyzję, czy ma zawierać wyłącznie instrukcje, czy również skrypty
+
+Wariant oparty wyłącznie na instrukcjach jest domyślny i zalecany. Skrypty dodawaj tylko wtedy, gdy potrzebujesz deterministycznego działania lub zewnętrznych narzędzi.
+
+### Ręcznie
+
+Utwórz folder z plikiem `SKILL.md`:
+
+<Steps>
+  <Step title="Utwórz katalog umiejętności">
+    ```bash
+    mkdir -p ~/.agents/skills/my-skill
+    ```
+  </Step>
+  <Step title="Zapisz plik SKILL.md">
+    ```bash
+    cat > ~/.agents/skills/my-skill/SKILL.md << 'EOF'
+    ---
+    name: my-skill
+    description: Summarize selected text into bullet points. Use when the user asks for a summary or key takeaways. Do not use for translation or rewriting tasks.
+    ---
+
+    ## Instructions
+
+    1. Read the selected text from the user's input.
+    2. Identify the 3-5 most important points.
+    3. Return a bullet-point summary.
+    4. Keep each bullet under 20 words.
+    EOF
+    ```
+  </Step>
+  <Step title="Sprawdź, czy umiejętność się pojawiła">
+    Enconvo wykrywa zmiany w umiejętnościach automatycznie. Jeśli nowa umiejętność się nie pojawi, uruchom Enconvo ponownie.
+  </Step>
+</Steps>
+
+### Pisanie instrukcji
+
+Treść pliku `SKILL.md` poniżej sekcji frontmatter zawiera instrukcje, którymi kieruje się AI. Zapisz je jako jasne kroki w trybie rozkazującym:
+
+````markdown
+---
+name: changelog-generator
+description: Generate a changelog from git commits. Use when the user asks to create a changelog, release notes, or commit summary. Do not use for general git operations.
+---
+
+## Instructions
+
+1. Read the git log for the specified date range or number of commits.
+2. Group commits by category:
+   - **Features**: New functionality (commits starting with "feat:")
+   - **Fixes**: Bug fixes (commits starting with "fix:")
+   - **Breaking Changes**: Changes that break backward compatibility
+   - **Other**: Everything else
+3. For each commit, write a user-facing description (not the raw commit message).
+4. Format as markdown with version header, date, and categorized bullet points.
+5. Highlight breaking changes with a warning callout.
+
+## Output Format
+
+```
+## v1.2.0 (2024-01-15)
+
+### Features
+- Added dark mode support for all pages
+- New export to PDF option in reports
+
+### Fixes
+- Fixed login timeout on slow connections
+- Resolved duplicate notification issue
+
+### Breaking Changes
+⚠️ API endpoint `/v1/users` now requires authentication
+```
+````
+
+### Wskazówki do tworzenia dobrych umiejętności
+
+- **Skup każdą umiejętność na jednym zadaniu.** Jedna umiejętność realizuje jeden cel. Umiejętność robiąca zbyt wiele rzeczy trudniej poprawnie wyzwolić i utrzymać. Jeśli piszesz 10 lub więcej kroków obejmujących kilka zadań, podziel ją na osobne umiejętności.
+- **Precyzyjnie określ dane wejściowe.** Wskaż dokładnie, skąd pochodzą dane: „Odczytaj zaznaczony tekst”, „Przeanalizuj załączony plik”, „Użyj adresu URL z wiadomości użytkownika”.
+- **Zdefiniuj format wyniku.** Dołącz konkretny przykład oczekiwanego wyjścia, aby wyniki były spójne.
+- **Uwzględnij przypadki brzegowe.** Dodaj instrukcje na typowe sytuacje szczególne: „Jeśli nie znaleziono żadnych commitów, poinformuj, że zakres jest pusty” albo „Jeśli wejście nie jest poprawnym JSON-em, poproś użytkownika o sprawdzenie formatu”.
+- **Pisz kroki w trybie rozkazującym.** Jasno opisuj wejścia, działania i oczekiwane wyjścia. Ogólnikowe instrukcje dają niespójne wyniki.
+- **Stawiaj instrukcje przed skryptami.** Instrukcje w zwykłym języku łatwiej pisać, debugować i zmieniać. Skrypty stosuj tylko wtedy, gdy potrzebujesz deterministycznego zachowania lub zewnętrznych narzędzi.
+- **Wyznacz wyraźne granice.** W opisie wskaż zarówno to, co umiejętność ma obsługiwać, jak i czego nie powinna robić.
+- **Przetestuj opisy wyzwalające.** Wypróbuj różne prompty, aby potwierdzić, że umiejętność włącza się wtedy, kiedy powinna, i nie włącza, kiedy nie powinna.
+- **Wersjonuj swoje umiejętności.** Umiejętności współdzielone z zespołem trzymaj w systemie kontroli wersji (git), aby śledzić zmiany, cofać je i współpracować.
+
+## Dodawanie skryptów
+
+Dla umiejętności wymagających wykonywalnej logiki dodaj folder `scripts/`:
+
+```
+my-skill/
+├── SKILL.md
+└── scripts/
+    └── fetch_data.sh
+```
+
+Odwołaj się do skryptów w pliku `SKILL.md`:
+
+````markdown
+---
+name: api-checker
+description: Check API endpoint health and response times.
+---
+
+## Instructions
+
+1. Run the health check script:
+   ```bash
+   bash scripts/fetch_data.sh $URL
+   ```
+2. Parse the JSON output.
+3. Report status, response time, and any errors.
+````
+
+### Kiedy używać skryptów
+
+| Użyj skryptów, gdy | Użyj samych instrukcji, gdy |
+|-----------------|---------------------------|
+| Potrzebujesz deterministycznego wyniku (dokładne formaty, obliczenia) | Zadanie opiera się głównie na rozumowaniu i języku |
+| Komunikujesz się z zewnętrznymi API lub bazami danych | Zadanie korzysta wyłącznie z wbudowanych możliwości AI |
+| Musisz przetwarzać lub przekształcać dane programowo | Zadanie dotyczy pisania, podsumowywania lub analizy |
+| Wymagane jest uwierzytelnianie lub obsługa poświadczeń | Same instrukcje w zupełności wystarczają |
+
+## Dodawanie materiałów pomocniczych
+
+Dołącz dokumentację lub pliki kontekstowe, do których umiejętność może zaglądać:
+
+```
+my-skill/
+├── SKILL.md
+├── references/
+│   ├── api-docs.md
+│   └── examples.md
+└── scripts/
+    └── run.sh
+```
+
+Odwołaj się do nich w instrukcjach:
+
+```markdown
+Consult `references/api-docs.md` for the API schema before making requests.
+```
+
+Materiały pomocnicze sprawdzają się w przypadku:
+
+- Dokumentacji API, której umiejętność musi przestrzegać
+- Przewodników stylu lub wytycznych marki
+- Przykładów kodu i szablonów
+- Specjalistycznej wiedzy dziedzinowej
+
+## Instalowanie umiejętności
+
+Użyj polecenia `/skill-installer`, aby zainstalować umiejętność ze sklepu umiejętności Enconvo lub z GitHuba. Obsługuje ono także Skills.sh, ClawHub oraz bezpośrednie adresy URL plików ZIP.
+
+### Ze sklepu umiejętności Enconvo
+
+Wyszukaj umiejętność po nazwie i zainstaluj ją:
+
+```
+/skill-installer pdf
+```
+
+Polecenie przeszukuje sklep umiejętności Enconvo i instaluje pasującą umiejętność. Enconvo wykrywa nowo zainstalowane umiejętności automatycznie.
+
+### Z GitHuba
+
+Zainstaluj umiejętność bezpośrednio z adresu URL repozytorium GitHub:
+
+```
+/skill-installer https://github.com/anthropics/skills/tree/main/skills/pptx
+```
+
+Adres URL może wskazywać podfolder, dzięki czemu zainstalujesz pojedynczą umiejętność z większego repozytorium bez klonowania całości.
+
+### Z folderu na Twoim Macu
+
+1. Otwórz **Settings → Skills** i kliknij **Import**.
+2. Wybierz folder zawierający podfoldery umiejętności, z których każdy ma plik `SKILL.md`.
+
+Enconvo doda folder do źródeł umiejętności, a zawarte w nim umiejętności będą dostępne dla wszystkich agentów. Aby przestać używać folderu, wybierz go w menu źródeł, a następnie kliknij **Remove folder**. Sam folder pozostaje na dysku.
+
+## Umiejętności z zapisanymi krokami
+
+Każdy zapisany przepływ pracy jest jednocześnie umiejętnością z własnym plikiem `SKILL.md`, a umiejętność może zapamiętywać kroki wcześniej wykonanego zadania. Gdy uruchamiasz taką umiejętność, najpierw wykonują się jej zapisane kroki bez udziału głównego modelu — co jest szybsze i tańsze. Krok, który przestał pasować (na przykład przesunięty przycisk), zostaje naprawiony na podstawie własnych notatek i zrzutów ekranu umiejętności. Dopiero gdy to zawiedzie, agent wykonuje zadanie na podstawie pliku `SKILL.md`.
+
+W sekcji **Your skills** umiejętność z oznaczeniem **Runs its saved steps first** zawiera zapisane kroki, a z oznaczeniem **Instructions only** — nie. Karta **History** każdej umiejętności pokazuje przebieg jej uruchomień i to, czego się nauczyła, oraz pozwala przywrócić wcześniejszą wersję.
+
+### Zamiana nagrania w umiejętność
+
+Nagranie wykonanego zadania możesz zamienić w umiejętność. Każda nagrana czynność staje się zweryfikowanym krokiem, a jej zrzut ekranu jest zachowywany na potrzeby ewentualnych napraw. Umiejętność pozostaje w stanie **Draft**, dopóki jedno z jej uruchomień nie zakończy się powodzeniem.
+
+### Uruchamianie skryptu jako kroku
+
+Umiejętność może przechowywać skrypt [Code Mode](/pl/configuration/code-mode) we własnym folderze `scripts` i uruchamiać go jako jeden ze swoich kroków, dzięki czemu zadanie wymagające wielu wywołań narzędzi wykonuje się w jednym kroku.
+
+## Uczenie się Twojego stylu pracy przez umiejętności
+
+Umiejętności potrafią uczyć się tego, jak lubisz wykonywać zadania — tak jak Pamięć (Memory) uczy się faktów. Otwórz **Settings → Memory** i włącz **Learn how-tos**:
+
+- Gdy poprawisz sposób wykonania zadania albo gdy krok wymagał naprawy, umiejętność uczy się tego od razu. Na czacie pojawia się adnotacja **Learned** z opcją **Undo**.
+- Gdy dane zadanie pojawi się po raz drugi, zamienia się w nową umiejętność.
+- Funkcje Memory Review oraz Memory Tidy dbają również o umiejętności.
+
+W ustawieniu **When it changes steps** wybierz **Use right away** albo **Ask me first**, aby zmiana kroków umiejętności czekała na kliknięcie **Apply** na adnotacji. Uwagi w sekcji Gotchas trafiają do umiejętności od razu w obu trybach. Płatności, wysyłanie wiadomości i usuwanie zawsze wymagają wcześniejszej zgody, a klucze i hasła nigdy nie są zapamiętywane.
+
+## Zarządzanie listą umiejętności
+
+### Przeglądanie umiejętności
+
+Ekran **Settings → Skills** wyświetla umiejętności współdzielone przez wszystkich agentów. Wybierz widok u góry:
+
+| Widok | Co pokazuje |
+| --- | --- |
+| **All skills** | Każdą umiejętność raz, nawet jeśli jej kopia istnieje w kilku folderach |
+| **On, never used** | Umiejętności proponowane agentom w każdym czacie, które nie zostały jeszcze użyte |
+| **In more than one folder** | Umiejętności mające kopię w więcej niż jednym folderze, np. dla Claude Code i Codex |
+| **Off** | Umiejętności niedostępne dla agentów |
+
+Możesz wyszukiwać, filtrować według źródła (**All sources**, **Built-in**, **From Plugins** lub konkretnego folderu) oraz sortować według **Name A to Z** lub **Last used**.
+
+### Aktualizowanie umiejętności
+
+- **Umiejętności ze sklepu**: uruchom ponownie `/skill-installer`, aby sprawdzić, czy dostępna jest nowsza wersja.
+- **Umiejętności z GitHuba**: uruchom instalator ponownie z tym samym adresem URL.
+- **Twoje własne umiejętności**: edytuj bezpośrednio plik `SKILL.md`. Enconvo wykryje zmianę automatycznie.
+
+### Wyłączanie umiejętności
+
+Możesz wyłączyć umiejętność bez jej usuwania:
+
+1. Otwórz **Settings → Skills**.
+2. Znajdź umiejętność.
+3. Wyłącz jej przełącznik.
+
+Agenci nie mogą używać wyłączonej umiejętności — ani po nazwie, ani przez dopasowanie — dopóki jej nie włączysz ponownie. Profil aplikacji, który przypiął daną umiejętność, nadal może z niej korzystać.
+
+## Przykładowe umiejętności
+
+### Recenzent kodu
+
+```markdown
+---
+name: code-reviewer
+description: Review code for bugs, security issues, and best practices. Use when the user asks for a code review or wants to improve code quality. Do not use for code generation or writing new code.
+---
+
+## Instructions
+
+1. Read the provided code carefully.
+2. Check for:
+   - Logic errors and edge cases
+   - Security vulnerabilities (injection, XSS, etc.)
+   - Performance issues
+   - Code style and readability
+3. Provide feedback as a numbered list.
+4. For each issue, include:
+   - Severity (Critical / Warning / Suggestion)
+   - Line reference
+   - Explanation and fix
+```
+
+### Notatki ze spotkania
+
+```markdown
+---
+name: meeting-notes
+description: Format raw meeting transcripts into structured notes with action items. Use when the user provides meeting notes, transcripts, or asks to organize meeting content. Do not use for scheduling or calendar tasks.
+---
+
+## Instructions
+
+1. Parse the meeting transcript or raw notes.
+2. Extract and organize into sections:
+   - **Attendees**: List all participants
+   - **Key Decisions**: Bullet-point decisions made
+   - **Discussion Summary**: 3-5 sentence overview
+   - **Action Items**: Table with Owner, Task, Deadline
+3. Use markdown formatting for readability.
+```
+
+### Opis commita Git
+
+````markdown
+---
+name: commit-message
+description: Generate conventional commit messages from staged changes. Use when the user asks for a commit message or wants to commit changes. Do not use for general git operations like branching or merging.
+---
+
+## Instructions
+
+1. Read the staged diff (use `git diff --staged`).
+2. Identify the type of change:
+   - feat: New feature
+   - fix: Bug fix
+   - docs: Documentation
+   - refactor: Code restructuring
+   - test: Adding tests
+   - chore: Maintenance
+3. Write a commit message following Conventional Commits format:
+   ```
+   type(scope): concise description
+
+   - Detail 1
+   - Detail 2
+   ```
+4. Keep the subject line under 72 characters.
+5. Include a body only if the change needs explanation.
+````
+
+### Generator dokumentacji API
+
+````markdown
+---
+name: api-docs
+description: Generate API documentation from source code. Use when the user asks to document an API, endpoint, or function. Do not use for general code documentation or README files.
+---
+
+## Instructions
+
+1. Read the source code file(s) provided.
+2. For each endpoint or public function, document:
+   - **Method & Path** (for HTTP) or **Signature** (for functions)
+   - **Description**: What it does in one sentence
+   - **Parameters**: Name, type, required/optional, description
+   - **Response**: Structure and example
+   - **Errors**: Possible error codes and meanings
+3. Format as markdown with code examples.
+4. Include a curl example for each HTTP endpoint.
+
+## Output Format
+
+### `POST /api/users`
+
+Create a new user account.
+
+**Parameters:**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| email | string | Yes | User's email address |
+| name | string | Yes | Display name |
+
+**Response (201):**
+```json
+{ "id": "usr_123", "email": "user@example.com", "name": "John" }
+```
+````
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Przypisz agentowi jego własne umiejętności i narzędzia.</Card>
+  <Card title="Integracja z MCP" icon="plug" href="/pl/features/mcp">Łącz umiejętności z narzędziami MCP.</Card>
+  <Card title="GitHub Enconvo" icon="github" href="https://github.com/enconvo">Przeglądaj otwartoźródłowe rozszerzenia i umiejętności.</Card>
+  <Card title="Discord społeczności" icon="discord" href="https://discord.gg/jYsdVRRK2k">Dziel się umiejętnościami i uzyskaj pomoc społeczności.</Card>
+</CardGroup>

@@ -1,0 +1,222 @@
+---
+title: "OpenClaw"
+description: "Korzystaj z agentów OpenClaw jako modeli zgodnych z OpenAI w Enconvo"
+---
+
+OpenClaw to samodzielnie hostowana platforma agentów AI służąca do uruchamiania asystentów w czatach, kanałach komunikatorów, narzędziach, umiejętnościach i automatyzacjach.
+
+OpenClaw może udostępniać swoich agentów przez bramkę zgodną z OpenAI. Po włączeniu bramki Enconvo potrafi korzystać z agenta OpenClaw tak jak z każdego innego modelu AI — na czacie, w agentach Enconvo i w funkcjach opartych na modelach.
+
+Bramka OpenClaw udostępnia punkty końcowe zgodne z OpenAI, takie jak `/v1/models`, `/v1/chat/completions` oraz `/v1/responses`. Dostawca OpenClaw w Enconvo korzysta z interfejsu Chat Completions API (`/v1/chat/completions`).
+
+<Note>
+  Enconvo nie korzysta z OpenClaw Responses API w przypadku tego dostawcy. Skonfiguruj OpenClaw za pomocą jego bramki Chat Completions zgodnej z OpenAI.
+</Note>
+
+Zaczynasz z OpenClaw? Przejdź najpierw przez [przewodnik OpenClaw Getting Started](https://docs.openclaw.ai/start/getting-started), a potem wróć tutaj, aby połączyć go z Enconvo.
+
+Pełną dokumentację punktów końcowych bramki znajdziesz w [dokumentacji OpenClaw Gateway](https://docs.openclaw.ai/gateway#openai-compatible-endpoints).
+
+## Zanim zaczniesz
+
+- Zainstalowany OpenClaw na komputerze, który będzie uruchamiał bramkę
+- Uruchomiona bramka OpenClaw na dostępnym hoście i porcie
+- Włączony punkt końcowy Chat Completions w bramce
+- Token bramki z pliku `~/.openclaw/openclaw.json`
+- Włączony dostawca modelu AI OpenClaw w Enconvo
+
+## Automatyczna konfiguracja
+
+Otwórz **Settings → AI Model → OpenClaw**. Karta konfiguracji potrafi automatycznie uruchomić, zatrzymać i skonfigurować lokalną bramkę OpenClaw.
+
+Użyj opcji **Auto Setup**, gdy OpenClaw jest zainstalowany na tym samym Macu co Enconvo. Enconvo wykona wtedy następujące kroki:
+
+<Steps>
+  <Step title="Wyszukanie OpenClaw">
+    Sprawdzi, czy na tym Macu dostępne jest narzędzie CLI `openclaw`.
+  </Step>
+  <Step title="Włączenie Chat Completions">
+    Uruchomi `openclaw config set gateway.http.endpoints.chatCompletions.enabled true`.
+  </Step>
+  <Step title="Przygotowanie tokena bramki">
+    Odczyta wartość `gateway.auth.token` z pliku `~/.openclaw/openclaw.json` albo utworzy ją, jeśli jej brakuje.
+  </Step>
+  <Step title="Uruchomienie bramki">
+    Uruchomi lub zrestartuje usługę OpenClaw Gateway.
+  </Step>
+  <Step title="Weryfikacja API">
+    Sprawdzi bramkę wywołaniami `/health` i `/v1/models`.
+  </Step>
+  <Step title="Zapisanie poświadczeń">
+    Zapisze bazowy adres URL i token bramki w poświadczeniach OpenClaw w Enconvo.
+  </Step>
+</Steps>
+
+Karta konfiguracji pokazuje etykietę stanu działania, na przykład **Running** lub **Stopped**. Dopóki karta jest widoczna, Enconvo okresowo odświeża ten stan i przestaje go odświeżać po jej zamknięciu.
+
+## Włączenie bramki OpenClaw
+
+Możesz poprosić OpenClaw o przygotowanie danych bramki za Ciebie:
+
+```text
+enable openai-compatible api and give me the token and baseurl
+```
+
+Wpisz zwrócony bazowy adres URL i token w ustawieniach poświadczeń OpenClaw w Enconvo.
+
+<Steps>
+  <Step title="Włącz Chat Completions">
+    Włącz jednorazowo punkt końcowy Chat Completions zgodny z OpenAI:
+
+    ```bash
+    openclaw config set gateway.http.endpoints.chatCompletions.enabled true
+    ```
+  </Step>
+  <Step title="Wybierz tryb nasłuchiwania">
+    Dla dostępu wyłącznie lokalnego zostaw domyślne nasłuchiwanie na interfejsie loopback. Aby inne urządzenie w Twojej sieci LAN mogło łączyć się z bramką, włącz nasłuchiwanie w sieci LAN:
+
+    ```bash
+    openclaw config set gateway.bind lan
+    ```
+  </Step>
+  <Step title="Zrestartuj bramkę">
+    Zastosuj zmiany w konfiguracji:
+
+    ```bash
+    openclaw gateway restart
+    ```
+  </Step>
+  <Step title="Sprawdź stan bramki">
+    Upewnij się, że bramka działa:
+
+    ```bash
+    openclaw gateway status
+    ```
+  </Step>
+</Steps>
+
+## Ręczne połączenie z OpenClaw
+
+Otwórz **Settings → AI Model → OpenClaw**, a następnie skonfiguruj dostawcę poświadczeń.
+
+| Ustawienie | Wartość |
+|---------|-------|
+| **OpenClaw Base URL** | `http://<gateway-host>:<port>/v1` |
+| **Gateway Token** | `gateway.auth.token` z pliku `~/.openclaw/openclaw.json` |
+
+Enconvo automatycznie używa interfejsu Chat Completions API do komunikacji z OpenClaw.
+
+Podaj bazowy adres URL zakończony na `/v1`, a nie pełny punkt końcowy `/v1/chat/completions`. Na przykład jeśli Twój punkt końcowy to `http://192.168.1.18:18789/v1/chat/completions`, wpisz `http://192.168.1.18:18789/v1`.
+
+Aby odczytać token bramki z domyślnego pliku konfiguracyjnego OpenClaw:
+
+```bash
+jq -r '.gateway.auth.token' ~/.openclaw/openclaw.json
+```
+
+Enconvo wysyła tę wartość w nagłówku:
+
+```http
+Authorization: Bearer <gateway-token>
+```
+
+Po wpisaniu bazowego adresu URL i tokena kliknij **Validate**.
+
+## Jak działają zapytania i załączniki
+
+Enconvo wysyła zapytania do OpenClaw przez interfejs Chat Completions zgodny z OpenAI:
+
+```http
+POST /v1/chat/completions
+```
+
+Użyj nazwy `openclaw:main` albo innej nazwy modelu udostępnianej przez listę agentów OpenClaw.
+
+<Warning>
+  Enconvo nie przesyła załączników graficznych do OpenClaw. Traktuj dostawcę OpenClaw w Enconvo jako dostawcę wyłącznie tekstowego/czatowego. W zadaniach z obrazami wybierz dostawcę modelu z obsługą wizji albo uruchom wcześniej OCR lub analizę obrazu i dopiero potem przekaż tekst do OpenClaw.
+</Warning>
+
+## Korzystanie z OpenClaw jako modelu AI
+
+Po skonfigurowaniu OpenClaw pojawia się na liście wyboru modeli. Wybierz **OpenClaw**, a następnie model oparty na agencie, na przykład `openclaw:main`.
+
+Ten tryb sprawdza się, gdy chcesz, aby rozmowa, polecenie lub funkcja w Enconvo działała przez agenta OpenClaw przy zachowaniu standardowego interfejsu Enconvo.
+
+<Steps>
+  <Step title="Otwórz listę wyboru modeli">
+    Na czacie lub w innej funkcji Enconvo korzystającej z modeli kliknij nazwę bieżącego modelu.
+  </Step>
+  <Step title="Wybierz OpenClaw">
+    Wybierz **OpenClaw** z listy dostawców.
+  </Step>
+  <Step title="Wybierz model agenta OpenClaw">
+    Wybierz `openclaw:main` albo innego agenta OpenClaw z listy modeli.
+  </Step>
+  <Step title="Korzystaj z funkcji jak zwykle">
+    Zadaj pytanie lub uruchom funkcję Enconvo. Wybrany agent OpenClaw obsłuży wywołanie modelu w tle.
+  </Step>
+</Steps>
+
+Enconvo pobiera listę modeli OpenClaw z polecenia `openclaw agents list`. Jeśli narzędzie CLI OpenClaw nie jest dostępne lokalnie, Enconvo używa domyślnej nazwy `openclaw:main`.
+
+## Tworzenie agenta dla OpenClaw
+
+Możesz też utworzyć agenta Enconvo, który koordynuje agenta OpenClaw. Przydaje się to, gdy chcesz zbudować przepływ pracy, zestaw narzędzi albo prompt po stronie Enconvo wokół konkretnego agenta OpenClaw.
+
+<Steps>
+  <Step title="Otwórz Create Agent">
+    Otwórz SmartBar i wyszukaj **Create Agent**.
+  </Step>
+  <Step title="Nadaj agentowi nazwę">
+    Wpisz czytelną nazwę, na przykład `OpenClaw Main`.
+  </Step>
+  <Step title="Napisz instrukcje koordynatora">
+    Dodaj agentowi Enconvo instrukcje opisujące, jak ma współpracować z OpenClaw.
+
+    ```markdown
+    You coordinate the OpenClaw Main agent for the user.
+
+    Use OpenClaw for agentic work, automation, and tasks that should run through the user's OpenClaw setup.
+    Summarize what OpenClaw did, surface any blockers, and ask before destructive or irreversible actions.
+    ```
+  </Step>
+  <Step title="Wybierz model OpenClaw">
+    W ustawieniach modelu agenta wybierz **OpenClaw** oraz `openclaw:main`.
+  </Step>
+  <Step title="Zapisz i użyj agenta">
+    Rozpocznij rozmowę z nowym agentem Enconvo. Będzie korzystał z wybranego modelu agenta OpenClaw, zachowując interfejs agenta Enconvo oraz skonfigurowane przez Ciebie narzędzia.
+  </Step>
+</Steps>
+
+## Rozwiązywanie problemów
+
+<AccordionGroup>
+  <Accordion title="OpenClaw nie pojawia się na liście wyboru modeli">
+    Upewnij się, że dostawca OpenClaw jest włączony w **Settings → AI Model**. Jeśli lista modeli jest pusta, sprawdź, czy polecenie `openclaw agents list` działa lokalnie, albo użyj domyślnego `openclaw:main`.
+  </Accordion>
+  <Accordion title="Walidacja kończy się błędem braku autoryzacji">
+    Sprawdź ponownie token bramki. Enconvo oczekuje wartości z pola `gateway.auth.token` i wysyła ją jako token Bearer.
+  </Accordion>
+  <Accordion title="Połączenie nie powiodło się">
+    Sprawdź, czy bramka działa poleceniem `openclaw gateway status`. Jeśli Enconvo działa na innym urządzeniu, ustaw `gateway.bind` na `lan`, zrestartuj bramkę i wpisz w bazowym adresie URL adres IP hosta w sieci LAN.
+  </Accordion>
+  <Accordion title="Uruchomienie powiodło się, ale Enconvo przez chwilę pokazuje komunikat o błędzie">
+    OpenClaw może zgłosić ponowne uruchomienie LaunchAgent, zanim bramka HTTP będzie gotowa. Odczekaj kilka sekund i sprawdź ponownie etykietę stanu na karcie konfiguracji. Możesz też zweryfikować działanie bezpośrednio poleceniami `openclaw gateway status` oraz `curl http://127.0.0.1:18789/health`.
+  </Accordion>
+  <Accordion title="Bramka działa, ale `/v1/models` zwraca błąd">
+    Upewnij się, że Enconvo używa dokładnie tego samego tokena co `gateway.auth.token` w pliku `~/.openclaw/openclaw.json`. Sprawdzanie stanu potrafi wykryć działającą bramkę przez `/health`, ale walidacja modeli wymaga tokena Bearer.
+  </Accordion>
+  <Accordion title="Załączniki graficzne są ignorowane">
+    Dostawca OpenClaw w Enconvo obsługuje obecnie wyłącznie tekst. Enconvo nie wysyła załączników graficznych do OpenClaw — do bezpośredniego wejścia obrazowego wybierz dostawcę z obsługą wizji.
+  </Accordion>
+  <Accordion title="Błędny bazowy adres URL">
+    Wpisz `http://<gateway-host>:<port>/v1`. Nie dopisuj `/chat/completions` w polu bazowego adresu URL w Enconvo.
+  </Accordion>
+</AccordionGroup>
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Hermes Agent" icon="server" href="/pl/providers/hermes">Podłącz kolejną bramkę agentów w ten sam sposób.</Card>
+  <Card title="Agents" icon="robot" href="/pl/ai/agents">Nadaj agentowi własne instrukcje i narzędzia.</Card>
+</CardGroup>

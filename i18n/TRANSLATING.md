@@ -21,8 +21,47 @@ English is the source. Every other language is translated from the English page 
    - Chinese (`zh-Hans`, `zh-Hant`): put a space between Chinese and Latin letters or digits (`在 SmartBar 中`), use full-width Chinese punctuation in Chinese sentences, and keep half-width punctuation inside code. `zh-Hant` uses the Taiwan terms the app uses (`設定`, `帳號`, `外掛程式`).
    - Japanese: です・ます form; a half-width space between Japanese and Latin words or digits, as the app writes it (`AI に送信`); full-width Japanese punctuation.
    - Korean: polite 합니다/하세요 form; normal Korean word spacing.
-   - German: `du`. French: `vous`. Spanish: `tú`. Italian: `tu`. Portuguese: European Portuguese, as the app is (`Definições`, `ficheiro`), addressing the reader without `tu` (`a sua conta`). Russian: `вы`. Ukrainian: `ви`.
+   - German: `du`. French: `vous`. Spanish: `tú`. Italian: `tu`. Portuguese: European Portuguese, as the app is (`Definições`, `ficheiro`), addressing the reader without `tu` (`a sua conta`). Russian: `вы`. Ukrainian: `ви`. Polish: informal `ty` (see [Polish](#polish-pl) below).
    - Use the language's own quotation marks and punctuation in prose (French puts a non-breaking space before `:`, `;`, `?` and `!`), and keep code untouched.
+
+### Polish (`pl`)
+
+- **Address**: informal `ty` with imperatives (`Otwórz`, `Wybierz`, `Kliknij`), and capitalized second-person pronouns and possessives (`Ty`, `Ciebie`, `Ci`, `Tobą`, `Twój`, `Twoja`, `Twoje`, `Twoim`), as on enconvo.com. Prefer gender-neutral phrasing (imperatives, present tense, or impersonal forms such as `po zalogowaniu`) over forms like `zalogowałeś(-aś)`.
+- **On-screen labels stay in English**: the Enconvo app has no Polish UI (`catalog.json` has no `pl` column), so Polish readers run the app in English. Keep every Enconvo on-screen label — menus, buttons, settings, tabs, fields, options, and window or feature names as the app shows them (**Settings → AI Model**, **Check for Updates**, **Update Channel**, **Beta**, **Dev**, **Production**, **Chat Window**, **App Sidebar**, **SmartBar**, **PopBar**, **Live Talk**, **Start Tour**, **Guide Tour**, and every term from `i18n/glossary.json` / `i18n-terms.mjs`) — in exact English. Build sentences so the English label needs no Polish case ending (for example: `otwórz **Settings → AI Model**`, `ustaw **Update Channel** na **Beta**`, `w oknie **Chat Window**`, `kliknij **Start Tour** obok **Guide Tour**`). Standard macOS, Windows, iOS, and Android system names that the OS itself localizes may use their Polish OS names (`Aplikacje`, `Ustawienia systemowe`, `Dostępność`, `Mikrofon`, `Nagrywanie ekranu`, `pasek menu`, `Dock`). Keep keyboard shortcuts unchanged (`**⌥Space**`, `**⌘Return**`, `Return`).
+- **Typography and declension**: use Polish quotation marks `„…”` in prose and keep `AI` (never `SI`). Decline product and platform names in prose where enconvo.com already does so: **Mac** (`Maca`, `Macu`, `Makiem`, `Macach`, `komputery Mac`), **Windows** (`Windowsa`, `Windowsie`; indeclinable before version numbers, e.g. `Windows 10 i 11`), **Linux** (`Linuksa`, `Linuksie`, `Linuksem` — always `ks`), **iPhone** (`iPhone’a`, `iPhonie`, `iPhone’em`), **Android** (`Androida`, `Androidzie`, `Androidem`). Keep **Enconvo** and **macOS** indeclinable (`w Enconvo`, `w systemie macOS 14`).
+- **Recurring concepts in prose** (use these Polish words in prose when not naming an exact on-screen label):
+  - `agent` → `agent` (`agenci`, `agentów`); `subagent` → `subagent` (`subagenci`)
+  - `plugin` → `wtyczka` (`wtyczki`, `wtyczek`); `extension` → `rozszerzenie` (`rozszerzenia`); `connector` → `konektor` (`konektory`)
+  - `skill` → `umiejętność` (`umiejętności`)
+  - `workflow` → `przepływ pracy` (`przepływy pracy`)
+  - `automation` → `automatyzacja` (`automatyzacje`)
+  - `command` → `polecenie` (`polecenia`); `tool` → `narzędzie` (`narzędzia`); `hook` → `hook` (`hooki`, `hooków`)
+  - `provider` → `dostawca` (`dostawcy`, `dostawców`); `gateway` → `bramka` (`bramki`)
+  - `model` → `model` (`modele`; `model lokalny`, `model w chmurze`); `reasoning` → `rozumowanie` (`poziom rozumowania`)
+  - `prompt` → `prompt` (`prompty`, `promptów`)
+  - `chat` → `czat` (`czaty`; verb: `rozmawiać`); `conversation` → `rozmowa` (`rozmowy`)
+  - `knowledge base` → `baza wiedzy` (`bazy wiedzy`)
+  - `memory` → `pamięć` (`pamięci`); `context` → `kontekst` (`kontekstu`)
+  - `dictation` → `dyktowanie` (verb: `dyktować`)
+  - `transcription` / `transcript` → `transkrypcja` (`transkrypcje`; verb: `transkrybować`)
+  - `meeting` → `spotkanie` (`spotkania`, `spotkań`)
+  - `live captions` / `captioning` → `napisy na żywo`; `voice note` → `notatka głosowa` (`notatki głosowe`)
+  - `shortcut` / `hotkey` → `skrót klawiszowy` (or `skrót` on repeat)
+  - `points` → `punkty` (`punktów`, `punkty Cloud`)
+  - `plan` → `plan` (`plany`); `license` → `licencja` (`licencja dożywotnia`); `seat` → `stanowisko` (`stanowiska`)
+  - `device` → `urządzenie` (`urządzenia`; `na urządzeniu`)
+  - `sync` → `synchronizacja` (verb: `synchronizować`)
+  - `permission` → `uprawnienie` (`uprawnienia`); `credentials` → `poświadczenia` (sg. `poświadczenie`)
+  - `sandbox` → `piaskownica` (`w piaskownicy`); `clipboard` → `schowek` (`historia schowka`)
+  - `artifact` → `artefakt` (`artefakty`); `avatar` → `awatar` (`awatary`); `backup` → `kopia zapasowa`
+  - `update` → `aktualizacja`; `update channel` → `kanał aktualizacji`
+  - `guide` → `przewodnik` (`przewodniki`); `walkthrough` / `tutorial` → `przewodnik wideo` / `samouczek`
+  - `project` → `projekt` (`projekty`) in generic prose; when naming Enconvo's **Projects**, **Board**, **Space**, or **Workspace** features, keep the English name uninflected (`w widoku **Board**`, `nowy **Space**`, `w obszarze **Workspace**`).
+  - `coding agent` → `agent kodujący` (`agenci kodujący`); `dashboard` → `dashboard` (`dashboardy`; `pulpit` means the desktop); `deck` / `slide` → `prezentacja` / `slajd`
+  - `embedding` → `embedding` (`model embeddingów`); `reranking` → `reranking`; `chunk` → `fragment`; `endpoint` → `punkt końcowy`; `route` → `trasa`
+  - `trigger` → `wyzwalacz`; `placeholder` → `symbol zastępczy`; `step` → `krok`; `variable` → `zmienna`; `template` → `szablon`
+  - `snippet` → `snippet` (`snippety`); `worktree` → `worktree` (uninflected); `fallback` → `model zapasowy`; `rate limit` → `limit zapytań`
+  - `pairing` → `parowanie` (verb: `sparować`); `relay` → `przekaźnik`; `top-up` → `doładowanie`; `badge` → `plakietka`; `speaker` → `mówca`
 
 ## Keeping translations current
 

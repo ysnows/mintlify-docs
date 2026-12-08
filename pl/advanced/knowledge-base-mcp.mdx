@@ -1,0 +1,65 @@
+---
+title: "Knowledge Base MCP"
+description: "Pozwól Claude, Cursor, Codex i innym klientom MCP na Twoim Macu przeszukiwać i czytać udostępnione przez Ciebie bazy wiedzy."
+---
+
+Enconvo może udostępniać Twoje bazy wiedzy klientom AI obsługującym MCP na tym samym Macu. Klienci mogą przeszukiwać i odczytywać wyłącznie udostępnione przez Ciebie bazy wiedzy — dostęp działa tylko w trybie do odczytu. Jest to funkcja odrębna od **Settings → MCP Servers**, która dodaje zewnętrzne narzędzia do agentów w Enconvo.
+
+## Podłącz klienta
+
+1. Otwórz [Knowledge Base](/pl/ai/knowledge-base) i kliknij ikonę koła zębatego (**Knowledge Base Settings**), a następnie **AI Clients (MCP)**.
+2. Włącz opcję **Enable Knowledge Base MCP**. Domyślnie jest wyłączona — dopóki pozostaje wyłączona, połączenia od klientów są odrzucane.
+3. Wybierz, co klienci mogą widzieć. Opcja **Share this knowledge base with AI clients** dotyczy aktualnie otwartej bazy wiedzy, a lista **Shared knowledge bases** obejmuje wszystkie bazy. Elementy Dictation History oraz Memory pozostają ukryte, dopóki ich nie włączysz.
+4. W sekcji **Connect a client** wybierz swojego klienta (Claude Code, Cursor, Codex lub Claude Desktop) i skopiuj jego konfigurację.
+5. Poproś klienta o wyświetlenie listy baz wiedzy, a następnie przeszukaj jedną z nich i odczytaj pasujący element.
+
+Lokalny punkt końcowy to:
+
+```text
+http://localhost:54535/knowledge_base/mcp
+```
+
+Wykorzystuje on transport Streamable HTTP. Dopóki klient z niego korzysta, Enconvo musi pozostać uruchomione. Claude Desktop łączy się przez niewielki mostek `mcp-remote`, więc jego konfiguracja wymaga Node.js — postępuj zgodnie z instrukcjami dla danego klienta wyświetlanymi w oknie dialogowym.
+
+## Dostępne narzędzia
+
+| Narzędzie | Zastosowanie |
+| --- | --- |
+| `kb_list` | Wyświetla listę widocznych baz wiedzy |
+| `kb_search` | Przeszukuje widoczną bazę wiedzy |
+| `item_list` | Wyświetla listę elementów w widocznej bazie wiedzy |
+| `item_read` | Odczytuje zindeksowany tekst elementu strona po stronie |
+
+Narzędzia działają wyłącznie w trybie do odczytu. Ten punkt końcowy nie udostępnia ogólnych narzędzi funkcji Memory ani Recordings. Odczyt elementu może zwrócić w metadanych jego ścieżkę źródłową lub adres URL.
+
+## Dostęp i przetwarzanie danych
+
+Serwer akceptuje wyłącznie połączenia lokalne (loopback) i nie wymaga tokena. Włączenie go pozwala lokalnym procesom odczytywać bazy wiedzy, które udostępnisz. Połączony klient AI może wysłać pobrane dane do swojego dostawcy modelu, dlatego warto sprawdzić również ustawienia tego klienta.
+
+Wyszukiwanie korzysta z modelu osadzania (embedding) ustawionego w sekcji **Search** w **Settings → Memory**. Gdy działa on przez Enconvo Cloud, treść zapytania jest tam wysyłana. Określenie „lokalny punkt końcowy” nie oznacza, że cały proces wyszukiwania i generowania odpowiedzi odbywa się offline.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Odrzucenie połączenia (Connection refused) | Upewnij się, że Enconvo oraz jego Local API są uruchomione. |
+| Brak dostępu (Forbidden / 403) | Sprawdź, czy opcja **Enable Knowledge Base MCP** jest włączona, czy klient łączy się z tego samego Maca oraz czy jego konfiguracja zgadza się z oknem dialogowym. |
+| Nie znaleziono bazy wiedzy | Włącz bazę wiedzy na liście **Shared knowledge bases**. Ukryte i nieistniejące bazy wiedzy wyglądają dla klientów tak samo. |
+| Otwarcie adresu URL w przeglądarce zwraca błąd 405 | Żądanie GET z przeglądarki nie jest żądaniem MCP. Połącz się za pomocą klienta MCP. |
+| Długi dokument wraca niekompletny | Poproś klienta o pobranie kolejnych stron za pomocą narzędzia `item_read`. |
+
+Aby zablokować cały dostęp, wyłącz **Enable Knowledge Base MCP**. Aby zawęzić zakres danych dostępnych dla klientów, wyłącz poszczególne bazy wiedzy na liście **Shared knowledge bases**.
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Knowledge Base" icon="book" href="/pl/ai/knowledge-base">
+    Zbuduj bazy wiedzy, które klienci będą przeszukiwać.
+  </Card>
+  <Card title="MCP Servers" icon="plug" href="/pl/features/mcp">
+    Dodaj zewnętrzne narzędzia do agentów w Enconvo.
+  </Card>
+  <Card title="CLI i Local API" icon="terminal" href="/pl/advanced/cli-local-api">
+    Inne sposoby łączenia się z Enconvo na Twoim Macu.
+  </Card>
+</CardGroup>

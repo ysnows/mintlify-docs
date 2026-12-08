@@ -1,0 +1,58 @@
+---
+title: "Auto Route"
+description: "Pozwól Enconvo dobierać model do każdej wiadomości na podstawie rodzaju zadania."
+---
+
+Auto Route kieruje każdą wiadomość do modelu przypisanego do danego rodzaju pracy: szybkiego modelu do krótkich wymian zdań i mocniejszego do trudnych problemów. Jest to domyślny model AI dla każdego, kto nie wybrał jeszcze własnego, i zajmuje pierwszą pozycję na liście **AI Model**.
+
+## Jak to działa
+
+Konfigurujesz kilka tras. Każda trasa opisuje rodzaj pracy i wskazuje model, który ją wykonuje. Przy każdej wiadomości Enconvo wybiera najlepiej pasującą trasę i wysyła wiadomość do przypisanego jej modelu. Samo dopasowanie trasy jest bezpłatne i wymaga zalogowania na konto Enconvo.
+
+Wszystkie domyślne trasy działają w Enconvo Cloud:
+
+| Trasa | Zastosowanie | Domyślny model |
+| --- | --- | --- |
+| **Simple tasks** | Powitania, krótkie odpowiedzi faktograficzne, pytania typu tak/nie, jednoetapowe działania | Enconvo Fast |
+| **Writing & Q&A** | Rozmowy, odpowiadanie na pytania, pisanie szkiców, przeredagowywanie, tłumaczenie, podsumowywanie | Enconvo Fast |
+| **Medium tasks** | Niewielkie zmiany w kodzie, czytanie pliku lub strony, porównywanie opcji, tworzenie planu | Enconvo Balanced |
+| **Complex tasks** | Złożony kod, decyzje projektowe, analiza wielu źródeł, długie dokumenty | Enconvo Ultra |
+
+Wiadomość niepasująca do żadnej trasy trafia na trasę oznaczoną jako **Fallback**: jest nią **Simple tasks** albo pierwsza trasa, jeśli usuniesz domyślną.
+
+Gdy rozmowa już trwa, Auto Route pozostawia ją przy bieżącym modelu, jeśli przełączenie na tańszy model okazałoby się w sumie droższe. Zmiana modelu powoduje utratę pamięci podręcznej promptu (prompt cache), co bywa bardziej kosztowne niż pozostanie przy obecnym modelu.
+
+## Zmiana tras
+
+<Steps>
+  <Step title="Otwórz Auto Route">
+    Otwórz **Settings → AI Model → Auto Route** i znajdź sekcję **Model Routes**.
+  </Step>
+  <Step title="Edytuj trasę">
+    Kliknij trasę, aby zmienić jej nazwę, pole **Work this route takes**, ustawienie **Model** oraz **Effort**. Model może pochodzić od dowolnego skonfigurowanego dostawcy, w tym z Twoich własnych kluczy API.
+  </Step>
+  <Step title="Dodaj lub usuń trasy">
+    Kliknij **Add Route**, aby dodać nowy rodzaj pracy, albo **Remove route**, aby usunąć istniejącą trasę. Przycisk **Reset** przywraca domyślne trasy.
+  </Step>
+</Steps>
+
+Opisuj zadania dla każdej trasy prostym językiem. Im wyraźniejszy opis, tym trafniej wiadomości będą kierowane do właściwego modelu.
+
+## Sprawdź, która trasa odpowiedziała
+
+Kliknij **Details** pod odpowiedzią, aby zobaczyć model i trasę Auto Route, która go wybrała, wraz z poziomem rozumowania, punktami lub kosztem, liczbą tokenów oraz czasem odpowiedzi.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Auto Route prosi o zalogowanie | Wybór trasy wymaga konta Enconvo. Zaloguj się w **Settings → Account**. |
+| Wiadomości trafiają do niewłaściwego modelu | Wyraźniej rozróżnij opisy w polu **Work this route takes** poszczególnych tras. |
+| Model z trasy zwraca błąd | Otwórz tę trasę i sprawdź dostawcę przypisanego modelu albo wybierz inny model. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Wybór modelu" icon="list-check" href="/pl/ai/model-selection-guide">Gdzie ustawiane są modele domyślne i jak czaty zachowują swój wybór.</Card>
+  <Card title="Enconvo Cloud" icon="cloud" href="/pl/providers/enconvo">Enconvo Fast, Balanced i Ultra — modele używane przez domyślne trasy.</Card>
+</CardGroup>

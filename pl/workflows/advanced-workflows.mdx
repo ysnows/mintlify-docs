@@ -1,0 +1,363 @@
+---
+title: "Zaawansowane przepływy pracy"
+description: "Rozgałęziaj wykonanie, stosuj pętle, ponowienia, ustrukturyzowane wyniki, przełączaj modele w poszczególnych krokach i łącz przepływy pracy — z gotowymi przykładami do skopiowania."
+---
+
+Sięgnij po te mechanizmy, gdy prosta lista kroków nie wystarcza: uruchamiaj krok tylko po spełnieniu warunku, powtarzaj krok dla listy, kontynuuj po błędzie jednego kroku, wymuszaj ustrukturyzowane wyniki i wywołuj jeden przepływ pracy z drugiego. Kompletne przykładowe przepływy znajdziesz na końcu strony. Jeśli dopiero poznajesz format `agent-workflow/v1`, zacznij od przewodnika [Tworzenie przepływów pracy](/pl/workflows/creating-workflows).
+
+Zanim uruchomisz poniższe przykłady, upewnij się, że ścieżki powłoki oraz dostępność narzędzi i dostawców odpowiadają konfiguracji Twojego Maca.
+
+<Tip>
+W edytorze Visual nie musisz pisać tego ręcznie: sekcja [Behavior](/pl/workflows/creating-workflows) w inspektorze kroku ustawia `if`, `else_of`, `run_when`, `foreach`, `loop`, `retries`, `required`, `needs` oraz schemat wyjścia za pomocą prostych opcji.
+</Tip>
+
+## Rozgałęzienia
+
+### Uruchamianie kroku tylko po spełnieniu warunku (`if`)
+
+Dodaj `if:`, aby uruchomić krok wyłącznie wtedy, gdy warunek jest prawdziwy. Gdy warunek jest fałszywy, ten krok oraz wszystkie zależne od niego kroki zostają pominięte:
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: deploy
+      if: inputs.ready
+      command: ./deploy.sh
+```
+
+Warunki to wyrażenia szablonu oceniane pod kątem wartości logicznej (truthiness), na przykład `inputs.score >= 60`, `steps.check.output.exitCode == 0` lub zwykłe wejście logiczne.
+
+### Uruchamianie drugiej gałęzi (`else_of`)
+
+Pole `else_of:` uruchamia krok wyłącznie wtedy, gdy wskazany krok został pominięty z powodu swojego warunku. Jest to gałąź „w przeciwnym razie” dla `if`:
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: deploy
+      if: inputs.ready
+      command: ./deploy.sh
+    - id: notify_skip
+      else_of: deploy
+      command: osascript -e 'display notification "deploy skipped"'
+```
+
+### Łączenie gałęzi i sprzątanie (`run_when: always`)
+
+Krok z polem `needs` zazwyczaj jest pomijany, jeśli którakolwiek z zależności została pominięta, a uruchomienie zatrzymuje się, jeśli wymagana zależność zakończy się błędem. Ustawienie `run_when: always` nadpisuje obie reguły: krok uruchamia się zawsze po zakończeniu swoich zależności — niezależnie od tego, czy się powiodły, zostały pominięte czy zawiodły. Używaj go do łączenia gałęzi i porządkowania:
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: build
+      command: ./build.sh
+    - id: cleanup
+      needs:
+      - build
+      run_when: always
+      uses: transform
+      value: Build finished; inspect its status in Runs.
+```
+
+### Wyłączanie kroku (`enabled: false`)
+
+Ustawienie `enabled: false` zachowuje krok w przepływie pracy, ale pomija go przy każdym uruchomieniu. W przeciwieństwie do niespełnionego warunku wyłączony krok nie powoduje pominięcia kolejnych kroków:
+
+- Zależne kroki nadal się wykonują, a odwołania do jego wyniku otrzymują pustą wartość.
+- Jego krok `else_of` również zostaje pominięty.
+
+Usuń ten klucz (lub ustaw go na `true`), aby ponownie włączyć krok. W edytorze użyj opcji **Turn off step** w inspektorze.
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: draft
+      command: ./draft.sh
+    - id: notify
+      enabled: false
+      command: ./notify.sh
+    - id: publish
+      command: ./publish.sh
+```
+
+## Pętle
+
+### Powtarzanie dla każdego elementu listy (`foreach`)
+
+Pole `foreach:` uruchamia krok raz dla każdego elementu. Wewnątrz `{{ item }}` to bieżący element, a `{{ index }}` to jego pozycja. Kolejne kroki otrzymują zebraną tablicę wyników:
+
+```yaml
+inputs:
+  questions:
+    type: array
+    default:
+    - What is it?
+    - Why does it matter?
+jobs:
+  main:
+    steps:
+    - id: answer
+      foreach: '{{ inputs.questions }}'
+      prompt: 'Answer in one sentence: {{ item }}'
+    - id: digest
+      uses: transform
+      value: '{% for a in steps.answer.output %}- {{ a }}
+
+        {% endfor %}'
+```
+
+Pole `foreach` przyjmuje również tablicę wpisaną wprost i działa z każdym typem kroku — z wywołaniami `tool:`, podprzepływami itd. Pusta lista daje pusty wynik, a dalsze kroki nadal się wykonują. Jeśli jeden z elementów zawiedzie, krok nie uruchamia kolejnych elementów, chyba że ma ustawienie `required: false`.
+
+### Powtarzanie do spełnienia warunku (`loop`)
+
+Pole `loop:` powtarza krok. Warunek `until:` jest sprawdzany po każdej rundzie względem `output`, czyli wyniku danej rundy. `{{ round }}` oznacza numer rundy, a `{{ last }}` — wynik poprzedniej rundy. Jeśli limit `maxRounds` wyczerpie się przed spełnieniem `until`, krok kończy się błędem.
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: poll
+      run: curl -s -o /dev/null -w '%{http_code}' https://example.com/status
+      loop:
+        until: output.stdout | trim == '200'
+        maxRounds: 10
+```
+
+Pomiń pole `until`, aby powtórzyć pętlę ustaloną liczbę razy:
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: retry_build
+      command: ./build.sh
+      loop:
+        maxRounds: 3
+```
+
+## Niezawodność
+
+| Pole | Działanie |
+| --- | --- |
+| `retries` | Ponawia nieudany krok. Podaj liczbę prób (`retries: 2`) albo obiekt (`retries: { maxAttempts: 3, delayMs: 500 }`). |
+| `required: false` | Błąd tego kroku nie przerywa uruchomienia — kolejne kroki działają dalej. |
+| `timeoutMs` | Zatrzymuje krok powłoki, który trwa zbyt długo. |
+
+Krok, który pozostaje nieaktywny przez 20 minut, zostaje zatrzymany i uruchomiony jeszcze raz. Zatrzymane przez Ciebie uruchomienie otrzymuje status **Cancelled**, a nie status błędu.
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: flaky_fetch
+      tool: web_fetch/web_fetch
+      params:
+        link_url: '{{ inputs.url }}'
+      retries:
+        maxAttempts: 3
+        delayMs: 1000
+    - id: optional_enrich
+      run: ./enrich.sh || exit 1
+      required: false
+```
+
+## Kontrakty wyjściowe
+
+Dołącz pole `output_schema` (obiekt JSON Schema) do kroku `prompt` lub `agent`, aby wymusić strukturę odpowiedzi. Nie musisz opisywać formatu JSON w treści promptu: wymagana struktura jest przekazywana modelowi, a odpowiedź zostaje sparsowana i zwalidowana, zanim użyją jej kolejne kroki. Ustaw `retries`, aby ponowić nieudany krok; odpowiedź, która mimo ponowień nie przechodzi walidacji, kończy krok błędem.
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: extract
+      prompt: 'Extract the invoice details from: {{ inputs.text }}'
+      output_schema:
+        type: object
+        required:
+        - payer
+        - amount
+        - date
+        properties:
+          payer:
+            type: string
+          amount:
+            type: number
+          date:
+            type: string
+    - id: record
+      uses: transform
+      value: '{{ steps.extract.output.payer }} paid {{ steps.extract.output.amount }}'
+```
+
+## Nadpisywanie modelu w pojedynczym kroku
+
+Kroki `prompt` i `agent` akceptują opcjonalne pola `provider:` oraz `model:`, aby przełączyć model wyłącznie dla danego kroku. Zmiana obowiązuje tylko w tym uruchomieniu i nie narusza Twojej zapisanej konfiguracji modeli. Używaj tańszego modelu do masowych kroków, a mocniejszego tam, gdzie ma to kluczowe znaczenie.
+
+Ustaw `provider` na nazwę polecenia zainstalowanego dostawcy, a `model` na identyfikator modelu widoczny u tego dostawcy w Twojej bieżącej wersji aplikacji. Możesz na przykład skopiować obie wartości ze swojej działającej konfiguracji dostawcy do kroku promptu. Dostępność modeli i uprawnienia zależą od konta — przykłady na tej stronie korzystają z Twojego skonfigurowanego modelu domyślnego.
+
+<Note>
+`provider` to polecenie dostawcy (na przykład `enconvo_ai`, `open_ai` lub `ollama`), a `model` to identyfikator modelu u tego dostawcy. Oba pola działają wyłącznie w krokach `prompt` i `agent`.
+</Note>
+
+## Podprzepływy
+
+Łącz przepływy pracy za pomocą `uses: workflow` — przez `workflowId:` (zapisany przepływ) albo wbudowany blok `workflow:`. Wynikiem kroku jest wynik uruchomienia podrzędnego. Do wyników kroków podprzepływu odwołuj się przez `output.outputs['job.step']`:
+
+```yaml
+jobs:
+  main:
+    steps:
+    - id: build_each
+      foreach: '{{ inputs.targets }}'
+      uses: workflow
+      inputs:
+        target: '{{ item }}'
+      workflow:
+        version: agent-workflow/v1
+        title: Build target
+        description: Build and package one target.
+        jobs:
+          main:
+            steps:
+            - id: compile
+              run: make {{ inputs.target }}
+            - id: package
+              run: tar czf {{ inputs.target }}.tgz build/
+    - id: summary
+      uses: transform
+      value: '{% for r in steps.build_each.output %}{{ r.status }} {% endfor %}'
+```
+
+## Skrócony spis szablonów
+
+| Odwołanie | Gdzie działa |
+|---|---|
+| `{{ inputs.x }}` | Wszędzie: wejścia przepływu pracy |
+| `{{ steps.<id>.output }}` | Wszędzie: wcześniejszy krok w tym samym zadaniu |
+| `{{ jobs.<job>.<step>.output }}` | Ukończony krok w zadaniu będącym zależnością |
+| `{{ item }}` / `{{ index }}` | Wewnątrz kroku `foreach` |
+| `{{ round }}` / `{{ last }}` | Wewnątrz kroku `loop` |
+| `{{ now }}` | Bieżący znacznik czasu |
+| `{{ env.HOME }}` | Zmienne środowiskowe procesu |
+
+Szablony obsługują filtry Nunjucks (`| trim`, `| int`, `| dump`, `| default(...)`, `{% for %}` i inne), za pomocą których przekształcasz dane między krokami.
+
+## Kompletne przykłady
+
+### Wyszukanie, podsumowanie i raport
+
+Przeszukuje sieć, podsumowuje ustalenia i składa raport w Markdownie. Kroki wykonują się po kolei w jednym zadaniu, więc nie trzeba konfigurować `needs`:
+
+```yaml
+version: agent-workflow/v1
+title: Research Brief
+description: Search the web on a topic and produce a short Markdown brief.
+inputs:
+  topic:
+    type: string
+    default: coffee brewing
+jobs:
+  main:
+    steps:
+    - id: search
+      tool: web_search/web_search
+      params:
+        search_query: '{{ inputs.topic }} latest'
+        limit: 5
+    - id: summarize
+      prompt: 'Summarize the key points from these results in 4 bullets.
+
+        Results: {{ steps.search.output }}
+
+        '
+    - id: report
+      uses: transform
+      value: "# {{ inputs.topic }} \u2014 brief ({{ now }})\n{{ steps.summarize.output }}\n"
+```
+
+### Warunkowe kierowanie
+
+Zatwierdza lub odrzuca na podstawie wyniku punktowego, a następnie zawsze tworzy raport końcowy:
+
+```yaml
+version: agent-workflow/v1
+title: Lead Router
+description: Route a lead by score, reporting the outcome either way.
+inputs:
+  score:
+    type: number
+    default: 42
+jobs:
+  main:
+    steps:
+    - id: approve
+      if: inputs.score >= 60
+      uses: transform
+      value: approved
+    - id: reject
+      else_of: approve
+      uses: transform
+      value: rejected
+    - id: report
+      needs:
+      - approve
+      - reject
+      run_when: always
+      uses: transform
+      value: 'outcome: {{ steps.approve.output | default('''') }}{{ steps.reject.output | default('''')
+        }}'
+```
+
+### Pętla aż do uzyskania akceptacji
+
+Wielokrotnie ulepsza szkic, aż samodzielna kontrola uzna go za gotowy, z limitem rund:
+
+```yaml
+version: agent-workflow/v1
+title: Refine Until Good
+description: Improve a draft until a self-check approves it.
+inputs:
+  brief:
+    type: string
+    default: A tweet announcing our new feature.
+jobs:
+  main:
+    steps:
+    - id: refine
+      prompt: 'Improve this draft. Return the improved draft and whether it is ready.
+
+        Previous attempt: {{ last | default(inputs.brief) }}
+
+        '
+      output_schema:
+        type: object
+        required:
+        - draft
+        - approved
+        properties:
+          draft:
+            type: string
+          approved:
+            type: boolean
+      loop:
+        until: output.approved == true
+        maxRounds: 4
+    - id: publish
+      uses: transform
+      value: '{{ steps.refine.output.draft }}'
+```
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Tworzenie przepływów pracy" icon="pen-to-square" href="/pl/workflows/creating-workflows">
+    Edytor, asystent edycji i wszystkie typy kroków.
+  </Card>
+  <Card title="Przepływy pracy" icon="book-open" href="/pl/workflows/introduction">
+    Zadania, kroki i sposoby uruchamiania przepływów pracy.
+  </Card>
+</CardGroup>

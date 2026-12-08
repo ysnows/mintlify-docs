@@ -1,0 +1,80 @@
+---
+title: "Code Runner"
+description: "Pozwól agentowi uruchamiać polecenia powłoki, skrypty, kompilacje i serwery deweloperskie w prawdziwym terminalu na Twoim Macu."
+---
+
+Code Runner udostępnia agentowi prawdziwy terminal na Twoim Macu. Wykorzystuj go do kompilacji, testów, skryptów, narzędzi pakietowych i serwerów deweloperskich. O tym, co może się uruchomić, decydują zainstalowane programy oraz uprawnienia Twojego konta.
+
+<Warning>
+Polecenia wykonują się naprawdę — z dostępem Twojego konta do plików i sieci — chyba że włączysz u agenta przełącznik **Sandbox**. Przed uruchomieniem sprawdzaj każde polecenie, które instaluje oprogramowanie, modyfikuje pliki lub wpływa na usługi online.
+</Warning>
+
+## Zanim zaczniesz
+
+- Włącz Code Runner dla używanego agenta.
+- Etykieta **Permissions** na czacie określa, kiedy agent pyta przed działaniem. Tryb **Ask for approval** pyta przed uruchomieniem polecenia, a **Approve for me** pyta tylko przy działaniach wyglądających na niebezpieczne. Zobacz [Zatwierdzanie działań](/pl/ai/agents).
+- Aby ograniczyć polecenia agenta do folderu roboczego oraz odizolować je od Twoich kluczy i innych aplikacji, włącz przełącznik **Sandbox** w tej samej etykiecie. Zobacz [Agent Sandbox](/pl/configuration/sandbox).
+
+## Uruchamianie polecenia
+
+Wskaż agentowi folder i konkretne zadanie:
+
+> W moim przykładowym projekcie uruchom istniejące polecenie testowe i podaj wynik. Nie modyfikuj żadnych plików.
+
+Agent pokaże wyjście polecenia i poinformuje, czy zakończyło się ono, czy nadal działa. Do odczytywania, edytowania i przeszukiwania plików agent korzysta zamiast tego z [narzędzi do plików](/pl/ai/file-tools).
+
+## Jak uruchamiane są polecenia
+
+Każde polecenie działa w pseudoterminalu, dzięki czemu polecenie proszące o dane wejściowe można obsłużyć bez uruchamiania nowego procesu.
+
+| Tryb | Zastosowanie |
+| --- | --- |
+| **oneshot** | Polecenia, które kończą się same, takie jak testy, kompilacje czy skrypt |
+| **long_running** | Serwery, procesy obserwujące (watchers) i zadania czekające na zdarzenie z zewnątrz |
+| **interactive** | Środowiska REPL, aplikacje terminalowe oraz interaktywne sesje wiersza poleceń |
+
+Wynik zawierający `status: running` oraz `session_id` oznacza, że proces nadal działa. Agent może odczytywać jego wyjście (**read**), przesyłać mu dane wejściowe (**write**) albo go zatrzymać (**stop**). Aby odpowiedzieć na pytanie programu, agent wysyła dane do tej samej sesji — uruchomienie kolejnego polecenia nie udziela na nie odpowiedzi.
+
+## Oczekiwanie na zakończenie operacji
+
+Gdy zadanie musi na coś poczekać — na przykład aż kompilacja zapisze wynik albo aż uruchomi się serwer — agent używa narzędzia **Wait For** zamiast pętli w powłoce. Bez uruchamiania żadnego polecenia czeka na jedno z poniższych zdarzeń:
+
+- Pojawienie się pliku
+- Wiersz w pliku dziennika (logu)
+- Zakończenie procesu lub sesji polecenia
+- Otwarcie portu lub odpowiedź spod adresu
+
+Oczekiwanie jest widoczne wśród zadań w tle na czacie. Agent otrzymuje powiadomienie, gdy warunek zostanie spełniony, zawiedzie lub przekroczy limit czasu, a w międzyczasie może wykonywać inną pracę.
+
+## Folder roboczy i limity czasu
+
+Polecenia uruchamiają się w katalogu `workDir`, jeśli agent go ustawi, a w przeciwnym razie w folderze roboczym czatu. Korzystają z Twojej powłoki wraz z konfiguracją projektu i środowiskiem wirtualnym Pythona. Osobne polecenia nie współdzielą tymczasowych zmiennych powłoki, chyba że działają w tej samej sesji.
+
+Czas pierwszego oczekiwania jest niezależny od twardego limitu czasu polecenia. Polecenie w trybie oneshot czeka do 30 sekund na wynik; jeśli nadal działa, agent otrzymuje dotychczasowe wyjście, a proces trwa dalej. Domyślnie polecenie zostaje zatrzymane po 30 minutach. Dla serwera lub procesu obserwującego użyj trybu long_running, zamiast traktować go jak nieudane polecenie oneshot.
+
+## Ustawienia
+
+Otwórz **Settings → Plugins → Code Runner**.
+
+| Ustawienie | Co zmienia |
+| --- | --- |
+| **Enable RTK** | Kompresuje długie wyjście poleceń, zanim agent je przeczyta, dzięki czemu zużywa mniej tokenów. Domyślnie włączone |
+
+Jeśli w skompresowanym wyjściu brakuje potrzebnego szczegółu, poproś o bardziej precyzyjne polecenie lub konkretny fragment logu. Ucięte wyjście nie stanowi dowodu, że polecenie zakończyło się sukcesem.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Nie znaleziono polecenia (Command not found) | Sprawdź, czy program jest zainstalowany i dostępny w Twojej powłoce |
+| Polecenie czeka na dane wejściowe | Poproś agenta o udzielenie odpowiedzi w tej samej sesji. Polecenie czekające na dane, których nikt nie może podać, kończy się natychmiast |
+| Odmowa dostępu (Permission denied) | Sprawdź ścieżkę docelową oraz uprawnienia systemu macOS. Gdy włączona jest opcja Sandbox, kliknij wiersz pod krokiem, aby zobaczyć, co zostało zablokowane |
+| Przekroczono limit czasu polecenia | Przeczytaj ostatnie wyjście i przed ponownym uruchomieniem wybierz właściwy tryb |
+| Serwer nadal działa | Poproś agenta o zatrzymanie jego sesji, gdy nie jest już potrzebny |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Pliki i foldery" icon="folder-open" href="/pl/ai/file-tools">Pozwól agentowi wyszukiwać, odczytywać i edytować pliki.</Card>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Ustaw narzędzia agenta i zasady potwierdzania działań.</Card>
+</CardGroup>

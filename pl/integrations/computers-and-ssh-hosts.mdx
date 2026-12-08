@@ -1,0 +1,116 @@
+---
+title: "Komputery i hosty SSH"
+description: "Pozwól swoim agentom pracować na Twoich innych komputerach oraz serwerach dostępnych przez SSH i kontroluj, kto ma dostęp do tego Maca."
+---
+
+import { YouTubePlayer } from '/snippets/youtube-player.mdx';
+
+Twoi agenci nie muszą ograniczać się do tego jednego Maca. Dodaj serwer, do którego logujesz się przez SSH, wspomnij go w czacie i wydaj polecenie dokładnie tak samo, jak w przypadku własnego komputera: agent wykona polecenia na serwerze i odpowie tutaj. Na serwerze nie trzeba niczego instalować. W taki sam sposób możesz sparować swoje pozostałe komputery z Enconvo.
+
+Poniższe wideo pokazuje dodawanie hosta SSH z konfiguracji SSH, odczyt logu na serwerze przez agenta oraz podgląd tego, kto może łączyć się z tym Makiem.
+
+<YouTubePlayer videoId="ojtTTtqTod4" title="Komputery i hosty SSH w Enconvo" />
+
+## Zanim zaczniesz
+
+- Potrzebujesz serwera, do którego możesz zalogować się poleceniem `ssh` z tego Maca: hosta z pliku `~/.ssh/config` albo adresu w postaci `user@host`. Enconvo korzysta z systemowego `ssh` i kluczy tego Maca. Jeśli serwer poprosi o hasło lub hasło do klucza, `ssh` zapyta przez Enconvo, a Enconvo niczego z tego nie zapisuje.
+- W przypadku serwera w sieci lokalnej zezwól Enconvo na dostęp w **Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna**.
+
+## Co zawiera lista Connections
+
+Otwórz **Settings → Connections**. Znajdziesz tam trzy listy:
+
+| Lista | Co zawiera |
+| --- | --- |
+| **Phones** | Aplikacje na iPhone’a i Androida sparowane z tym Makiem. Zobacz [Aplikacja na iPhone’a](/pl/integrations/iphone-app). |
+| **Computers** | Twoje pozostałe komputery z Enconvo sparowane z tym Makiem. Każdy widnieje raz, wraz z kierunkiem sterowania. Kliknij **Pair a computer**, aby dodać kolejny. Zobacz [Twoje pozostałe komputery](/pl/integrations/other-computers). |
+| **SSH hosts** | Serwery, z którymi agenci łączą się przez SSH bez instalowania czegokolwiek na serwerze. |
+
+Kliknij telefon lub komputer, aby otworzyć jego stronę i sprawdzić, co może robić na tym Macu.
+
+Hosta możesz też dodać — albo sparować komputer lub telefon — bezpośrednio z okna Chat Window: kliknij przełącznik urządzeń u dołu paska bocznego, a następnie **Add a device**.
+
+## Dodawanie hosta SSH
+
+1. Otwórz **Settings → Connections** i w sekcji **SSH hosts** kliknij **Add a host**.
+2. Lista wyświetla hosty z Twojego pliku `~/.ssh/config`. Wybierz jeden z nich, np. `build-server`, albo wpisz `user@host` (lub `user@host:port`).
+3. Kliknij **Connect**. Enconvo przetestuje połączenie: połączy się z hostem, zweryfikuje klucz hosta, zaloguje się i wykona testowe polecenie.
+4. W sekcji **Before each command** wybierz, jak agent ma pytać przed wykonaniem polecenia na hoście:
+   - **Follow the chat**: pyta zgodnie z trybem uprawnień bieżącego czatu. Zobacz [Agenci](/pl/ai/agents).
+   - **Always ask**: pyta przed każdym poleceniem.
+5. Kliknij **Add host**.
+
+Host pojawi się teraz w sekcji **SSH hosts** oraz w menu `@` w każdym czacie.
+
+Gdy Enconvo po raz pierwszy napotka klucz hosta danego serwera, zweryfikuj ten klucz z administratorem serwera, a potem kliknij **Trust and connect**. W przypadku serwera z Linuksem okno oferuje też opcję **Also install Enconvo there**, która paruje serwer jako komputer. Pozostaw ją wyłączoną, aby niczego nie instalować.
+
+## Zlecanie agentowi pracy na hoście
+
+1. W czacie wpisz `@` i początek nazwy hosta. Twoje komputery i hosty SSH znajdują się pod nagłówkiem **Computers**.
+2. Wybierz hosta — pojawi się w wiadomości jako etykieta.
+3. Napisz, co ma zostać wykonane na hoście, i wyślij wiadomość. Na przykład:
+
+   ```text
+   @build-server What errors are in ~/app/logs/app.log? Just read it, don't change anything.
+   ```
+
+Agent uruchamia polecenia na hoście przez SSH, pytając wcześniej o zgodę zgodnie z ustawieniem tego hosta. Każdy krok z poleceniem podaje nazwę hosta, na którym został wykonany. Odpowiedź wraca do czatu.
+
+Aby zobaczyć, co zostało uruchomione, kliknij **Worked for** nad odpowiedzią — rozwinięta sekcja wymienia każde polecenie.
+
+W ten sam sposób możesz wspomnieć sparowany komputer. Agent przekaże zadanie agentowi na tamtym komputerze albo uruchomi tam polecenia, jeśli tamten komputer udostępnia temu Makowi dostęp **Terminal**.
+
+W czacie polecenie wykonane na hoście lub innym komputerze ma etykietę **Ran a command**, a każdy krok podaje nazwę maszyny.
+
+## Zezwalanie agentom na pracę na sparowanym komputerze
+
+W **Settings → Connections** kliknij komputer w sekcji **Computers**, aby otworzyć jego stronę. Dwa przełączniki decydują o tym, co agenci z czatów na tym komputerze mogą z nim robić:
+
+| Przełącznik | Co robi |
+| --- | --- |
+| **Agents** | Pozwala dodawać jego agentów do Projects albo przekazywać im czat. Zadanie wykonuje się na tamtym komputerze, a wszystko, co jego agent chce zrobić, najpierw wymaga potwierdzenia tam. |
+| **Commands** | Agenci z tutejszych czatów mogą uruchamiać na nim polecenia, pytając zgodnie z trybem uprawnień czatu. |
+
+Wyszarzony przełącznik oznacza, że drugi komputer na to nie zezwolił: włącz **Agents** lub **Terminal** dla tego Maca na tamtym komputerze. Wyłączenie przełącznika **Commands** blokuje również polecenia przez host SSH wskazujący na ten sam komputer.
+
+Aby pozwolić agentom innego komputera bezpośrednio korzystać z ekranu i przeglądarki tego Maca, włącz **Agent control** na stronie tego komputera tutaj. Zobacz [Twoje pozostałe komputery](/pl/integrations/other-computers).
+
+## Zmiana ustawień hosta
+
+W sekcji **SSH hosts** kliknij hosta, aby otworzyć jego stronę:
+
+| Ustawienie | Co robi |
+| --- | --- |
+| **Agents can use it** | Wyłączenie zachowuje hosta na liście, ale ukrywa go we wszystkich czatach. |
+| **Before each command** | **Follow the chat** albo **Always ask**. |
+| **Copy files** | Pozwala agentom kopiować pliki na hosta i z hosta za pomocą `scp`. |
+| **Starts in** | Folder startowy dla poleceń. Puste pole oznacza domyślny folder logowania. |
+
+Menu **⋯** na stronie hosta zawiera opcje **Test connection** i **Remove host…**. Usunięcie hosta usuwa go tylko z Enconvo — plik `~/.ssh/config` oraz sam serwer pozostają nietknięte.
+
+## Sprawdzanie, kto ma dostęp do tego Maca
+
+Sekcja **Who can reach this Mac** w **Settings → Connections** pokazuje, ile telefonów i komputerów może łączyć się z tym Makiem.
+
+Aby odciąć wszystkie urządzenia naraz, kliknij **Stop all access** i potwierdź. Twoje telefony i pozostałe komputery stracą dostęp do wszystkich Twoich Maców, a uruchomione z nich zadania zostaną zatrzymane. Kliknij **Turn access back on**, gdy zechcesz przywrócić dostęp.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Test nie może połączyć się z serwerem w sieci lokalnej | System macOS wstrzymuje połączenie do czasu nadania uprawnienia Sieć lokalna. Kliknij **Allow Local Network for Enconvo** albo włącz Enconvo w **Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna**, a potem spróbuj ponownie. |
+| Test zgłasza, że serwer odrzucił klucz | Sprawdź wpis `IdentityFile` dla tego hosta w `~/.ssh/config` albo dodaj klucz poleceniem `ssh-add`. |
+| Serwer odpowiedział innym kluczem hosta | Mógł zostać przeinstalowany albo coś stoi między Tobą a serwerem. Jeśli serwer został odbudowany, usuń stary klucz w Terminalu poleceniem `ssh-keygen -R` z adresem serwera i spróbuj ponownie. |
+| Hosta nie ma w menu `@` | Otwórz stronę hosta i włącz opcję **Agents can use it**. |
+| Błędne hasło lub hasło do klucza | Okno pojawi się ponownie z informacją o błędzie. Wpisz hasło jeszcze raz. |
+| Jeden komputer ma dwa hosty SSH | Pierwszy host pozostaje powiązany z komputerem i jest widoczny na jego stronie. Usunięcie go powoduje powiązanie drugiego. |
+| Plik `~/.ssh/config` nie zawiera hostów | Wpisz adres w postaci `user@host` w oknie **Add a host**. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Twoje pozostałe komputery" icon="laptop" href="/pl/integrations/other-computers">Sparuj komputer i korzystaj z jego czatów, ekranu i plików.</Card>
+  <Card title="Aplikacja na iPhone’a" icon="mobile" href="/pl/integrations/iphone-app">Sparuj telefon — pierwszą listę w sekcji Connections.</Card>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Tryby uprawnień i to, jak agent pyta przed działaniem.</Card>
+  <Card title="Computer Use" icon="computer-mouse" href="/pl/features/computer-use">Pozwól agentowi korzystać z aplikacji na tym Macu.</Card>
+</CardGroup>

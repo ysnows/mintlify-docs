@@ -1,0 +1,86 @@
+---
+title: "Przepływy pracy"
+description: "Łącz prompty, agentów, polecenia powłoki i narzędzia w powtarzalny proces, który możesz uruchamiać, sprawdzać i planować w harmonogramie."
+---
+
+Przepływ pracy to powtarzalny proces zapisany w postaci kroków: odczyt danych, ich przekształcenie, zapytanie modelu, przekazanie zadania agentowi lub wywołanie zainstalowanego narzędzia. Skorzystaj z niego, gdy wielokrotnie wykonujesz to samo wieloetapowe zadanie i chcesz widzieć wynik każdego kroku. Otwórz **Settings → Workflows → Manage**, aby przeglądać swoje przepływy pracy i historię ich uruchomień.
+
+<Tip>
+Dopiero zaczynasz z przepływami pracy? Obejrzyj 2,5-minutowy samouczek wideo [Zbuduj swój pierwszy przepływ pracy](/pl/workflows/build-your-first-workflow), aby utworzyć, edytować i uruchomić przepływ od początku do końca.
+</Tip>
+
+## Wybór odpowiedniego narzędzia
+
+| Gdy chcesz | Użyj |
+| --- | --- |
+| Wielokrotnie uruchamiać ten sam prompt na zaznaczonym tekście | [AI Commands](/pl/features/ai-commands) |
+| Pozwolić asystentowi decydować, jakich narzędzi użyć | [Agenci](/pl/ai/agents) |
+| Zdefiniować powtarzalną sekwencję z możliwością podglądu wyników | Przepływ pracy |
+| Uruchamiać instrukcję agenta, przepływ pracy lub skrypt o ustalonej porze | [Automatyzacje](/pl/workflows/scheduled-jobs) |
+
+## Budowa przepływu pracy
+
+Przepływ pracy składa się z trzech części:
+
+- `inputs`: wartości potrzebne przy uruchomieniu, takie jak temat lub fragment tekstu.
+- `jobs`: nazwane grupy kroków. Zadania (jobs) uruchamiają się równolegle, chyba że pole `needs` nakazuje jednemu poczekać na inne.
+- `steps`: uporządkowana lista wewnątrz każdego zadania. Kroki w jednym zadaniu wykonują się po kolei.
+
+Obecne przepływy pracy używają `version: agent-workflow/v1` z mapą `jobs`, w której każde zadanie zawiera listę `steps`:
+
+```yaml
+version: agent-workflow/v1
+title: Quick Summary
+description: Summarize supplied text into three bullets.
+inputs:
+  text:
+    type: string
+    default: "A sample paragraph to summarize."
+jobs:
+  main:
+    steps:
+      - id: summarize
+        prompt: "Summarize in three bullets: {{ inputs.text }}"
+```
+
+<Note>
+Dawny format z kluczem `tasks` na najwyższym poziomie nie jest już obsługiwany. Przenieś każdą sekwencję do `jobs.<name>.steps`, nadaj krokom jawne identyfikatory i używaj `steps.<id>.output` wewnątrz zadania lub `jobs.<job>.<step>.output` między zadaniami.
+</Note>
+
+## Co może robić pojedynczy krok
+
+Każdy krok wykonuje dokładnie jedną z poniższych operacji:
+
+| Krok | Pola | Wynik |
+| --- | --- | --- |
+| Shell | `command` lub `run` | Wyjście polecenia, w tym `stdout`, `stderr` i `exitCode` |
+| Prompt | `prompt` | Odpowiedź modelu; użyj schematu wyjścia, aby otrzymać dane ustrukturyzowane |
+| Agent | `agent` i `message` | Odpowiedź wybranego agenta |
+| Tool | `tool` i `with` | Wynik wywołania zainstalowanego punktu końcowego Local API |
+| Transform | `uses: transform` i `value` | Wartość wygenerowana z szablonu |
+| Subworkflow | `uses: workflow` z `workflowId` lub `workflow` | Wynik uruchomienia podrzędnego przepływu pracy |
+| Approval | `uses: approval` i `message` | Twoja decyzja: zatwierdzenie lub odrzucenie z opcjonalnym komentarzem |
+| Judge | `uses: judge` i `question` | Odpowiedź „tak” lub „nie” z modelu Jev (szybkiego modelu decyzyjnego w Enconvo Cloud) wraz z prawdopodobieństwem |
+| Classify | `uses: classify`, `question` i `options` | Opcja wybrana przez model Jev wraz z poziomem pewności |
+
+Krok może także uruchamiać się tylko po spełnieniu warunku, powtarzać dla listy, ponawiać próby albo zwracać dane ustrukturyzowane. Zobacz [Zaawansowane przepływy pracy](/pl/workflows/advanced-workflows).
+
+## Uruchamianie przepływu pracy
+
+- Otwórz go w **Workflows**, ustaw **Inputs** i wybierz **Run**.
+- Wyszukaj zapisany przepływ pracy w SmartBar. Tekst wpisany w uruchamiaczu jest dostępny jako `inputs.input_text`.
+- Przywołaj dostępny przepływ pracy na czacie za pomocą `@`, aby mógł z niego skorzystać agent.
+- Uruchamiaj go według harmonogramu przy pomocy [automatyzacji](/pl/workflows/scheduled-jobs).
+
+## Gdzie zapisywane są przepływy pracy
+
+Każdy przepływ pracy to pojedynczy plik w `~/.enconvo/workflows/<id>.yaml`. Nazwa pliku jest identyfikatorem przepływu pracy. Nie zmieniaj tego identyfikatora, jeśli chcesz zachować powiązanie z historią uruchomień.
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Zbuduj swój pierwszy przepływ pracy" icon="play" href="/pl/workflows/build-your-first-workflow">Samouczek wideo od szablonu do ukończonego uruchomienia.</Card>
+  <Card title="Tworzenie przepływów pracy" icon="pen-to-square" href="/pl/workflows/creating-workflows">Edytor Visual, YAML, asystent i wszystkie typy kroków.</Card>
+  <Card title="Zaawansowane przepływy pracy" icon="code-branch" href="/pl/workflows/advanced-workflows">Warunki, pętle, ponowienia, schematy wyjścia i podprzepływy.</Card>
+  <Card title="Automatyzacje" icon="clock" href="/pl/workflows/scheduled-jobs">Uruchamiaj przepływ pracy lub agenta według harmonogramu.</Card>
+</CardGroup>

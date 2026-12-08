@@ -1,0 +1,277 @@
+---
+title: "Linux (Beta)"
+description: "Zainstaluj wersję Beta Enconvo na komputerze z Linuksem lub na serwerze, zaloguj się i korzystaj z aplikacji w przeglądarce."
+tag: "BETA"
+---
+
+<Note>
+Enconvo dla Linuksa jest w fazie beta i ukazuje się w kanale aktualizacji **Beta**. Aplikacja jest przygotowana do codziennego użytku, ale między kolejnymi kompilacjami niektóre elementy mogą się jeszcze zmieniać. Jeśli coś przestanie działać, zgłoś to na [stronie z opiniami](https://feedback.enconvo.com).
+</Note>
+
+**Aktualna Beta: 2.5.13 Beta 3** (`2.5.13-beta-3`). Aby sprawdzić, którą wersję masz, otwórz **Settings → General → Updates**. Na serwerze numer wersji wyświetli polecenie `enconvo update --check`.
+
+## Wybierz sposób uruchomienia
+
+| Co masz | Co otrzymujesz | Zacznij tutaj |
+| --- | --- | --- |
+| Komputer z Linuksem i pulpitem (GNOME, KDE i inne) | Aplikację Enconvo z oknami Chat Window oraz Settings | [Instalacja na komputerze desktopowym](#instalacja-na-komputerze-desktopowym) |
+| Serwer lub komputer w chmurze bez środowiska graficznego | Enconvo działające w tle, obsługiwane z przeglądarki na Twoim komputerze | [Instalacja na serwerze](#instalacja-na-serwerze) |
+
+## Wymagania
+
+- **64-bitowy procesor Intel/AMD (x86-64).** Kompilacja dla architektury ARM nie jest jeszcze dostępna.
+- **Ubuntu 22.04, Debian 12, RHEL 9, Amazon Linux 2023 lub nowszy.** Rocky Linux i AlmaLinux 9 są traktowane tak jak RHEL 9. Starsze systemy nie uruchomią Enconvo, ponieważ mają zbyt starą bibliotekę C.
+- **Pamięć:** zalecamy co najmniej 2 GB wolnego RAM-u oraz 4 GB, jeśli agent będzie korzystać z przeglądarki.
+- **Zwykłe konto użytkownika.** Uruchamiaj Enconvo jako zwykły użytkownik, a nie jako root, ponieważ jego agent wykonuje polecenia z uprawnieniami tego konta. Na serwerze utwórz osobne konto przeznaczone wyłącznie dla Enconvo.
+
+## Pobierz wersję Beta
+
+Wersja Beta jest dostępna w trzech wariantach: pakiet `.deb` dla Debiana i Ubuntu, pakiet `.rpm` dla Fedory, RHEL, Rocky, AlmaLinux i openSUSE oraz przenośne archiwum `.tar.gz` dla pozostałych systemów. Każda nazwa pliku zawiera numer wersji Beta. Dla 2.5.13 Beta 3 są to:
+
+- `enconvo_2.5.13~beta~3_amd64.deb`
+- `enconvo-2.5.13~beta~3-1.x86_64.rpm`
+- `Enconvo-2.5.13-beta-3-linux-x64.tar.gz`
+
+Poniższe polecenia wyszukują najnowszą wersję Beta i pobierają ją.
+
+<Tabs>
+  <Tab title="Debian, Ubuntu">
+    ```bash
+    FEED=https://file.enconvo.com/linux-x64/beta
+    FILE=$(curl -fsSL $FEED/latest.json | grep -o 'enconvo_[^"]*\.deb')
+    curl -fLO "$FEED/$FILE"
+    ```
+  </Tab>
+  <Tab title="Fedora, RHEL, Rocky, AlmaLinux, openSUSE">
+    ```bash
+    FEED=https://file.enconvo.com/linux-x64/beta
+    FILE=$(curl -fsSL $FEED/latest.json | grep -o 'enconvo-[^"]*\.rpm')
+    curl -fLO "$FEED/$FILE"
+    ```
+  </Tab>
+  <Tab title="Przenośne .tar.gz">
+    ```bash
+    FEED=https://file.enconvo.com/linux-x64/beta
+    FILE=$(curl -fsSL $FEED/latest.json | grep -o 'Enconvo-[^"]*\.tar\.gz')
+    curl -fLO "$FEED/$FILE"
+    tar xzf "$FILE"
+    ```
+
+    Spowoduje to rozpakowanie folderu o nazwie `Enconvo`. Uruchamiaj aplikację z tego miejsca i używaj `./Enconvo/enconvo` wszędzie tam, gdzie na tej stronie pojawia się `enconvo`.
+  </Tab>
+</Tabs>
+
+## Instalacja na komputerze desktopowym
+
+Menedżer pakietów zainstaluje też biblioteki potrzebne oknom aplikacji: GTK oraz WebKitGTK.
+
+<Tabs>
+  <Tab title="Debian, Ubuntu">
+    ```bash
+    sudo apt install ./enconvo_*.deb
+    ```
+  </Tab>
+  <Tab title="Fedora, openSUSE">
+    ```bash
+    sudo dnf install ./enconvo-*.rpm      # Fedora
+    sudo zypper install ./enconvo-*.rpm   # openSUSE
+    ```
+  </Tab>
+  <Tab title="Przenośne .tar.gz">
+    Zainstaluj GTK 3 i WebKitGTK 4.1 z repozytoriów swojej dystrybucji, a następnie uruchom Enconvo z jego folderu:
+
+    ```bash
+    ./Enconvo/enconvo
+    ```
+  </Tab>
+</Tabs>
+
+RHEL 9, Rocky Linux 9 i AlmaLinux 9 nie dostarczają biblioteki WebKitGTK 4.1 wymaganej przez okna aplikacji, dlatego w tych systemach [uruchom Enconvo tak jak na serwerze](#instalacja-na-serwerze).
+
+Otwórz **Enconvo** z menu aplikacji, zaloguj się i przejdź do przewodnika [Szybki start](/pl/quickstart). Ikona Enconvo pojawi się w zasobniku systemowym, jeśli środowisko graficzne go wyświetla.
+
+## Instalacja na serwerze
+
+Serwer nie potrzebuje bibliotek pulpitu, więc możesz je pominąć.
+
+<Steps>
+  <Step title="Zainstaluj pakiet">
+    <Tabs>
+      <Tab title="Debian, Ubuntu">
+        ```bash
+        sudo apt install --no-install-recommends ./enconvo_*.deb
+        ```
+      </Tab>
+      <Tab title="Fedora, RHEL, Rocky, AlmaLinux">
+        ```bash
+        sudo dnf install --setopt=install_weak_deps=False ./enconvo-*.rpm
+        ```
+      </Tab>
+      <Tab title="openSUSE">
+        ```bash
+        sudo zypper install --no-recommends ./enconvo-*.rpm
+        ```
+      </Tab>
+      <Tab title="Przenośne .tar.gz">
+        Nie trzeba niczego instalować — korzystaj z rozpakowanego folderu `Enconvo`.
+      </Tab>
+    </Tabs>
+  </Step>
+  <Step title="Uruchom Enconvo jako usługę">
+    ```bash
+    enconvo service install --web
+    ```
+
+    Enconvo działa teraz w tle i udostępnia okna Chat Window oraz Settings jako aplikację webową wyłącznie lokalnie na tej maszynie, pod adresem `127.0.0.1:54580`. Usługa uruchamia się automatycznie przy starcie serwera. Jeśli polecenie poinformuje, że działa ona tylko podczas aktywnej sesji logowania, uruchom wyświetlone polecenie `sudo loginctl enable-linger`.
+  </Step>
+  <Step title="Zaloguj się">
+    ```bash
+    enconvo login
+    ```
+
+    Enconvo wyświetli krótki kod. Otwórz stronę `enconvo.com/device` na telefonie lub komputerze, sprawdź, czy wskazuje Twoje konto, i zatwierdź kod w ciągu 10 minut.
+  </Step>
+  <Step title="Otwórz Enconvo na swoim komputerze">
+    Uruchom poniższe polecenie na własnym komputerze i pozostaw je włączone:
+
+    ```bash
+    ssh -N -L 54580:127.0.0.1:54580 you@your-server
+    ```
+
+    Otwórz [http://localhost:54580](http://localhost:54580) w swojej przeglądarce. Otrzymasz te same okna Chat Window i Settings co w aplikacji desktopowej.
+  </Step>
+</Steps>
+
+Aby korzystać z tego serwera w aplikacji Enconvo na telefonie, uruchom `enconvo companion pair --phone` i zeskanuj wyświetlony kod. Zobacz [Parowanie z telefonem](/pl/integrations/pair-your-phone).
+
+### Dostęp bez tunelu SSH
+
+Tunel to najbezpieczniejszy sposób połączenia, ponieważ na serwerze żaden port nie jest wystawiony do sieci. Strona internetowa działa z pełnymi uprawnieniami Twojego konta i ma dostęp do plików serwera, więc każdy, kto ją otworzy, zyska dostęp do obu tych rzeczy.
+
+Aby otwierać interfejs bezpośrednio z innych komputerów — na przykład w sieci prywatnej lub przez VPN:
+
+```bash
+enconvo service install --web 0.0.0.0:54580
+enconvo service url
+```
+
+Polecenie `enconvo service url` wyświetla adres wraz z tokenem połączenia. Zachowaj ten adres w tajemnicy i nie wystawiaj tego portu do publicznego internetu.
+
+Jeśli potrzebujesz adresu publicznego, ustaw przed Enconvo odwrotne proxy (reverse proxy) z obsługą HTTPS i przekaż Enconvo adres, pod którym działa:
+
+```bash
+enconvo service install --web --web-url https://enconvo.example.com
+```
+
+Dzięki HTTPS stronę można także zainstalować jako aplikację na telefonie lub komputerze.
+
+## Korzystanie z Browser Use na serwerze
+
+Agent może przeglądać sieć na serwerze bez ekranu: Enconvo uruchamia własną przeglądarkę bez interfejsu graficznego o nazwie Enconvo Browser, gdy agent po raz pierwszy jej potrzebuje. Najpierw zainstaluj Chromium.
+
+<Tabs>
+  <Tab title="Debian">
+    ```bash
+    sudo apt install chromium
+    ```
+  </Tab>
+  <Tab title="Ubuntu">
+    ```bash
+    sudo snap install chromium
+    ```
+  </Tab>
+  <Tab title="Fedora">
+    ```bash
+    sudo dnf install chromium
+    ```
+  </Tab>
+  <Tab title="RHEL, Rocky, AlmaLinux">
+    Chromium pochodzi z repozytorium [EPEL](https://docs.fedoraproject.org/en-US/epel/):
+
+    ```bash
+    sudo dnf install epel-release
+    sudo dnf install chromium
+    ```
+  </Tab>
+</Tabs>
+
+Następnie poproś agenta na przykład: „Otwórz news.ycombinator.com i podaj mi najpopularniejszy wpis.”
+
+Przeglądarka Enconvo Browser przechowuje własne sesje logowania. Gdy strona wymaga Twojej interakcji — na przykład logowania lub weryfikacji — agent udostępnia Ci podgląd strony na żywo w Twojej przeglądarce, gdzie możesz samodzielnie klikać i pisać. Zamyka się po 30 minutach bezczynności, a przy kolejnym uruchomieniu przywraca swoje karty.
+
+Strona dostępna wyłącznie z serwera — taka jak lokalny serwer deweloperski uruchomiony przez agenta na `localhost` — również otwiera się obok czatu jako podgląd na żywo, więc działa przez tunel SSH.
+
+## Co gdzie działa
+
+| Funkcja | Pulpit Linuksa | Serwer |
+| --- | --- | --- |
+| Chat Window, Settings | Tak | Tak, w przeglądarce |
+| Agenci, narzędzia, pliki, dokumenty, artefakty | Tak | Tak |
+| Browser Use | Tak | Tak, z Chromium |
+| Knowledge Base, Memory, Automations, Workflows | Tak | Tak |
+| Modele Enconvo Cloud, wyszukiwanie w sieci, OCR, tworzenie obrazów, funkcje mowy | Tak | Tak |
+| Computer Use | Tak | Nie — brak ekranu do sterowania |
+| Globalne skróty klawiszowe, Dictation, Voice Notes, Recordings, Screen Doodle, Appshots, powiadomienia | Tak | Nie — wymagają pulpitu |
+
+W środowisku Wayland globalne skróty klawiszowe wymagają pulpitu, który udostępnia je aplikacjom.
+
+Następujące funkcje nie są dostępne na Linuksie: SmartBar, PopBar, Dynamic Island, Voice Command, Avatar, Desktop Pet, App Sidebar, Live Talk i Captioning. SmartBar, PopBar, Dynamic Island, Voice Command, Avatar oraz Desktop Pet są dostępne w wersji [Windows (Beta)](/pl/getting-started/windows).
+
+Lokalne modele czatu działają z plików GGUF w systemach z biblioteką glibc 2.38 lub nowszą. Modele MLX wymagają Maca.
+
+## Twoje konto na Linuksie
+
+Jeśli Twoje konto korzysta także z [aplikacji na iPhone’a](/pl/integrations/iphone-app), Twoje domyślne wybory dla czatu, mowy i obrazów podążają za kontem na ten komputer. Dostawca korzystający z Twojego własnego klucza API nie jest przenoszony, ponieważ klucze nie są kopiowane. Dodaj klucz w **Settings** na tym komputerze, jeśli chcesz korzystać z tego samego dostawcy.
+
+Jeśli zegar serwera pracuje w innej strefie czasowej niż Twoja przeglądarka, Enconvo zaproponuje użycie Twojej strefy dla godzin oraz harmonogramów [Automations](/pl/workflows/scheduled-jobs).
+
+## Aktualizacje
+
+Kompilacja Beta pozostaje w kanale Beta. Aby go zmienić, otwórz **Settings → General** i ustaw opcję **Update Channel**. Zobacz [Aktualizacje](/pl/configuration/updates).
+
+Na komputerze desktopowym kliknij **Update** w oknie Chat Window, gdy przycisk się pojawi. Wersja przenośna podmienia się automatycznie. W przypadku pakietów `.deb` lub `.rpm` Enconvo pobiera nowy pakiet do folderu Pobrane, a instalację wykonujesz tak jak w sekcji [Instalacja na komputerze desktopowym](#instalacja-na-komputerze-desktopowym).
+
+Na serwerze:
+
+```bash
+enconvo update --check   # is there a newer version?
+enconvo update           # download and check it
+```
+
+Jeśli używasz pakietu `.deb` lub `.rpm`, polecenie `enconvo update` pobiera nowy pakiet i wyświetla komendę do jego instalacji jako root. Uruchom ją, a następnie zrestartuj usługę:
+
+```bash
+systemctl --user restart enconvo
+```
+
+Jeśli korzystasz z przenośnego archiwum `.tar.gz`, polecenie `enconvo update` samo podmienia folder i restartuje usługę. Jeśli nowa wersja nie uruchomi się poprawnie, przywraca poprzednią.
+
+## Rozwiązywanie problemów
+
+| Co widzisz | Co zrobić |
+| --- | --- |
+| `enconvo` zgłasza, że aplikacja desktopowa wymaga GTK 3 i WebKitGTK 4.1 | Na komputerze desktopowym zainstaluj wskazane pakiety. Na serwerze lub w RHEL 9 użyj `enconvo service install --web` |
+| `GLIBC_2.34 not found` albo komunikat z listą obsługiwanych systemów | System jest zbyt stary — użyj jednego z systemów z sekcji [Wymagania](#wymagania) |
+| `dnf` zgłasza `nothing provides libwebkit2gtk-4.1.so.0` | Masz starszy pakiet. Zainstaluj aktualną wersję Beta za pomocą [polecenia dla serwera](#instalacja-na-serwerze) |
+| Enconvo zatrzymuje się po wylogowaniu z serwera albo nie uruchamia się po restarcie | Uruchom `sudo loginctl enable-linger "$USER"` |
+| `localhost:54580` się nie otwiera | Sprawdź, czy polecenie `ssh -L` nadal działa oraz czy `systemctl --user status enconvo` pokazuje stan `active` |
+| Strona internetowa prosi o token | Uruchom `enconvo service url` na serwerze i otwórz wyświetlony adres |
+| Agent zgłasza, że nie może uruchomić Enconvo Browser | [Zainstaluj Chromium](#korzystanie-z-browser-use-na-serwerze). Google Chrome 137 i nowsze wersje nie mogą załadować rozszerzenia wymaganego przez Enconvo Browser |
+| Kod wygasł | Uruchom ponownie `enconvo login`, aby wygenerować nowy |
+
+Aby odczytać logi Enconvo na serwerze:
+
+```bash
+journalctl --user -u enconvo -n 100
+```
+
+## Usuwanie Enconvo
+
+```bash
+enconvo service uninstall
+sudo apt remove enconvo     # Debian, Ubuntu
+sudo dnf remove enconvo     # Fedora, RHEL, Rocky, AlmaLinux
+sudo zypper remove enconvo  # openSUSE
+```
+
+Twoje ustawienia i czaty pozostają w katalogu `~/.config/enconvo`. Usuń ten folder, aby pozbyć się również ich.

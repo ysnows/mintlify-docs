@@ -1,0 +1,99 @@
+---
+title: "Windows (Beta)"
+description: "Zainstaluj wersję Beta Enconvo na Windowsie, zaloguj się, utrzymuj aplikację aktualną i sprawdź, które funkcje na nim działają."
+tag: "BETA"
+---
+
+<Note>
+Enconvo dla Windowsa jest w fazie beta i ukazuje się w kanale aktualizacji **Beta**. Aplikacja jest przygotowana do codziennego użytku, ale między kolejnymi kompilacjami niektóre elementy mogą się jeszcze zmieniać. Jeśli coś przestanie działać, zgłoś to na [stronie z opiniami](https://feedback.enconvo.com).
+</Note>
+
+**Aktualna Beta: 2.5.13 Beta 3** (`2.5.13-beta-3`). Aby sprawdzić, którą wersję masz, otwórz **Settings → General → Updates**.
+
+## Wymagania
+
+- **Windows 10 w wersji 2004 (kompilacja 19041) lub nowszej albo Windows 11.**
+- **64-bitowy procesor Intel/AMD (x64).** Kompilacja dla systemu Windows na Arm nie jest jeszcze dostępna.
+- **Microsoft Edge WebView2 Runtime.** Okna Enconvo działają na tym środowisku. Windows 11 ma je wbudowane. Na Windows 10 zajrzyj do sekcji [Rozwiązywanie problemów](#rozwiązywanie-problemów), jeśli okna pozostają puste.
+
+## Pobierz wersję Beta
+
+Wersja Beta jest dostarczana jako instalator `Enconvo-<version>-win32-x64-setup.exe`. Nazwa pliku zawiera numer wersji Beta.
+
+Dla aktualnej wersji Beta, 2.5.13 Beta 3, pobierz [Enconvo-2.5.13-beta-3-win32-x64-setup.exe](https://file.enconvo.com/win32-x64/beta/Enconvo-2.5.13-beta-3-win32-x64-setup.exe).
+
+Aby zawsze pobierać najnowszą wersję Beta, uruchom poniższe polecenia w PowerShell. Skrypt odczytuje kanał Beta, pobiera instalator do Twojego folderu Pobrane i sprawdza, czy plik dotarł w całości.
+
+```powershell
+$feed = "https://file.enconvo.com/win32-x64/beta"
+$latest = Invoke-RestMethod "$feed/latest.json"
+$file = $latest.files.exe.url
+$out = "$env:USERPROFILE\Downloads\$file"
+$ProgressPreference = "SilentlyContinue"   # downloads much faster in Windows PowerShell
+Invoke-WebRequest "$feed/$file" -OutFile $out
+if ((Get-FileHash $out -Algorithm SHA256).Hash -eq $latest.files.exe.sha256) {
+  "Downloaded Enconvo $($latest.version) to $out"
+} else {
+  "The download is damaged. Delete it and run this again."
+}
+```
+
+## Instalacja
+
+<Steps>
+  <Step title="Uruchom instalator">
+    Otwórz pobrany plik `.exe`. Jeśli Windows wyświetli ekran **System Windows ochronił ten komputer**, kliknij **Więcej informacji**, a następnie **Uruchom mimo to**. Filtr SmartScreen pokazuje ten komunikat dla aplikacji, których jeszcze nie zna.
+  </Step>
+  <Step title="Wybierz folder">
+    Enconvo instaluje się tylko dla Twojego konta i nie wymaga uprawnień administratora. Domyślny folder to `%LOCALAPPDATA%\Programs\Enconvo`. Jeśli wybierzesz inny, musi być pusty albo zawierać już istniejącą instalację Enconvo.
+  </Step>
+  <Step title="Otwórz Enconvo">
+    Pozostaw zaznaczoną opcję **Open Enconvo** na ostatnim ekranie albo uruchom **Enconvo** później z menu Start. Ikona aplikacji pojawi się w obszarze powiadomień paska zadań.
+  </Step>
+  <Step title="Zaloguj się">
+    Zaloguj się na swoje konto Enconvo, a następnie przejdź do przewodnika [Szybki start](/pl/quickstart).
+  </Step>
+</Steps>
+
+Jeśli Enconvo jest uruchomione w trakcie instalacji, instalator poprosi najpierw o jego zamknięcie.
+
+## Co działa na Windowsie
+
+| Funkcja | Windows |
+| --- | --- |
+| Chat Window, Settings | Tak |
+| Agenci, narzędzia, pliki, dokumenty, artefakty | Tak |
+| Browser Use, Computer Use | Tak |
+| Knowledge Base, Memory, Automations, Workflows | Tak |
+| Modele Enconvo Cloud, wyszukiwanie w sieci, OCR, tworzenie obrazów, funkcje mowy | Tak |
+| Globalne skróty klawiszowe, Dictation, Voice Notes, Recordings, Screen Doodle, Appshots, powiadomienia | Tak |
+| Clipboard History, Snippets | Tak |
+| [SmartBar](/pl/features/smartbar), [PopBar](/pl/features/popbar), [Dynamic Island](/pl/features/dynamic-island), Voice Command | Tak |
+| [Avatar](/pl/features/avatar), [Desktop Pet](/pl/features/pet) | Tak |
+| Lokalne modele czatu z plików GGUF | Tak |
+| App Sidebar, Live Talk, Captioning | Nie |
+| Modele MLX | Nie — wymagają Maca |
+
+## Aktualizacje
+
+Kompilacja Beta pozostaje w kanale Beta. Aby go zmienić, otwórz **Settings → General** i ustaw opcję **Update Channel**. Zobacz [Aktualizacje](/pl/configuration/updates).
+
+Enconvo samo sprawdza dostępność nowej wersji. Gdy będzie gotowa, kliknij **Update** w oknie Chat Window. Możesz też sprawdzić aktualizacje od razu w **Settings → General → Updates**.
+
+Aktualizacja instaluje się w miejscu: Enconvo zamyka się, wyświetla postęp instalatora i uruchamia się ponownie w nowej wersji.
+
+## Rozwiązywanie problemów
+
+| Co widzisz | Co zrobić |
+| --- | --- |
+| **System Windows ochronił ten komputer** po otwarciu instalatora | Kliknij **Więcej informacji**, a następnie **Uruchom mimo to** |
+| **Enconvo needs 64-bit Windows** | Enconvo nie działa na 32-bitowym Windowsie |
+| Instalator nie chce użyć wybranego folderu | Wybierz pusty folder albo folder, w którym Enconvo jest już zainstalowane |
+| Okna Enconvo pozostają puste lub się nie otwierają | Zainstaluj [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), a następnie ponownie uruchom Enconvo |
+| Kliknięcie powiadomienia Enconvo nic nie robi | Uruchamiaj Enconvo normalnie, bez opcji **Uruchom jako administrator** |
+
+## Usuwanie Enconvo
+
+Otwórz **Ustawienia → Aplikacje → Zainstalowane aplikacje** (w Windows 10: **Ustawienia → Aplikacje → Aplikacje i funkcje**), znajdź **Enconvo** i wybierz **Odinstaluj**.
+
+Twoje ustawienia i czaty pozostają w folderze `.config\enconvo` w Twoim folderze użytkownika (`%USERPROFILE%\.config\enconvo`). Usuń ten folder, aby pozbyć się również ich.

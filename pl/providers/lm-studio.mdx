@@ -1,0 +1,55 @@
+---
+title: "LM Studio"
+description: "Rozmawiaj z modelami udostępnianymi przez LM Studio na Twoim Macu lub innym komputerze."
+---
+
+Korzystaj z LM Studio, aby uruchamiać modele na własnym sprzęcie — na tym Macu albo na innym komputerze w Twojej sieci. Enconvo wysyła czaty do serwera LM Studio, więc żadne konto u dostawcy nie jest potrzebne.
+
+## Połączenie na tym Macu
+
+<Steps>
+  <Step title="Uruchom LM Studio">
+    W aplikacji [LM Studio](https://lmstudio.ai/) załaduj model i uruchom lokalny serwer API.
+  </Step>
+  <Step title="Wskaż serwer w Enconvo">
+    Otwórz **Settings → AI Model → LM Studio**. W sekcji **Authentication** pozostaw **BaseUrl** ustawione na `http://127.0.0.1:1234/v1`, chyba że port LM Studio został zmieniony.
+  </Step>
+  <Step title="Wybierz model">
+    Wybierz model w polu **Model Name** i wyślij krótką wiadomość. Odpowiedź potwierdza, że połączenie działa.
+  </Step>
+</Steps>
+
+## Połączenie z innym komputerem
+
+1. Na drugim komputerze skonfiguruj LM Studio tak, aby akceptowało połączenia z sieci lokalnej, a nie tylko lokalne.
+2. W Enconvo ustaw **BaseUrl** na adres sieciowy tego komputera, zachowując port i ścieżkę. Adresy `127.0.0.1` i `localhost` zawsze oznaczają Maca, na którym działa Enconvo.
+3. Jeśli macOS blokuje połączenie, włącz Enconvo w **Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna**.
+
+Udostępniaj serwer wyłącznie w zaufanych sieciach.
+
+## Modele i opcje
+
+| Ustawienie | Działanie |
+| --- | --- |
+| **Model Name** | Model używany przez tego dostawcę. Przycisk **Refresh** obok niego odświeża listę z serwera. |
+| **Response Timeout** | Jak długo czekać, aż serwer rozpocznie lub będzie kontynuował odpowiedź. Domyślnie **No limit** — długie prompty na własnym sprzęcie mogą potrzebować wielu minut przed wygenerowaniem pierwszego słowa. |
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Odrzucenie połączenia (connection refused) | Sprawdź, czy LM Studio działa oraz czy pole **BaseUrl** ma właściwy adres i port. W przypadku innego komputera upewnij się, że akceptuje połączenia sieciowe. |
+| Sieć nieosiągalna | Sprawdź połączenie sieciowe oraz uprawnienie **Sieć lokalna** w Ustawieniach systemowych. |
+| Lista modeli jest pusta | Załaduj lub pobierz model w LM Studio, a następnie kliknij **Refresh**. |
+| Odpowiedź przerywa się w trakcie | Ustaw **Response Timeout** na dłuższą wartość albo **No limit**. |
+| Narzędzia lub obrazy nie działają | Wybierz model obsługujący wywołania narzędzi lub wejście obrazowe. |
+| Brak pamięci | Wybierz mniejszy model albo skróć dane wejściowe. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Modele lokalne" icon="microchip" href="/pl/ai/local-llm">Zachowaj całe zadanie na swoim Macu, nie tylko model czatowy.</Card>
+  <Card title="Lokalny LLM (MLX)" icon="laptop" href="/pl/providers/mlx">Uruchamiaj modele bezpośrednio w Enconvo, bez serwera.</Card>
+  <Card title="Ollama" icon="server" href="/pl/providers/ollama">Korzystaj z modeli udostępnianych przez Ollama.</Card>
+  <Card title="Uprawnienia" icon="shield" href="/pl/configuration/permissions">Sieć lokalna i inne uprawnienia systemu macOS.</Card>
+</CardGroup>
