@@ -1,0 +1,207 @@
+---
+title: "Hermes Agent"
+description: "Korzystaj z Hermes Agent jako modelu zgodnego z OpenAI w Enconvo"
+---
+
+Hermes Agent to otwartoźródłowy agent AI stworzony przez Nous Research. Działa jako lokalne lub serwerowe środowisko uruchomieniowe agenta z narzędziami, pamięcią, umiejętnościami, dostępem do terminala i integracjami z komunikatorami.
+
+W Enconvo Hermes Agent działa poprzez swój serwer API zgodny z OpenAI. Gdy bramka Hermes jest uruchomiona, Enconvo może korzystać z Hermes jak z każdego innego modelu AI na czacie, w agentach Enconvo i w funkcjach opartych na modelach.
+
+<Tip>
+  Zaczynasz z Hermes? Przejdź najpierw przez [szybki start Hermes Agent](https://hermes-agent.nousresearch.com/docs/getting-started/quickstart), a potem wróć tutaj, aby połączyć go z Enconvo.
+</Tip>
+
+Dokumentacja API: [dokumentacja serwera API Hermes Agent](https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server). Kod źródłowy: [repozytorium Hermes Agent w serwisie GitHub](https://github.com/NousResearch/hermes-agent).
+
+## Zanim zaczniesz
+
+- Zainstalowany i skonfigurowany Hermes Agent
+- Uruchomiona bramka Hermes z włączonym serwerem API
+- Token serwera API z pola `API_SERVER_KEY` w pliku `~/.hermes/.env`
+- Włączony dostawca modelu AI Hermes Agent w Enconvo
+
+Hermes udostępnia punkty końcowe zgodne z OpenAI, takie jak `/v1/models`, `/v1/chat/completions` oraz `/v1/responses`. Dostawca Hermes w Enconvo korzysta z interfejsu Chat Completions API (`/v1/chat/completions`).
+
+Enconvo nie korzysta z Hermes Responses API w przypadku tego dostawcy. Skonfiguruj Hermes jako dostawcę Chat Completions zgodnego z OpenAI.
+
+## Automatyczna konfiguracja
+
+Otwórz **Settings → AI Model → Hermes Agent**. Karta konfiguracji potrafi automatycznie uruchomić, zatrzymać i skonfigurować lokalny serwer API Hermes.
+
+Użyj opcji **Auto Setup**, gdy Hermes jest zainstalowany na tym samym Macu co Enconvo. Enconvo wykona wtedy następujące kroki:
+
+<Steps>
+  <Step title="Wyszukanie Hermes">
+    Sprawdzi, czy na tym Macu dostępne jest narzędzie CLI `hermes`.
+  </Step>
+  <Step title="Włączenie serwera API">
+    Zaktualizuje `~/.hermes/.env` o `API_SERVER_ENABLED=true` oraz doda `API_SERVER_KEY`, jeśli brakuje tego wpisu.
+  </Step>
+  <Step title="Uruchomienie bramki">
+    Uruchomi usługę bramki Hermes.
+  </Step>
+  <Step title="Weryfikacja API">
+    Sprawdzi lokalny serwer API wywołaniami `/v1/health` i `/v1/models`.
+  </Step>
+  <Step title="Zapisanie poświadczeń">
+    Zapisze bazowy adres URL i klucz serwera API w poświadczeniach Hermes w Enconvo.
+  </Step>
+</Steps>
+
+Karta konfiguracji pokazuje etykietę stanu działania, na przykład **Running** lub **Stopped**. Dopóki karta jest widoczna, Enconvo okresowo odświeża ten stan i przestaje go odświeżać po jej zamknięciu.
+
+## Pobranie bazowego adresu URL i klucza API
+
+Gdy Enconvo działa na tym samym Macu co Hermes, użyj tego bazowego adresu URL:
+
+```text
+http://127.0.0.1:8642/v1
+```
+
+Odczytaj token serwera API z pliku `~/.hermes/.env`:
+
+```bash
+awk -F= '/^API_SERVER_KEY=/{print $2}' ~/.hermes/.env
+```
+
+Enconvo wysyła tę wartość w nagłówku:
+
+```http
+Authorization: Bearer <API_SERVER_KEY>
+```
+
+Aby przetestować punkt końcowy zgodny z OpenAI bezpośrednio:
+
+```bash
+curl http://127.0.0.1:8642/v1/chat/completions \
+  -H "Authorization: Bearer <API_SERVER_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "hermes-agent",
+    "messages": [
+      { "role": "user", "content": "Hello!" }
+    ]
+  }'
+```
+
+Podaj bazowy adres URL zakończony na `/v1`, a nie pełną ścieżkę `/v1/chat/completions`.
+
+## Ręczne połączenie z Hermes
+
+Otwórz **Settings → AI Model → Hermes Agent**, a następnie skonfiguruj dostawcę poświadczeń.
+
+| Ustawienie | Wartość |
+|---------|-------|
+| **Hermes Base URL** | `http://127.0.0.1:8642/v1` |
+| **API Server Key** | `API_SERVER_KEY` z pliku `~/.hermes/.env` |
+
+Po wpisaniu bazowego adresu URL i tokena kliknij **Validate**.
+
+## Jak działają zapytania i załączniki
+
+Enconvo wysyła zapytania do Hermes przez interfejs Chat Completions zgodny z OpenAI:
+
+```http
+POST /v1/chat/completions
+```
+
+Użyj nazwy `hermes-agent` albo nazwy modelu zwracanej przez punkt końcowy `/v1/models` w Hermes.
+
+Enconvo nie przesyła załączników graficznych do Hermes. Traktuj dostawcę Hermes w Enconvo jako dostawcę wyłącznie tekstowego/czatowego, nawet jeśli docelowy serwer API Hermes deklaruje obsługę obrazów. W zadaniach z obrazami wybierz dostawcę modelu z obsługą wizji albo uruchom wcześniej OCR lub analizę obrazu i dopiero potem przekaż tekst do Hermes.
+
+## Korzystanie z Hermes jako modelu AI
+
+Po skonfigurowaniu Hermes pojawia się na liście wyboru modeli. Wybierz **Hermes Agent**, a następnie udostępniany model — zazwyczaj `hermes-agent`.
+
+Ten tryb sprawdza się, gdy chcesz, aby rozmowa, polecenie lub funkcja w Enconvo działała przez Hermes Agent przy zachowaniu standardowego interfejsu Enconvo.
+
+<Steps>
+  <Step title="Otwórz listę wyboru modeli">
+    Na czacie lub w innej funkcji Enconvo korzystającej z modeli kliknij nazwę bieżącego modelu.
+  </Step>
+  <Step title="Wybierz Hermes Agent">
+    Wybierz **Hermes Agent** z listy dostawców.
+  </Step>
+  <Step title="Wybierz model Hermes">
+    Wybierz `hermes-agent` lub nazwę modelu udostępnianego przez Twój serwer API Hermes.
+  </Step>
+  <Step title="Korzystaj z funkcji jak zwykle">
+    Zadaj pytanie lub uruchom funkcję Enconvo. Hermes obsłuży wywołanie modelu w tle.
+  </Step>
+</Steps>
+
+Enconvo pobiera listę modeli Hermes z punktu końcowego `/v1/models`. Jeśli Hermes nie działa lub punkt końcowy jest niedostępny, Enconvo używa domyślnej nazwy `hermes-agent`.
+
+## Tworzenie agenta dla Hermes
+
+Możesz też utworzyć agenta Enconvo, który koordynuje Hermes Agent. Przydaje się to, gdy chcesz zbudować przepływ pracy, zestaw narzędzi albo prompt po stronie Enconvo wokół środowiska uruchomieniowego agenta Hermes.
+
+<Steps>
+  <Step title="Otwórz Create Agent">
+    Otwórz SmartBar i wyszukaj **Create Agent**.
+  </Step>
+  <Step title="Nadaj agentowi nazwę">
+    Wpisz czytelną nazwę, na przykład `Hermes Agent`.
+  </Step>
+  <Step title="Napisz instrukcje koordynatora">
+    Dodaj agentowi Enconvo instrukcje opisujące, jak ma współpracować z Hermes.
+
+    ```markdown
+    You coordinate Hermes Agent for the user.
+
+    Use Hermes for agentic work, automation, terminal-backed tasks, and requests that should run through the user's Hermes setup.
+    Summarize what Hermes did, surface any blockers, and ask before destructive or irreversible actions.
+    ```
+  </Step>
+  <Step title="Wybierz model Hermes">
+    W ustawieniach modelu agenta wybierz **Hermes Agent** oraz `hermes-agent`.
+  </Step>
+  <Step title="Zapisz i użyj agenta">
+    Rozpocznij rozmowę z nowym agentem Enconvo. Będzie korzystał z Hermes, zachowując interfejs agenta Enconvo oraz skonfigurowane przez Ciebie narzędzia.
+  </Step>
+</Steps>
+
+## Łączenie przez sieć lokalną
+
+Jeśli Hermes działa na innym komputerze, użyj w Enconvo adresu IP tego komputera w sieci LAN:
+
+```text
+http://<hermes-host-lan-ip>:8642/v1
+```
+
+<Warning>
+  Dostęp w sieci LAN wymaga silnego klucza `API_SERVER_KEY`. Udostępniaj serwer API Hermes wyłącznie w zaufanych sieciach.
+</Warning>
+
+## Rozwiązywanie problemów
+
+<AccordionGroup>
+  <Accordion title="Hermes Agent nie pojawia się na liście wyboru modeli">
+    Upewnij się, że dostawca Hermes jest włączony w **Settings → AI Model**. Jeśli lista modeli jest pusta, sprawdź, czy bramka działa poleceniem `hermes gateway status`.
+  </Accordion>
+  <Accordion title="Walidacja kończy się błędem braku autoryzacji">
+    Sprawdź ponownie wartość `API_SERVER_KEY` w pliku `~/.hermes/.env`. Enconvo oczekuje tej wartości i wysyła ją jako token Bearer.
+  </Accordion>
+  <Accordion title="Połączenie nie powiodło się">
+    Sprawdź, czy serwer API działa poprawnie poleceniem `curl http://127.0.0.1:8642/v1/health`. Jeśli Enconvo działa na innym urządzeniu, użyj adresu IP hosta w sieci LAN i upewnij się, że Hermes nasłuchuje dla połączeń sieciowych.
+  </Accordion>
+  <Accordion title="Uruchomienie powiodło się, ale stan aktualizuje się dopiero po chwili">
+    Menedżery usług mogą zwrócić odpowiedź, zanim serwer API będzie gotowy. Odczekaj kilka sekund i ponownie sprawdź etykietę stanu na karcie konfiguracji albo uruchom `hermes gateway status` i przetestuj `curl http://127.0.0.1:8642/v1/health`.
+  </Accordion>
+  <Accordion title="Załączniki graficzne są ignorowane">
+    Dostawca Hermes w Enconvo obsługuje obecnie wyłącznie tekst. Enconvo nie wysyła załączników graficznych do Hermes — do bezpośredniego wejścia obrazowego wybierz dostawcę z obsługą wizji.
+  </Accordion>
+  <Accordion title="Błędny bazowy adres URL">
+    Wpisz `http://<gateway-host>:8642/v1`. Nie dopisuj `/chat/completions` w polu bazowego adresu URL w Enconvo.
+  </Accordion>
+  <Accordion title="Potrzebne logi bramki">
+    Odczytaj logi bramki Hermes poleceniem `tail -f ~/.hermes/logs/gateway.log`, a logi błędów poleceniem `tail -f ~/.hermes/logs/gateway.error.log`.
+  </Accordion>
+</AccordionGroup>
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="OpenClaw" icon="server" href="/pl/providers/openclaw">Podłącz kolejną bramkę agentów w ten sam sposób.</Card>
+  <Card title="Agents" icon="robot" href="/pl/ai/agents">Nadaj agentowi własne instrukcje i narzędzia.</Card>
+</CardGroup>

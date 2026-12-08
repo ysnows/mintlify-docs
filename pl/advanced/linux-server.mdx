@@ -1,0 +1,159 @@
+---
+title: "Konfiguracja Enconvo na serwerze Linux"
+description: "Wybieraj modele, agentów i wtyczki instancji Enconvo działającej na serwerze z Linuksem: w jej interfejsie WWW, z wiersza poleceń albo przez Sync z Twojego Maca."
+---
+
+Ta strona jest dla Ciebie, jeśli Twój Mac dodał serwer z Linuksem w **Settings → Connections** i zainstalował na nim Enconvo. Serwer uruchamia Enconvo bez ekranu, a Twój Mac otwiera jego czaty, ale nie jego ustawienia. Serwer możesz skonfigurować na trzy sposoby: przez jego interfejs WWW, z wiersza poleceń albo synchronizując konfigurację ze swojego Maca.
+
+## Co Twój Mac współdzieli z serwerem
+
+Parowanie pozwala Twojemu Macowi korzystać z czatów, agentów i plików na serwerze. Nie współdzieli jednak ustawień. Serwer utrzymuje własne modele, agentów, wtyczki i klucze API i nie kopiuje ich z Twojego Maca.
+
+- Ustawienia i klucze API nie otwierają się z poziomu Maca — zmieniasz je po stronie serwera.
+- Domyślnie agenci na serwerze korzystają z domyślnego modelu. W świeżej instalacji jest to Enconvo Cloud na koncie, na którym zalogowano serwer, więc jego czaty zużywają Twoje punkty Cloud.
+- Aby szybko zmienić model jednego agenta, użyj listy wyboru modeli w czacie serwera otwartym na Twoim Macu. Ustawia ona model, poziom rozumowania i szybkość tego agenta na serwerze. Dostawca wymagający klucza API musi mieć ten klucz najpierw dodany na serwerze.
+
+## Otwieranie interfejsu WWW serwera
+
+Serwer potrafi udostępniać **Chat Window** i **Settings** jako stronę internetową, dzięki czemu możesz korzystać z **Settings** w przeglądarce na swoim Macu. Instalacja z Maca nie włącza tej funkcji automatycznie — włącz ją raz przez SSH.
+
+<Steps>
+  <Step title="Włącz interfejs WWW">
+    Połącz się z serwerem przez `ssh` i uruchom:
+
+    ```bash
+    enconvo service install --web 127.0.0.1:54580
+    ```
+
+    Polecenie przepisuje usługę Enconvo z włączonym interfejsem WWW i uruchamia ją ponownie. Usługa nasłuchuje wyłącznie na `127.0.0.1`, więc nic spoza serwera nie ma do niej dostępu. Każde kolejne uruchomienie `enconvo service install` ustawia w usłudze wyłącznie opcje z tego wywołania.
+  </Step>
+  <Step title="Otwórz tunel ze swojego Maca">
+    W Terminalu na Twoim Macu użyj tej samej nazwy hosta, której używasz z `ssh`:
+
+    ```bash
+    ssh -N -L 54580:127.0.0.1:54580 my-server
+    ```
+
+    Pozostaw to polecenie uruchomione podczas korzystania z interfejsu WWW. Naciśnij Control-C, aby zamknąć tunel.
+  </Step>
+  <Step title="Otwórz interfejs WWW">
+    Otwórz `http://127.0.0.1:54580` w przeglądarce na Macu. Okno **Settings** działa tak samo jak na Macu: wybierzesz modele w **Settings → AI Model**, dodasz wtyczki w **Settings → Plugins** i wpiszesz tam również klucze API.
+  </Step>
+</Steps>
+
+Polecenie `enconvo service url` na serwerze wypisuje adres interfejsu WWW.
+
+### Dostęp bez tunelu
+
+Aby otwierać interfejs WWW z innych komputerów bez SSH, powiąż go z interfejsem sieciowym:
+
+```bash
+enconvo service install --web 0.0.0.0:54580
+```
+
+Interfejs WWW wymaga wtedy tokena połączenia. Uruchom `enconvo service url`, aby wypisać pełny adres zakończony parametrem `?tkn=`. Otwórz ten link raz, a przeglądarka zapamięta token. Za odwrotnym proxy dodaj `--web-url https://enconvo.example.com` z adresem wystawianym przez proxy albo `--web-host <name>` dla innej nazwy hosta, pod którą dostępny jest serwer. W obu przypadkach token również jest wymagany.
+
+<Warning>
+  Każdy, kto ma ten token, otrzymuje dostęp do Twojego konta Enconvo na serwerze i do każdego pliku, który może odczytać użytkownik tej usługi. Trzymaj link w tajemnicy, chroń port zaporą sieciową lub VPN i preferuj tunel SSH. Aby wymienić token, usuń plik `~/.config/enconvo/.support/windows-shell/web-token` na serwerze i uruchom `systemctl --user restart enconvo`.
+</Warning>
+
+## Konfiguracja z wiersza poleceń
+
+Wszystkie trasy zainstalowanych wtyczek są dostępne na serwerze jako polecenia `enconvo`: `enconvo <plugin> <route> --flags` albo `--input-json` dla całego żądania. Dopisz `-h` na dowolnym poziomie, aby zobaczyć dostępne opcje:
+
+```bash
+enconvo -h
+enconvo config -h
+enconvo config set -h
+```
+
+Klucze zawierające znak `|`, takie jak `'agent|main'`, ujmuj w cudzysłów lub apostrofy. Bez nich powłoka zinterpretuje `|` jako potok.
+
+### Modele
+
+Wyświetl dostawców modeli na serwerze. Wartością do ustawienia jest `commandKey` każdego z nich, na przykład `llm|enconvo_ai`:
+
+```bash
+enconvo llm list_providers
+```
+
+Ustaw domyślny model, z którego korzysta każdy agent ustawiony na model domyślny:
+
+```bash
+enconvo config get llm --includes selected
+enconvo config set --preferenceKey llm --keys selected --value 'llm|<provider id>'
+```
+
+Ustaw model dla jednego agenta. Główny agent ma klucz `agent|main`; polecenie `enconvo agent list` wyświetla `command_key` pozostałych:
+
+```bash
+enconvo config get 'agent|main' --includes llm
+enconvo config set --preferenceKey 'agent|main' --keys llm --value 'llm|<provider id>'
+```
+
+Ustaw wartość na `default`, aby agent znów korzystał z domyślnego modelu. Polecenie `enconvo config preferences 'agent|main'` wypisuje wszystkie ustawienia agenta.
+
+Aby cofnąć jedno ustawienie, podaj jego nazwę:
+
+```bash
+enconvo config reset 'agent|main' --keys llm
+```
+
+<Warning>
+  Wywołanie `enconvo config reset` bez flagi `--keys` resetuje wszystkie ustawienia tego klucza, a dla agenta lub polecenia usuwa też dane jego obszaru roboczego. Tej operacji nie można cofnąć.
+</Warning>
+
+Polecenie `config get` pokazuje zapisane klucze API i tokeny jako `[hidden]`. Wpisuj klucze API w ustawieniach interfejsu WWW zamiast przez `config set`, aby nie zapisały się w historii powłoki.
+
+### Wtyczki
+
+```bash
+enconvo plugin list
+enconvo plugin install owner/repo
+enconvo plugin uninstall <name>
+```
+
+Polecenie `plugin install` przyjmuje adres `owner/repo` z GitHuba, adres URL git, link `https` do pliku `.zip`, `npm:<package>`, folder albo `<plugin>@<marketplace>`. Wtyczki wymagające ekranu są na serwerze ukryte.
+
+### Agenci
+
+```bash
+enconvo agent list
+enconvo agent create -h
+```
+
+Polecenie `enconvo agent -h` wypisuje pozostałe akcje, takie jak usuwanie lub wstrzymywanie agenta.
+
+## Użycie konfiguracji z Maca przez Sync
+
+Funkcja **Sync** kopiuje ustawienia Twojego Maca na serwer poprzez Twoje konto Enconvo. Jest dostępna w planach Enconvo Cloud oraz licencjach dożywotnich.
+
+1. Na Macu otwórz **Settings → Sync**, włącz **Sync across computers** i wybierz **Enconvo account** w polu **Storage**. Serwer z Linuksem nie ma dostępu do iCloud.
+2. W interfejsie WWW serwera otwórz **Settings → Sync** i włącz **Sync across computers**.
+3. W sekcji **What syncs** wybierz na obu komputerach elementy do przeniesienia, na przykład **Settings**, **Plugins** i **Skills**.
+4. Aby przenieść również klucze API, włącz **API Keys** na obu komputerach (domyślnie jest wyłączone). Twój Mac wyświetli wtedy kod: sprawdź, czy na serwerze pojawił się ten sam kod, i kliknij **Allow**.
+
+Elementy przypisane do jednego komputera na nim pozostają: skróty klawiszowe, ścieżki i foldery robocze, sesje logowania, automatyzacje oraz boty komunikatorów. Zobacz [Synchronizacja komputerów Mac](/pl/configuration/account), aby sprawdzić zakres każdej opcji.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| `enconvo: command not found` | Otwórz nową sesję SSH. Instalacja dodaje folder Enconvo do zmiennej `PATH` w profilu powłoki, którego sesja otwarta przed instalacją jeszcze nie wczytała. |
+| `enconvo service url` nie wypisuje żadnego adresu | Enconvo nie działa albo działa bez interfejsu WWW. Uruchom ponownie `enconvo service install --web 127.0.0.1:54580`. |
+| Przeglądarka nie może otworzyć `127.0.0.1:54580` | Sprawdź, czy tunel jest nadal otwarty, a następnie sprawdź stan usługi poleceniem `systemctl --user status enconvo` oraz jej logi poleceniem `journalctl --user -u enconvo`. |
+| Interfejs WWW prosi o token połączenia | Otwórz pełny link wypisany przez `enconvo service url`, z parametrem `?tkn=` na końcu. |
+| `service install` zgłasza, że Enconvo już działa dla tego użytkownika | Twój Mac uruchomił Enconvo jako proces w tle — dzieje się tak, gdy serwer nie podtrzymuje usług użytkownika po wylogowaniu. Uruchom `sudo loginctl enable-linger $USER`, wykonaj ponownie `enconvo service install --web 127.0.0.1:54580`, a potem zrestartuj serwer, aby usługa przejęła kontrolę. |
+| `service install` zgłasza brak systemd | Uruchom zamiast tego `enconvo --headless --web 127.0.0.1:54580` pod własnym menedżerem procesów. |
+| Czaty używają innego modelu niż na Macu | Serwer ma własne modele. Sprawdź `enconvo config get llm --includes selected` albo włącz **Sync**. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="CLI i Local API" icon="terminal" href="/pl/advanced/cli-local-api">
+    Uruchamiaj polecenia Enconvo z Terminala i ze skryptów
+  </Card>
+  <Card title="Konto i Sync" icon="rotate" href="/pl/configuration/account">
+    Utrzymuj te same ustawienia na każdym komputerze
+  </Card>
+</CardGroup>

@@ -1,0 +1,51 @@
+---
+title: "Lokalny LLM (MLX)"
+description: "Uruchamiaj modele językowe na swoim Macu za pomocą wbudowanego w Enconvo silnika MLX."
+---
+
+Lokalny LLM uruchamia modele językowe na układzie Apple Silicon Twojego Maca bez konta i klucza API. Po pobraniu modelu rozmowy z nim pozostają wyłącznie na Twoim Macu. Funkcja wymaga systemu macOS 15 lub nowszego.
+
+## Konfiguracja
+
+<Steps>
+  <Step title="Otwórz dostawcę">
+    Otwórz **Settings → AI Model → Local LLM (MLX)**.
+  </Step>
+  <Step title="Wybierz model">
+    Otwórz listę **Model**. Enconvo podpowiada model dopasowany do Twojego Maca, a kolejne możesz wyszukać w Hugging Face. Lista wyświetla największe modele na początku.
+  </Step>
+  <Step title="Pobierz model">
+    Uruchom pobieranie i poczekaj na jego zakończenie. Enconvo najpierw sprawdza wolne miejsce na dysku, a przerwane pobieranie wznawia się po ponownym uruchomieniu lub utracie sieci.
+  </Step>
+  <Step title="Przetestuj działanie">
+    Wyślij krótką wiadomość. Pierwsza odpowiedź trwa dłużej, ponieważ model ładuje się do pamięci.
+  </Step>
+</Steps>
+
+## Modele i opcje
+
+| Ustawienie | Działanie |
+| --- | --- |
+| **Model** | Lokalny model uruchamiany przez tego dostawcę. |
+| **Thinking** | Dla modeli z trybem myślenia. **Off** (domyślnie) odpowiada od razu; **On** najpierw przeprowadza rozumowanie. Poziomy **Low**, **Medium** i **High** określają czas rozumowania modeli gpt-oss; pozostałe modele traktują je jak **On**. |
+
+Aby sprawdzić, ile pamięci RAM i miejsca na dysku zajmują modele lokalne, lub usunąć wybrany model, otwórz **Settings → Local Models**. Modele ładują się ponownie, gdy jakaś funkcja ich potrzebuje.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Pobieranie się nie rozpoczyna | Zwolnij miejsce na dysku — Enconvo sprawdza je przed rozpoczęciem pobierania. |
+| Model ma status **Incomplete** | Brakuje części jego plików, ponieważ pobieranie zostało przerwane. Pobierz go ponownie, aby dokończyć, albo go usuń. |
+| Model nie chce się załadować lub Mac zwalnia | Wybierz mniejszy model albo zamknij inne zasobożerne aplikacje. Zużycie pamięci sprawdzisz w **Settings → Local Models**. |
+| Odpowiedzi są powolne | Wybierz mniejszy model albo wyłącz **Thinking**. |
+| Narzędzia lub obrazy nie działają | Wybierz model obsługujący wywołania narzędzi lub wejście obrazowe. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Modele lokalne" icon="microchip" href="/pl/ai/local-llm">Zachowaj całe zadanie na swoim Macu, nie tylko model czatowy.</Card>
+  <Card title="Ollama" icon="server" href="/pl/providers/ollama">Korzystaj z modeli udostępnianych przez Ollama.</Card>
+  <Card title="LM Studio" icon="server" href="/pl/providers/lm-studio">Korzystaj z modeli udostępnianych przez LM Studio.</Card>
+  <Card title="Katalog dostawców" icon="table" href="/pl/providers/catalog">Lokalni dostawcy także dla mowy, OCR i embeddingów.</Card>
+</CardGroup>

@@ -1,0 +1,56 @@
+---
+title: "Modele lokalne"
+description: "Uruchamiaj modele na własnym sprzęcie i realizuj całe zadanie lokalnie na swoim Macu."
+---
+
+Uruchamiaj modele na swoim Macu lub na innym swoim komputerze, gdy chcesz, aby rozmowy pozostały prywatne albo działały bez konta u dostawcy. Enconvo ma wbudowany silnik, a także łączy się z Ollama i LM Studio.
+
+## Wybór środowiska uruchomieniowego
+
+| Środowisko | Najlepsze dla | Konfiguracja |
+| --- | --- | --- |
+| [Lokalny LLM (MLX)](/pl/providers/mlx) | Uruchamiania modeli wewnątrz Enconvo na Macu z Apple Silicon i systemem macOS 15 lub nowszym | Wybierz i pobierz model w **Settings** |
+| [Ollama](/pl/providers/ollama) | Modeli, którymi już zarządzasz w Ollama na tym Macu lub na serwerze | Uruchom Ollama i podaj jego adres |
+| [LM Studio](/pl/providers/lm-studio) | Modeli, których już używasz w LM Studio na tym Macu lub na serwerze | Uruchom serwer LM Studio i podaj jego adres |
+
+## Zacznij od małych modeli
+
+1. Skonfiguruj środowisko i pobierz lub załaduj model.
+2. Wyślij krótką wiadomość tekstową.
+3. Gdy to zadziała, dodaj dokumenty lub narzędzia.
+4. Obserwuj zużycie pamięci i szybkość, zanim sięgniesz po większy model. W **Settings → Local Models** sprawdzisz modele na tym Macu i ilość zajmowanej przez nie pamięci.
+
+Rozmiar modelu, kwantyzacja, długość kontekstu i inne uruchomione zadania mają wpływ na pamięć. Kieruj się rozmiarem wyświetlanym na liście wyboru modeli zamiast sztywnych reguł.
+
+## Zachowaj całe zadanie lokalnie
+
+Sam lokalny model czatowy nie sprawia, że wszystko pozostaje na Twoim Macu. Rozpoznawanie mowy, synteza mowy, OCR, parsowanie dokumentów, embeddingi, reranking, wyszukiwanie i narzędzia MCP korzystają z własnych dostawców. Enconvo oferuje lokalnych dostawców dla wielu z tych funkcji — ich pełną listę znajdziesz w [Katalogu dostawców](/pl/providers/catalog).
+
+Ekran **Settings → Local Models** pokazuje, które funkcje działają na tym Macu, a które w chmurze. Wyszukiwanie w sieci i inne usługi online nadal wymagają internetu, a model lokalny wciąż może wywoływać narzędzia wysyłające dane poza Twojego Maca.
+
+## Korzystanie z serwera modeli na innym komputerze
+
+Skonfiguruj serwer tak, aby akceptował połączenia sieciowe, a w Enconvo ustaw **BaseUrl** na adres tego komputera. Adres `localhost` zawsze oznacza Maca, na którym działa Enconvo. Jeśli macOS blokuje połączenie, włącz Enconvo w **Ustawienia systemowe → Prywatność i ochrona → Sieć lokalna**.
+
+## Korzystanie z innego serwera modeli
+
+W przypadku serwera takiego jak llama.cpp, vLLM, KoboldCpp czy text-generation-webui kliknij **Add New Provider** na dole listy w **Settings → AI Model** i wybierz **OpenAI Compatible**. Wklej adres serwera jako bazowy adres URL — Enconvo akceptuje go z końcówką `/v1` lub bez niej, a nawet po wklejeniu pełnego adresu punktu końcowego. Zostaw klucz API pusty, jeśli serwer go nie wymaga.
+
+## Długie czaty w małym oknie kontekstu
+
+Lokalne serwery często uruchamiają model z mniejszym oknem kontekstu niż jego maksymalny limit. Enconvo odczytuje rzeczywisty rozmiar kontekstu używany przez Ollama, llama.cpp, LM Studio, KoboldCpp oraz text-generation-webui i kompresuje rozmowę tak, aby się w nim zmieściła. Przy małym oknie kontekstu podsumowuje długi czat fragmentami. Aby dać modelowi więcej przestrzeni, zwiększ długość kontekstu w ustawieniach samego serwera.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Model zapomina początek długiego czatu | Serwer działa z małym oknem kontekstu. Zwiększ długość kontekstu w ustawieniach serwera albo rozpocznij nowy czat. |
+| Model ignoruje narzędzia lub obrazy | Nie obsługuje ich, więc Enconvo generuje odpowiedź bez nich. Wybierz model obsługujący wywołania narzędzi lub wejście obrazowe. |
+| Połączenie nie powiodło się | Przeczytaj komunikat błędu — Enconvo wyświetla odpowiedź serwera i wskazuje przyczynę. Sprawdź, czy serwer działa oraz czy adres i port są poprawne. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Lokalny LLM (MLX)" icon="laptop" href="/pl/providers/mlx">Wbudowany silnik Enconvo.</Card>
+  <Card title="Prywatność i bezpieczeństwo" icon="shield" href="/pl/configuration/privacy-security">Dokąd trafiają Twoje dane — funkcja po funkcji.</Card>
+</CardGroup>
