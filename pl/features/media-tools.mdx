@@ -1,0 +1,65 @@
+---
+title: "Narzędzia multimedialne"
+description: "Kompresuj obrazy, wideo i dźwięk, zapisuj ścieżkę dźwiękową z filmu albo pobieraj wideo z linku."
+---
+
+Narzędzia multimedialne to lokalne polecenia do codziennych zadań z multimediami: zmniejszaj rozmiar obrazów, plików wideo i audio, zapisuj ścieżkę dźwiękową filmu albo pobieraj wideo ze strony internetowej. Znajdziesz je w SmartBar lub w **Settings → Plugins**.
+
+| Polecenie | Działanie | Miejsce zapisu |
+| --- | --- | --- |
+| **Image Compress** | Kompresuje jeden lub więcej obrazów albo wszystkie obrazy w folderze i jego podfolderach z regulowaną jakością | Zastępuje oryginalne obrazy |
+| **Video Compress** | Zmniejsza rozmiar pliku wideo | `~/Downloads` |
+| **Audio Compress** | Zmniejsza rozmiar pliku audio zgodnie z wybraną jakością i zachowuje okładkę (MP3, WAV, M4A, AAC, OGG, FLAC) | `~/Downloads` |
+| **Extract Audio** | Zapisuje ścieżkę dźwiękową filmu lub wszystkich filmów w folderze jako M4A (lub MP3, gdy ścieżki nie da się skopiować bez konwersji) | `~/.cache/enconvo/transcribe` |
+| **Online Video Downloader** | Pobiera wideo lub dźwięk z linku, na przykład z YouTube, TikToka, Instagrama, Reddita, X lub Vimeo | `~/Downloads` |
+
+<Warning>
+**Image Compress** domyślnie zastępuje oryginalne obrazy. Aby je zachować, najpierw wyłącz opcję **Overwrite Original Image File** w jego ustawieniach — skompresowane kopie trafią wtedy do folderu `enconvo-compressed-images` obok oryginałów.
+</Warning>
+
+## Kompresowanie pliku lub wyodrębnianie dźwięku
+
+1. Zaznacz pliki w Finderze albo je załącz. W przypadku Image Compress możesz również wybrać folder: skompresowane zostaną obrazy w nim oraz w jego podfolderach, z zachowaniem tej samej struktury katalogów.
+2. Otwórz SmartBar i uruchom polecenie.
+3. Otwórz plik wynikowy i sprawdź jego jakość.
+
+Podczas testowania ustawień kompresji zachowaj oryginalny plik. Ustawienia poszczególnych poleceń znajdziesz w **Settings → Plugins**: **Image Utils** dla Image Compress oraz **Media Utils** dla pozostałych.
+
+| Ustawienie | Co zmienia |
+| --- | --- |
+| **Quality** | Zakres od 0 do 100; wyższa wartość zachowuje lepszą jakość i daje większy plik. Domyślnie 80 |
+| **Destination Folder Path** | Miejsce zapisu skompresowanego pliku: ścieżka bezwzględna albo względna wobec pliku |
+| **Overwrite Original … File** | Zastępuje oryginalny plik. Domyślnie włączone dla obrazów, wyłączone dla wideo i audio |
+
+## Pobieranie wideo
+
+1. Otwórz stronę z filmem w przeglądarce albo skopiuj jej link.
+2. Uruchom **Online Video Downloader** ze SmartBar. Polecenie pobiera link z aktywnej karty przeglądarki albo z wpisanego przez Ciebie adresu.
+3. Śledź postęp w Dynamic Island, gdzie możesz też anulować pobieranie. Po zakończeniu kliknij **Show in Finder**.
+
+Pobrany materiał zapisuje się w historii czatu, a wcześniej pobrany plik jest ponownie wykorzystywany zamiast pobierania go od nowa. To, czy dana witryna działa, zależy od samej witryny i jej zasad dostępu. Pobieraj wyłącznie treści, które masz prawo zapisać.
+
+| Ustawienie | Co zmienia |
+| --- | --- |
+| **Output Directory** | Folder docelowy pobrań. Domyślnie `~/Downloads` |
+| **Audio Only** | Pobiera wyłącznie dźwięk |
+| **Favorite Resolution** | Rozdzielczość pobierania, od **Best** (domyślnie) aż do 144p |
+| **Force Convert to Compatible MP4** | Konwertuje wideo do formatu MP4 odtwarzanego wszędzie. Domyślnie włączone; wymaga dodatkowego czasu i mocy procesora |
+| **Use Browser Cookies** | Loguje się przy użyciu plików cookie przeglądarki na potrzeby filmów widocznych tylko dla Ciebie. Przeglądarkę wybierasz w polu **Browser** |
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| **No images to compress** | Zaznacz obrazy w Finderze albo je załącz, a następnie uruchom polecenie ponownie |
+| Konwersja się nie powiodła | Sprawdź format pliku, czy folder docelowy ma uprawnienia zapisu oraz czy masz wolne miejsce na dysku |
+| Prywatny film nie chce się pobrać | Włącz **Use Browser Cookies** i wybierz przeglądarkę, w której masz zalogowaną sesję |
+| Pobieranie z witryny przestało działać | Przeczytaj komunikat błędu i zaktualizuj wtyczkę przed kolejną próbą. Witryny regularnie zmieniają formaty i zasady dostępu |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Generowanie obrazów" icon="image" href="/pl/ai/image-generation">Twórz lub edytuj obrazy na czacie.</Card>
+  <Card title="Generowanie wideo" icon="film" href="/pl/ai/video-generation">Zamień prompt lub obraz w klip wideo.</Card>
+  <Card title="Transkrypcja" icon="file-audio" href="/pl/features/transcription">Zamieniaj dźwięk i wideo na tekst.</Card>
+</CardGroup>
