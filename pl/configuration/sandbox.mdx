@@ -1,0 +1,85 @@
+---
+title: "Piaskownica agenta"
+description: "Ogranicz polecenia agenta do jego folderu roboczego — z dala od Twoich kluczy i innych aplikacji — oraz sprawdź, dlaczego Enconvo pyta przed wykonaniem polecenia."
+---
+
+Piaskownica ogranicza to, do czego mogą sięgać polecenia powłoki uruchamiane przez agenta. Gdy jest włączona, polecenie może modyfikować wyłącznie folder roboczy czatu i katalog tymczasowy, a system macOS blokuje odczyt Twoich kluczy, sterowanie innymi aplikacjami oraz łączenie się z Enconvo. Włącz ją dla agenta, który wykonuje polecenia, których nie chcesz nadzorować krok po kroku.
+
+Piaskownica działa razem z trybem uprawnień agenta. Tryb decyduje, kiedy Enconvo pyta przed podjęciem działania, natomiast piaskownica ogranicza to, co polecenie może zrobić po uruchomieniu.
+
+## Włączanie piaskownicy
+
+1. Otwórz czat z agentem w Chat Window, SmartBar, Dynamic Island, App Sidebar albo w głównym czacie projektu.
+2. Kliknij etykietę **Permissions** obok trybu działania.
+3. Włącz przełącznik **Sandbox**.
+
+Przełącznik jest przypisany do agenta, więc obowiązuje w każdym oknie, w którym z niego korzystasz. Agenci wywoływani przez niego również uruchamiają swoje polecenia w piaskownicy.
+
+Aby sprawdzić, do czego piaskownica daje dostęp poleceniom tego agenta, kliknij **How the Sandbox works** pod przełącznikiem. Wyświetli się mapa piaskownicy tego agenta: jego folder roboczy, tryb uprawnień oraz każde miejsce, do którego polecenie ma lub nie ma dostępu.
+
+## Do czego ma dostęp polecenie w piaskownicy
+
+| Miejsce | Wewnątrz piaskownicy |
+| --- | --- |
+| Folder roboczy i katalog tymczasowy | Może odczytywać i zmieniać |
+| Twoje pozostałe pliki | Może odczytywać, nie może zmieniać |
+| Internet | Może się łączyć |
+| Klucze i hasła, takie jak klucze SSH, pęki kluczy i pliki cookie | Nie może odczytywać |
+| Zapisane poświadczenia i ustawienia Enconvo | Nie może odczytywać |
+| Inne aplikacje | Nie może ich otwierać ani nimi sterować |
+| Enconvo | Nie może się z nim łączyć |
+
+Każdy program uruchomiony przez polecenie również działa w piaskownicy. Enconvo korzysta z natywnej piaskownicy systemu macOS — tej samej, której używają aplikacje z App Store.
+
+## Gdy piaskownica zablokuje polecenie
+
+Gdy polecenie próbuje sięgnąć po coś zablokowanego przez piaskownicę, macOS odmawia dostępu, a wiersz pod krokiem informuje, co zostało zatrzymane — na przykład zapis do folderu albo odczyt pliku klucza.
+
+1. Kliknij ten wiersz, aby zobaczyć, co i dlaczego zostało zatrzymane.
+2. Aby pozwolić poleceniu na wykonanie tej operacji, kliknij **Run outside**. Polecenie uruchomi się jednorazowo z Twoim pełnym dostępem, a następnie wyświetli się w czacie jak każde inne polecenie. Zgoda nie jest zapamiętywana.
+
+Przycisk **Run outside** pojawia się wyłącznie w trakcie trwającego uruchomienia, gdy ktoś je obserwuje. Zaplanowane zadania i inne nienadzorowane uruchomienia nigdy nie wykonują poleceń poza piaskownicą.
+
+## Dlaczego Enconvo pyta przed wykonaniem polecenia
+
+O tym, kiedy pojawia się pytanie, decyduje tryb uprawnień agenta — zarówno z piaskownicą, jak i bez niej. Zobacz [Zatwierdzanie działań](/pl/ai/agents).
+
+| Tryb | Przy włączonej piaskownicy |
+| --- | --- |
+| **Ask for approval** | Każde polecenie nadal wymaga potwierdzenia przed uruchomieniem. Piaskownica ogranicza to, co może zrobić zatwierdzone polecenie. |
+| **Approve for me** | Polecenia wykonują się bez pytania, z wyjątkiem ryzykownych, takich jak usuwanie plików lub publikowanie. |
+| **Full access** | Polecenia wykonują się bez pytania. Pytanie pojawia się tylko przed zmianami mogącymi zaszkodzić Twojemu komputerowi. |
+
+Enconvo analizuje każde polecenie część po części, więc szkodliwy krok ukryty w cudzysłowie, zagnieżdżony, połączony w łańcuch albo przekazany przez potok nadal wywoła pytanie, podczas gdy nieszkodliwe operacje (np. `echo` czy wylistowanie folderu) nie pytają.
+
+Nawet w trybie **Full access** Enconvo wyświetla pytanie z opcjami **Allow once** i **Deny** przed zmianą mogącą zaszkodzić komputerowi, taką jak usunięcie krytycznego folderu, edycja plików startowych powłoki lub kluczy SSH albo odczyt zapisanych haseł — niezależnie od sposobu zapisania ścieżki w poleceniu.
+
+W trybie **Approve for me** polecenie, którego reguły nie potrafią jednoznacznie ocenić, jest sprawdzane w zestawieniu z Twoją prośbą. Jeśli nie należałoby się spodziewać, że uruchomi się samoczynnie, Enconvo zapyta Cię i poda powód.
+
+Każda karta zatwierdzenia wskazuje ustawienie, które wywołało pytanie, na przykład „Asked because this Project is on Approve for me.”
+
+## Inne działania wymagające potwierdzenia
+
+- [Computer Use](/pl/features/computer-use) pyta przed skrótem klawiszowym, który usuwa dane, wysyła wiadomość, dokonuje płatności, zamyka aplikację lub wylogowuje — tak samo jak przy kliknięciach.
+- Polecenie wywołujące własne trasy strony wtyczki najpierw prosi o zgodę.
+- Zatwierdzenie narzędzia wtyczki pokazuje, co dokładnie narzędzie zamierza wysłać.
+- Agent pyta, zanim zadzwoni lub wyśle wiadomość do Twoich [znajomych](/pl/features/friends) i współpracowników — z wyjątkiem trybu **Full access**, w którym nie pyta.
+- Agent nie może odpowiadać na własne karty zatwierdzenia, podnosić własnych uprawnień ani odpowiadać na karty przeznaczone dla Ciebie, takie jak instalacja wtyczki czy limit punktów.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Polecenie kończy się błędem uprawnień | Mogła je zablokować piaskownica. Kliknij wiersz pod krokiem, a potem **Run outside**, jeśli ufasz temu poleceniu. |
+| Agent nie może otworzyć ani sterować aplikacją za pomocą polecenia | Polecenia w piaskownicy nie mogą sterować innymi aplikacjami. Użyj [Computer Use](/pl/features/computer-use) albo wyłącz piaskownicę dla tego agenta. |
+| Oczekujesz pytania od Enconvo, ale nie pojawiło się | Sprawdź tryb uprawnień agenta w etykiecie **Permissions**. Tryb **Full access** pyta wyłącznie przed zmianami mogącymi zaszkodzić komputerowi. |
+| Brak przełącznika **Sandbox** | Upewnij się, że czat działa w trybie agenta, i zaktualizuj Enconvo. Zobacz [Aktualizacje](/pl/configuration/updates). |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Tryby uprawnień i karty zatwierdzania.</Card>
+  <Card title="Uruchamianie kodu" icon="terminal" href="/pl/ai/code-runner">Jak agent uruchamia polecenia powłoki.</Card>
+  <Card title="Prywatność i bezpieczeństwo" icon="shield-halved" href="/pl/configuration/privacy-security">Dokąd trafiają Twoje dane i jak je kontrolować.</Card>
+  <Card title="Uprawnienia systemu macOS" icon="shield" href="/pl/configuration/permissions">Dostęp przyznawany przez macOS samemu Enconvo.</Card>
+</CardGroup>

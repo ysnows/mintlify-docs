@@ -1,0 +1,95 @@
+---
+title: "Rozszerzenie przeglądarki"
+description: "Zainstaluj rozszerzenie Enconvo Companion, aby Enconvo mogło pracować w Twojej prawdziwej przeglądarce — z Twoimi sesjami logowania, plikami cookie i rozszerzeniami."
+---
+
+Rozszerzenie przeglądarki Enconvo, czyli Enconvo Companion, pozwala Enconvo sterować Twoją prawdziwą przeglądarką, gdy zadanie wymaga aktywnej sesji logowania. Korzystaj z niego w serwisach takich jak LinkedIn, Gmail, Salesforce, w panelach analitycznych czy narzędziach wewnętrznych, gdzie liczą się Twoje pliki cookie i rozszerzenia przeglądarki. W Settings nosi ono nazwę **Browser Companion**.
+
+W przypadku stron publicznych, lokalnych podglądów lub przepływów pracy, które nie powinny dotykać Twojego osobistego profilu przeglądarki, użyj zamiast tego odizolowanej automatyzacji przeglądarki.
+
+## Konfiguracja rozszerzenia
+
+<Steps>
+  <Step title="Zainstaluj rozszerzenie">
+    Otwórz **Settings → Browser Use** i kliknij **Install Browser Companion** w sekcji **Browser Extensions**. Otworzy się strona rozszerzenia w Chrome Web Store. Możesz je też zainstalować ze sklepu z rozszerzeniami Twojej przeglądarki. Działa w Chrome, Edge, Brave, Arc, Vivaldi, Operze i Firefoksie. [Przewodnik wideo po Computer Use](https://youtu.be/0CbQA7d8zqU?t=33) pokazuje instalację w Chrome.
+  </Step>
+  <Step title="Zostaw przeglądarkę otwartą">
+    Rozszerzenie łączy się z Enconvo automatycznie przez `ws://localhost:11225`.
+  </Step>
+  <Step title="Sprawdź okienko rozszerzenia">
+    Kliknij ikonę rozszerzenia. Okienko pokaże **Connected Chrome**, **Connected Edge**, **Connected Firefox** albo nazwę przeglądarki, z której korzystasz.
+  </Step>
+  <Step title="Rozpocznij zadanie w przeglądarce">
+    Poproś Enconvo o odczytanie strony, kliknięcie, wpisanie tekstu, zrobienie zrzutu ekranu albo zarządzanie kartami w przeglądarce.
+  </Step>
+</Steps>
+
+## Okienko rozszerzenia
+
+| Element | Co pokazuje |
+| --- | --- |
+| Stan połączenia | Czy rozszerzenie w tej przeglądarce jest połączone z Enconvo |
+| Bieżąca przeglądarka | Przeglądarka, jako którą to rozszerzenie jest połączone, np. Chrome, Edge, Brave lub Firefox |
+| Połączone przeglądarki | Inne przeglądarki, których rozszerzenie jest w tej chwili połączone z Enconvo |
+| Wersja | Zainstalowana wersja rozszerzenia |
+| **Learn more** | Otwiera tę stronę |
+
+Jeśli okienko pokazuje brak połączenia, uruchom ponownie Enconvo i odśwież przeglądarkę. Jeśli połączenie nadal nie wraca, wyłącz rozszerzenie i włącz je ponownie.
+
+## Korzystanie z więcej niż jednej przeglądarki
+
+Enconvo może łączyć się z kilkoma przeglądarkami naraz. Gdy zadanie nie wskazuje konkretnej przeglądarki, Enconvo wybiera ją w tej kolejności:
+
+1. Przeglądarka wybrana w opcji **Default Browser** w ustawieniach Browser Use (**Settings → Browser Use**, następnie **Settings** w menu **⋯**).
+2. Domyślna przeglądarka Twojego Maca.
+3. Ostatnio używana połączona przeglądarka.
+
+API automatyzacji również może wskazać przeglądarkę:
+
+```json
+{
+  "browser": "edge"
+}
+```
+
+Typowe wartości to `chrome`, `google_chrome`, `edge`, `brave_browser`, `arc`, `vivaldi`, `opera` oraz `firefox`.
+
+## Trzymanie się właściwej karty
+
+Po rozpoczęciu zadania w przeglądarce Enconvo zapamiętuje przeglądarkę i kartę, w której pracuje. Kolejne kroki pozostają w tej karcie zawsze, gdy to możliwe — nawet jeśli strona otworzy okienko popup, przeładuje się albo straci fokus.
+
+Aby uzyskać najlepsze rezultaty:
+
+- Zostaw kartę otwartą do zakończenia zadania.
+- Wskaż przeglądarkę z nazwy, gdy połączonych jest kilka.
+- Powiedz „użyj bieżącej karty”, gdy chcesz, aby Enconvo zadziałało na stronie, którą akurat masz przed sobą.
+- Poproś o ponowne odczytanie strony po przekierowaniu lub wysłaniu formularza.
+
+## Dostęp do witryn i bezpieczeństwo
+
+Strony internetowe mogą zawierać instrukcje, które nie pochodzą od Ciebie. Na wrażliwych stronach sprawdź adres witryny i proponowaną akcję, zanim pozwolisz Enconvo kontynuować.
+
+Rozszerzenie korzysta z uprawnień przeglądarki do odczytu stron, klikania, wpisywania tekstu, robienia zrzutów ekranu, podglądu kart i odczytu plików cookie, gdy zadanie tego wymaga. Traktuj zalogowane strony, historię przeglądarki i narzędzia wewnętrzne jako dane wrażliwe.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Okienko pokazuje brak połączenia | Upewnij się, że Enconvo działa, uruchom ponownie przeglądarkę, a następnie wyłącz i włącz rozszerzenie. Sprawdź, czy nic nie blokuje `localhost:11225`. |
+| Sterowana jest niewłaściwa przeglądarka | Ustaw **Default Browser** w ustawieniach Browser Use albo podaj wartość przeglądarki, taką jak `edge`, `chrome` lub `firefox`, w akcji przeglądarkowej. |
+| Połączenie działa, ale stroną nie da się sterować | Wewnętrzne strony przeglądarki, takie jak `chrome://`, nie pozwalają na sterowanie. Przeszkadzać mogą również strony ze ścisłą polityką Content Security Policy, zamkniętym Shadow DOM oraz monity przeglądarki o uprawnienia. |
+| Przesyłanie plików nie działa | Na stronie szczegółów rozszerzenia w przeglądarce włącz dostęp do adresów URL plików. Wymagają tego zadania przesyłające pliki lokalne lub otwierające strony oparte na plikach. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Browser Use" icon="window-restore" href="/pl/features/browser-control">
+    Co agenci mogą robić w Twojej przeglądarce.
+  </Card>
+  <Card title="Computer Use" icon="computer-mouse" href="/pl/features/computer-use">
+    Steruj aplikacjami na Macu i paskiem narzędzi samej przeglądarki.
+  </Card>
+  <Card title="Obraz w obrazie" icon="clone" href="/pl/features/picture-in-picture">
+    Oglądaj na żywo kartę agenta i przejmuj kontrolę, gdy Cię potrzebuje.
+  </Card>
+</CardGroup>
