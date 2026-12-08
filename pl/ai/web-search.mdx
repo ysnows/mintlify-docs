@@ -1,0 +1,99 @@
+---
+title: "Web Search"
+description: "Pozwól agentowi przeszukiwać sieć w poszukiwaniu aktualnych informacji i podawać źródła."
+---
+
+Funkcja Web Search dostarcza Twoim agentom aktualne wyniki z sieci. Każdy agent może wyszukiwać informacje — usługę wyszukiwania wybierasz niezależnie od modelu, który pisze odpowiedź.
+
+## Wybierz dostawcę wyszukiwania
+
+1. Otwórz **Settings → Web Search**.
+2. Wybierz dostawcę. Opcje w ramach Enconvo Cloud nie wymagają klucza API; w przypadku większości pozostałych dodaj swój klucz do danej usługi.
+3. Kliknij **Set as Default**.
+
+| Dostawca | Uwagi |
+| --- | --- |
+| **Auto** | Wyszukuje za pomocą własnej wyszukiwarki modelu używanego na czacie i przełącza się na innego dostawcę, gdy model jej nie ma. Zobacz [Korzystanie z własnej wyszukiwarki modelu](#korzystanie-z-własnej-wyszukiwarki-modelu). |
+| **Enconvo Cloud** | Bezpłatny dla każdego zalogowanego konta, bez klucza API |
+| **DeepSeek (Enconvo Cloud)** | DeepSeek Search przez Enconvo Cloud, bezpłatny dla każdego zalogowanego konta |
+| **Gemini** | Uziemianie wyników w Google Search za pomocą modelu Gemini |
+| **Tavily**, **Bing**, **Brave**, **Google Custom**, **Exa** | Wyszukiwanie z użyciem Twojego własnego klucza do danej usługi |
+| **Parallel** | Indeks wyszukiwania AI firmy Parallel zwracający najtrafniejsze fragmenty każdej strony — z użyciem Twojego klucza API Parallel |
+| **PipeLLM** | Wyniki Google za pośrednictwem Twojego klucza [PipeLLM](/pl/providers/pipellm) |
+| **DeepSeek** | DeepSeek Search z użyciem Twojego klucza API DeepSeek |
+| **xAI X Search** | Przeszukuje posty, profile i wątki na platformie X z użyciem klucza API xAI lub logowania przez konto xAI |
+| **xAI X Search (Enconvo Cloud)** | Wyszukiwanie na platformie X w ramach planu Enconvo Cloud |
+
+Lista dostawców oznacza bezpłatne opcje. Pełną listę znajdziesz w [Katalogu dostawców](/pl/providers/catalog). Niektóre modele mają również wbudowane opcje uziemiania (grounding) lub wyszukiwania w ustawieniach własnego dostawcy.
+
+## Korzystanie z własnej wyszukiwarki modelu
+
+Przy ustawieniu **Auto** każde wyszukiwanie korzysta z własnej wyszukiwarki modelu używanego na czacie, jeśli ten model taką obsługuje: OpenAI, Claude, Gemini, Grok, DeepSeek, Qwen, Kimi, Z.ai oraz OpenRouter. Wykorzystuje wtedy klucz lub logowanie podłączone dla danego modelu, a rozliczenie odbywa się u dostawcy tego modelu.
+
+Gdy model nie ma własnej wyszukiwarki lub wyszukiwanie się nie powiedzie, tryb Auto przełącza się na opcję **Fallback search**, którą domyślnie jest **Enconvo Cloud** (chyba że wybierzesz innego dostawcę).
+
+| Ustawienie | Działanie |
+| --- | --- |
+| **Search route** | Pokazuje, która wyszukiwarka działa dla wybranego modelu czatu i co dzieje się w razie błędu. |
+| **Prefer the model's own search** | Domyślnie włączone. Wyłącz tę opcję, aby zawsze korzystać z wyszukiwania zapasowego. |
+| **Fallback search** | Dostawca używany, gdy model nie ma własnej wyszukiwarki lub gdy ta zawiedzie. |
+
+Na czacie każdy krok wyszukiwania w sieci informuje, która wyszukiwarka udzieliła odpowiedzi, a jeśli tryb Auto użył opcji zapasowej — dlaczego tak się stało.
+
+## Korzystanie z Parallel
+
+1. Uzyskaj klucz API w serwisie [Parallel](https://platform.parallel.ai).
+2. Dodaj go w **Settings → Credential Management → Parallel**.
+3. W **Settings → Web Search** wybierz **Parallel** i ustaw **Search Mode**:
+
+| Tryb Search Mode | Zastosowanie |
+| --- | --- |
+| **Turbo** | Najszybsze odpowiedzi. Obsługuje wyłącznie zapytania po angielsku i japońsku. |
+| **Fast** | Większość wyszukiwań. Wartość domyślna. |
+| **Basic** | Dłuższe fragmenty z każdej strony. |
+| **Advanced** | Najgłębsze wyszukiwanie. Trwa około 3 sekund i kosztuje więcej. |
+
+Parallel rozlicza każde wyszukiwanie na Twoim koncie Parallel.
+
+## Wyszukiwanie z agentem
+
+1. Zadaj konkretne pytanie. Jeśli to istotne, podaj zakres dat lub lokalizację.
+2. Agent przeszuka sieć i odpowie, podając linki do źródeł.
+3. Otwórz zacytowane źródła i sprawdź, czy potwierdzają odpowiedź.
+
+Wypróbuj:
+
+> Znajdź oficjalne informacje o wydaniu najnowszej stabilnej wersji tej biblioteki i podsumuj zmiany powodujące brak zgodności wstecznej wraz z linkami.
+
+## Wybór odpowiedniej funkcji sieciowej
+
+| Potrzeba | Narzędzie |
+| --- | --- |
+| Znalezienie odpowiednich źródeł | Web Search |
+| Odczytanie znanego adresu URL | [Web Fetch](/pl/ai/web-fetch) |
+| Otwieranie wyników w przeglądarce | [Quick Links](/pl/features/quick-links) |
+| Interakcja ze stroną wymagającą logowania | [Browser Use](/pl/features/browser-control) |
+| Przeszukiwanie postów, profili i wątków na X | Dostawca **xAI X Search** |
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Odpowiedź nie zawiera źródeł | Sprawdź, czy agent faktycznie wyszukał informacje, zamiast odpowiedzieć wyłącznie na podstawie wiedzy modelu. Poproś go wprost o przeszukanie sieci. |
+| Dostawca zgłasza błąd | Sprawdź poświadczenia dostawcy oraz limit na swoim koncie w tej usłudze. |
+| Tryb Auto użył wyszukiwania zapasowego | Model używany na czacie nie ma własnej wyszukiwarki albo jego wyszukiwanie się nie powiodło. Krok wyszukiwania na czacie wskazuje przyczynę. |
+| Wynik znajduje się za ekranem logowania lub na interaktywnej stronie | Skorzystaj z obsługiwanej automatyzacji przeglądarki, na przykład [Browser Use](/pl/features/browser-control). Pobieranie publicznego adresu URL nie daje dostępu do Twojej zalogowanej sesji. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Web Fetch" icon="link" href="/pl/ai/web-fetch">
+    Odczytaj stronę, której adres URL już masz.
+  </Card>
+  <Card title="Browser Use" icon="globe" href="/pl/features/browser-control">
+    Pracuj ze stronami wymagającymi logowania i interakcji.
+  </Card>
+  <Card title="Katalog dostawców" icon="list" href="/pl/providers/catalog">
+    Wszyscy dostawcy wyszukiwania w sieci obsługiwani przez Enconvo.
+  </Card>
+</CardGroup>
