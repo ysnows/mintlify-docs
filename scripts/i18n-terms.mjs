@@ -10,10 +10,12 @@ import { ROOT, lang, sourceFile } from './i18n-lib.mjs';
 const [code, ...pages] = process.argv.slice(2);
 if (!code || !pages.length) { console.error('Usage: node scripts/i18n-terms.mjs <lang> <page> [page ...]'); process.exit(2); }
 const l = lang(code);
-const catalogCode = l.code;
 const catalogPath = process.env.ENCONVO_CATALOG || path.join(ROOT, '..', 'libs/AppLocalization/catalog.json');
-const strings = fs.existsSync(catalogPath) ? JSON.parse(fs.readFileSync(catalogPath, 'utf8')).strings : {};
-if (!fs.existsSync(catalogPath)) console.error(`No catalog at ${catalogPath}; showing glossary terms only`);
+const catalog = fs.existsSync(catalogPath) ? JSON.parse(fs.readFileSync(catalogPath, 'utf8')) : null;
+const strings = catalog?.strings ?? {};
+const englishFallback = Boolean(catalog && Array.isArray(catalog.languages) && !catalog.languages.includes(l.code));
+const catalogCode = englishFallback ? 'en' : l.code;
+if (!catalog) console.error(`No catalog at ${catalogPath}; showing glossary terms only`);
 const lower = new Map();
 for (const k of Object.keys(strings)) if (!lower.has(k.toLowerCase())) lower.set(k.toLowerCase(), k);
 const glossary = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/glossary.json'), 'utf8'));
@@ -38,7 +40,7 @@ for (const page of pages) {
   for (const c of candidates(text)) {
     const key = strings[c] ? c : lower.get(c.toLowerCase());
     const tr = key && strings[key]?.[catalogCode];
-    if (tr && !rows.has(c) && tr !== c) rows.set(c, tr);
+    if (tr && !rows.has(c) && (englishFallback || tr !== c)) rows.set(c, tr);
   }
   console.log(`# ${page} (${l.code}): ${rows.size} terms; keep in English: ${glossary.keepEnglish.join(', ')}`);
   for (const [en, tr] of rows) console.log(`${en} => ${tr}`);
