@@ -1,0 +1,81 @@
+---
+title: "Transmisja postaci Live Photo"
+description: "Umieść postać Live Photo w transmisji OBS wraz z napisami i pozwól jej odpowiadać na głos na czat na żywo z Twitcha, Kicka lub YouTube."
+---
+
+[Postać Live Photo](/pl/features/avatar) może prowadzić transmisję na żywo. Enconvo udostępnia programowi OBS scenę z jej ruchomym obrazem oraz stronę napisów, a sama postać może czytać czat transmisji i odpowiadać widzom na głos za pośrednictwem swojego agenta.
+
+## Zanim zaczniesz
+
+- Utwórz postać Live Photo w **Settings → Avatar** i przypisz ją do agenta.
+- Zainstaluj OBS Studio. Link do pobrania znajdziesz pod przyciskiem **Get OBS Studio** w panelu transmisji.
+
+<Note>
+Atmee rozlicza wideo na żywo postaci za każdą minutę trwania połączenia — niezależnie od tego, czy akurat transmitujesz — oraz podczas wypowiadania odpowiedzi w trybie Live mode.
+</Note>
+
+## Otwórz panel transmisji
+
+1. Otwórz **Settings → Avatar** i przejdź do karty **Live Photo**.
+2. Kliknij **Go live** na karcie postaci.
+
+Panel transmisji wyświetla scenę postaci, napisy, orientację (**Portrait 9:16** lub **Landscape 16:9**) oraz stan transmisji w OBS. Scena pokazuje postać, gdy jej awatar jest otwarty.
+
+## Dodaj postać do OBS
+
+1. W OBS otwórz **Tools → WebSocket Server Settings**, zaznacz **Enable WebSocket Server** i kliknij **Apply**.
+2. Kliknij **Show Connect Info** i skopiuj hasło serwera.
+3. W panelu transmisji kliknij **Connect OBS** i wklej hasło. Enconvo przechowuje je razem z Twoimi pozostałymi poświadczeniami.
+4. Kliknij **Add to OBS**. Enconvo utworzy scenę o nazwie „Enconvo · *nazwa postaci*” z jej sceną i napisami, dopasowaną do rozmiaru Twojej transmisji.
+5. Rozpocznij transmisję w OBS albo przyciskiem **Go live** w panelu. Przycisk **End stream** ją zatrzymuje.
+
+Jeśli zmienisz orientację, kliknij **Add to OBS** ponownie, aby przeskalować scenę. Aby zbudować scenę ręcznie, dodaj w OBS przezroczystą stronę sceny oraz stronę napisów z panelu jako źródło typu **Browser**.
+
+## Wybierz tło postaci
+
+W sekcji **Background** w panelu wybierz, co OBS otrzymuje za postacią. OBS wyświetla dokładnie to, co widać na podglądzie sceny.
+
+| Wybór | Co otrzymuje OBS |
+| --- | --- |
+| **Transparent** | Wyłącznie samą postać z kanałem alfa. Za nią widać Twoją scenę OBS. |
+| **Color** | Pełną klatkę w jednym kolorze, na przykład **Green screen** lub **Custom color**. |
+| **Image** | Pełną klatkę z Twoim własnym obrazem przechowywanym na tym Macu. |
+| **Blur photo** | Pełną klatkę z rozmytym zdjęciem postaci. |
+| **Original photo** | Oryginalne zdjęcie postaci. |
+
+Postać zapisana z ramką **Backdrop** zachowuje własne zdjęcie i ramkę; wybór tła dotyczy postaci wyciętych z tła.
+
+## Pozwól postaci odpowiadać na czacie na żywo
+
+1. W panelu transmisji wpisz swój kanał w **Twitch channel** lub **Kick channel** albo podłącz YouTube za pomocą klucza YouTube Data API.
+2. Ustal, komu postać ma odpowiadać: widzom, którzy o niej wspomną, zadadzą pytanie komendą `!ask` albo wpłacą wsparcie. Ustaw limity odstępu (cooldown) dla pojedynczego widza i ogólne, zablokowane słowa oraz włącz kolejkę wstępnego zatwierdzania, jeśli chcesz akceptować każde pytanie ręcznie.
+3. Kliknij **Start live chat**.
+
+Postać odpowiada widzom na głos przez swojego agenta.
+
+### Tryb Live mode
+
+Włącz **Live mode** w panelu, a postać będzie wypowiadać każdą odpowiedź na scenie OBS z animacją ruchu ust bez aktywnego połączenia głosowego. Gdy opcja jest wyłączona, odpowiedzi są odczytywane na głos na tym Macu.
+
+## Dźwięk
+
+Podczas połączenia, gdy postać jest wyświetlana na scenie, jej głos odtwarza się wyłącznie przez OBS. Włącz **Also play on this Mac**, aby słyszeć ją również na Macu.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Scena jest pusta | Otwórz awatar postaci. Podczas połączenia scena pokazuje ją na żywo. |
+| OBS nie chce się połączyć | Sprawdź, czy w OBS zaznaczono opcję **Enable WebSocket Server**, i wklej hasło jeszcze raz. |
+| Scena postaci ma zły rozmiar | Po zmianie orientacji kliknij ponownie **Add to OBS**. |
+| Tło się nie zmienia | Postać zapisano z ramką **Backdrop**. Tła działają wyłącznie dla postaci wyciętych z tła. |
+| Słychać postać podwójnie albo wcale | Sprawdź ustawienie **Also play on this Mac**. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Avatars" icon="user" href="/pl/features/avatar">Utwórz postać Live Photo.</Card>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Skonfiguruj agenta odpowiadającego Twoim widzom.</Card>
+  <Card title="Zarządzanie poświadczeniami" icon="key" href="/pl/configuration/credentials">Gdzie przechowywane są hasło OBS oraz klucze API.</Card>
+  <Card title="Live Talk" icon="phone" href="/pl/features/live-voice">Wybierz głos używany przez postać w rozmowach.</Card>
+</CardGroup>
