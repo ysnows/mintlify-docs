@@ -1,0 +1,100 @@
+---
+title: "Prywatność i bezpieczeństwo"
+description: "Sprawdź, dokąd trafiają Twoje zapytania, co pozostaje na Twoim Macu oraz jak kontrolować kontekst, poświadczenia, narzędzia, analitykę i diagnostykę."
+---
+
+Enconvo przechowuje Twoje dane na Twoim Macu i korzysta z usług online dla wybranych przez Ciebie funkcji oraz dostawców. To, dokąd trafia zapytanie, zależy od funkcji, wybranego dostawcy, włączonych narzędzi i podłączonych integracji. Ta strona opisuje każdy przepływ danych oraz służące do jego kontroli ustawienia.
+
+## Dokąd trafiają Twoje treści
+
+| Działanie | Co jest wysyłane i dokąd |
+| --- | --- |
+| Czat z modelem AI w chmurze | Twój prompt, kontekst rozmowy i dodane załączniki — do dostawcy modelu |
+| Kontrola treści w Enconvo Cloud (od 14 listopada 2026 r.) | Właśnie napisany przez Ciebie tekst — do modelu moderacji OpenAI, zanim otrzyma go model w chmurze |
+| Rozpoznawanie mowy w chmurze | Nagrany dźwięk — do wybranej usługi mowy |
+| Synteza mowy w chmurze | Tekst — do wybranej usługi głosowej |
+| Embeddingi lub reranking w chmurze | Fragmenty dokumentów i zapytań potrzebne do wyszukiwania |
+| Wyszukiwanie lub pobieranie stron z sieci | Zapytanie lub adres URL — do wyszukiwarki lub witryny |
+| Wnioskowanie modelu lokalnego | Pozostaje na Twoim Macu: model działa lokalnie po pobraniu swoich plików |
+| Narzędzia przeglądarki lub komputera | Wszelkie treści i akcje objęte przyznanym narzędziu dostępem |
+| Kanał IM | Wiadomości między podłączonym komunikatorem a agentem |
+| Synchronizacja | Twoje czaty, ustawienia, bazy wiedzy i artefakty — na Twoje konto Enconvo lub do iCloud po włączeniu synchronizacji. Klucze API opuszczają Twojego Maca wyłącznie w formie zaszyfrowanej, gdy włączysz ich synchronizację. |
+
+Sam lokalny model czatu nie sprawia jeszcze, że każde narzędzie działa offline. Wyszukiwanie w sieci, zdalne narzędzie MCP, chmurowy dostawca transkrypcji albo chmurowy model embeddingów nadal wysyłają dane przez sieć.
+
+## Zasady korzystania z Enconvo Cloud
+
+Od 14 listopada 2026 r. Enconvo Cloud sprawdza każdą wiadomość pod kątem naszych [Warunków korzystania](https://www.enconvo.com/terms), zanim dotrze ona do modelu w chmurze. Sprawdzany jest wyłącznie tekst właśnie przez Ciebie napisany — bez wcześniejszej rozmowy, Twoich plików i obrazów. Nic się nie zmienia, gdy używasz własnych kluczy API lub modeli lokalnych.
+
+- **Co jest zapisywane:** jeśli wiadomość zostanie odrzucona lub oflagowana, Enconvo przechowuje identyfikator konta, czas, model i wyniki punktowe przez maksymalnie 90 dni — nigdy samą treść wiadomości.
+- **Odrzucona wiadomość:** nie trafia do modelu i nie zużywa punktów. Czat wyświetla powód.
+- **Powtarzające się odrzucenia:** mogą wstrzymać dostęp do Cloud AI na Twoim koncie. Nadal możesz się logować, zarządzać subskrypcją lub ją anulować oraz usunąć konto. Subskrypcja trwa dalej, dopóki jej nie anulujesz.
+- **Jeśli doszło do pomyłki:** napisz na adres support@enconvo.com.
+
+Aby działania ochronne dostawcy dotyczyły wyłącznie jednego konta zamiast wszystkich użytkowników, Enconvo Cloud wysyła również do OpenAI i Anthropic jednokierunkowy identyfikator utworzony z Twojego konta przy każdym zapytaniu. Nie jest to Twój adres e-mail. Szczegóły zawiera [Polityka prywatności](https://www.enconvo.com/privacy).
+
+## Kontrola wysyłanych danych
+
+Przed wysłaniem zapytania przejrzyj załączniki i kontekst. Appshots, zrzuty ekranu, zaznaczony tekst, zawartość schowka oraz strony w przeglądarce mogą zawierać więcej informacji niż jedno zdanie, o które chcesz zapytać.
+
+Źródła kontekstu wybierasz w [Context Awareness](/pl/features/context-awareness). Przyznawaj [uprawnienia systemu macOS](/pl/configuration/permissions) tylko funkcjom, z których korzystasz, i cofaj je w Ustawieniach systemowych, gdy przestaną być potrzebne.
+
+## Poświadczenia
+
+Kluczami API i logowaniami do kont zarządzasz w sekcji **Authentication** każdego dostawcy oraz w [Poświadczeniach](/pl/configuration/credentials). Traktuj lokalną konfigurację Enconvo, kopie zapasowe, wyeksportowane ustawienia oraz logi wsparcia jako dane wrażliwe, a klucze i tokeny kont trzymaj poza promptami, zrzutami ekranu i udostępnianymi plikami.
+
+Profil dostawcy może współdzielić swoje poświadczenia między kilkoma funkcjami. Zanim go usuniesz lub zastąpisz, sprawdź wszystkie funkcje korzystające z tego profilu.
+
+<Warning>
+Usunięcie klucza z Enconvo nie unieważnia go. Jeśli klucz wyciekł, unieważnij go na stronie samego dostawcy.
+</Warning>
+
+## Narzędzia i integracje
+
+Agent może działać za pośrednictwem narzędzi, które mu włączysz. Sterowanie przeglądarką, Computer Use, polecenia powłoki, edycja plików, Gmail oraz zewnętrzne serwery MCP mają dostęp do różnych zasobów. Podczas pracy z ważnymi danymi sprawdzaj narzędzia agenta i proponowane przez niego akcje.
+
+Uruchamianie rozszerzenia w osobnym procesie roboczym (workerze) nie powstrzymuje go przed dostępem do lokalnych plików ani sieci. Instaluj narzędzia z zaufanych źródeł i sprawdzaj ich konfigurację.
+
+Etykieta **Permissions** w czacie decyduje, kiedy agent pyta przed działaniem. W trybie **Full access** działa bez pytania — łącznie z dzwonieniem i wysyłaniem wiadomości do znajomych oraz współpracowników — a pyta wyłącznie przed zmianami mogącymi zaszkodzić Twojemu komputerowi. Zobacz [Dlaczego Enconvo pyta przed wykonaniem polecenia](/pl/configuration/sandbox).
+
+Aby ograniczyć polecenia powłoki agenta do jego folderu roboczego oraz odciąć je od kluczy, zapisanych poświadczeń i innych aplikacji, włącz dla niego **Sandbox**. Zobacz [Piaskownica agenta](/pl/configuration/sandbox). Aby wyłączyć Computer Use dla wybranych aplikacji, skorzystaj z **App Access** w **Settings → Computer Use** — zobacz [Computer Use](/pl/features/computer-use).
+
+Web Fetch nie pozwala publicznej stronie przekierować zapytania na Twojego Maca ani do Twojej sieci lokalnej.
+
+## Linki logowania
+
+Link logowania ze strony internetowej nie może samodzielnie przełączyć Enconvo na inne konto. Jeśli logowanie nie zostało rozpoczęte z samego Enconvo, aplikacja najpierw pyta i wyświetla zarówno konto potwierdzane linkiem, jak i konto, które miałoby zostać zastąpione. Agenci, agenci kodowania oraz zaplanowane zadania nie mogą inicjować logowania ani otwierać linków logowania.
+
+## Lokalni klienci AI
+
+[Knowledge Base MCP](/pl/advanced/knowledge-base-mcp) pozostaje wyłączone, dopóki go nie włączysz, i przyjmuje połączenia lokalne. Jego przełączniki widoczności określają, które bazy wiedzy udostępnia. Lokalny klient może jednak wysyłać pobrane treści do własnego dostawcy AI, dlatego konfiguruj go równie ostrożnie.
+
+## Analityka i diagnostyka
+
+Enconvo rejestruje zdarzenia użycia produktu pod identyfikatorem urządzenia, a nie Twojego konta. Zdarzenia są zaprojektowane tak, aby nie zawierały adresów e-mail, treści rozmów ani multimediów. Aby wyłączyć ich udostępnianie, odznacz **Share anonymous product analytics** w przewodniku pierwszego uruchomienia albo w sekcji **Privacy** w **Settings → General**. Wcześniej dokonany wybór pozostaje zachowany. Raporty o awariach i zawieszeniach są wysyłane wyłącznie wtedy, gdy ten przełącznik jest włączony, i nie zawierają żadnych Twoich treści.
+
+Enconvo nie zapisuje kopii Twoich zapytań do AI, wiadomości ani wpisywanego tekstu w swoich logach na Twoim Macu.
+
+Logi diagnostyczne działają niezależnie od analityki. Gdy Enconvo się zawiesi, wyłączy z błędem albo zachowuje nieprawidłowo, możesz wysłać je zespołowi Enconvo za pomocą opcji **Submit Diagnostics…** w menu paska menu albo z **Settings → Diagnostics**:
+
+- Zanim cokolwiek opuści Twojego Maca, Enconvo usuwa dane osobiste, takie jak nazwa folderu domowego, nazwy plików, adresy e-mail, klucze API, tokeny, linki, adresy IP oraz treść promptów i odpowiedzi.
+- Raport otrzymuje losowy identyfikator generowany wyłącznie dla diagnostyki — bez powiązania z Twoim kontem ani adresem e-mail. Odczytać może go wyłącznie zespół Enconvo, a po określonej liczbie dni zostaje usunięty.
+- Logi mogą nadal zawierać nazwy używanych aplikacji, poleceń i modeli.
+- Strona pokazuje dokładnie, co zostało wysłane, i pozwala wycofać lub usunąć każdy raport.
+
+Gdy udostępniasz log lub zrzut ekranu w inny sposób, najpierw go przejrzyj i usuń prywatne prompty, ścieżki, klucze, dane konta i zbędne fragmenty dokumentów.
+
+## Zachowywanie i usuwanie danych lokalnych
+
+Każda funkcja zarządza własnymi danymi: historia czatów, bazy wiedzy, nagrania i poświadczenia mają osobne opcje. Czytaj komunikaty potwierdzenia usunięcia i rób kopie zapasowe ważnych danych. Usunięcie czatu usuwa także załączone do niego zdjęcia i pliki, chyba że nadal wyświetla je inny czat.
+
+Usunięcie samej aplikacji nie zawsze usuwa jej konfigurację i dane. Usunięcie danych lokalnych nie kasuje kopii przetworzonych już przez zewnętrzne usługi. Zasady przechowywania danych i polityki kont u konkretnych dostawców sprawdzaj bezpośrednio u nich — ta strona opisuje przepływy danych w Enconvo, a nie u dostawców.
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Uprawnienia systemu macOS" icon="shield" href="/pl/configuration/permissions">Na co każde uprawnienie zezwala aplikacji Enconvo.</Card>
+  <Card title="Poświadczenia" icon="key" href="/pl/configuration/credentials">Klucze API, logowania i współdzielone profile.</Card>
+  <Card title="Context Awareness" icon="eye" href="/pl/features/context-awareness">Wybieraj, jaki kontekst towarzyszy zapytaniu.</Card>
+  <Card title="Konto Enconvo" icon="user" href="/pl/configuration/account">Synchronizacja i to, co przechowuje na Twoich komputerach.</Card>
+</CardGroup>
