@@ -1,0 +1,62 @@
+---
+title: "Code Mode"
+description: "Pozwól agentowi napisać jeden krótki skrypt wykonujący wiele wywołań narzędzi naraz i odczytujący z powrotem wyłącznie wynik końcowy."
+---
+
+Code Mode pozwala agentowi wykonać w jednym kroku pracę, która normalnie wymagałaby wielu kroków: pisze krótki skrypt wykonujący wiele wywołań narzędzi — równolegle lub po kolei — i odczytuje z powrotem wyłącznie gotowy wynik. Sprawdza się, gdy zadanie powtarza to samo wywołanie dla wielu elementów, na przykład sprawdzając listę stron lub zbierając dane z kilku usług — praca idzie szybciej, a czat nie zapełnia się każdym wynikiem pośrednim.
+
+Code Mode nie wywołuje się ręcznie. Gdy funkcja jest włączona, agent korzysta z niej zawsze, gdy pasuje do zadania, a czat pokazuje kartę z listą wywołań wykonanych przez skrypt.
+
+## Konfiguracja Code Mode
+
+1. Otwórz **Settings → Code Mode**. Możesz też otworzyć **Code Mode** z karty **Built-in** na stronie wtyczek (Plugins).
+2. W sekcji **Script Access** włącz zasoby, do których skrypt może się odwoływać. Każde wywołanie nadal pyta Cię o zgodę zgodnie z [trybem uprawnień](/pl/ai/agents) czatu.
+3. Wybierz, które modele mogą pisać skrypty, co ma być widoczne na czacie oraz co dzieje się, gdy skrypt działa długo.
+
+## Ustawienia
+
+Sekcja **Script Access** określa, co skrypt może wywoływać:
+
+| Dostęp | Na co zezwala | Domyślnie |
+| --- | --- | --- |
+| **Plugins** | Wyszukiwanie, baza wiedzy, dokumenty i pozostałe trasy wtyczek | Włączone |
+| **Connectors and MCP** | Twoje podłączone konta i narzędzia MCP | Włączone |
+| **Files** | Odczytywanie i zapisywanie plików | Włączone |
+| **Shell commands** | Uruchamianie poleceń w terminalu | Włączone |
+| **Browser** | [Browser Use](/pl/features/browser-control) w Twojej własnej przeglądarce | Włączone |
+| **Apps** | [Computer Use](/pl/features/computer-use) w granicach jego listy App Access | Włączone |
+| **Other agents** | Uruchamianie subagentów lub wysyłanie im wiadomości | Wyłączone |
+| **Model calls** | Mały model do podsumowywania lub oceniania elementów | Włączone |
+
+Pozostałe opcje:
+
+| Opcja | Możliwości wyboru |
+| --- | --- |
+| **Use with** | **Models that write code well** (pozostałe modele wykonują wywołania pojedynczo) albo **Every model**. |
+| **Show in the chat** | **The calls** albo **The calls and the code**. |
+| **When a script runs long** | **Keep going, up to 2 hours** w tle albo **Stop after 10 minutes**. |
+
+## Code Mode poza czatem
+
+Gdy skrypt działa poza czatem — na przykład w automatyzacji — wywołuje wyłącznie narzędzia działające w trybie odczytu: wbudowane wyszukiwania i odczyty, publiczne strony internetowe, zwykłe pliki oraz narzędzia MCP, które nie deklarują wprowadzania zmian. Enconvo ponownie sprawdza każde wywołanie tuż przed jego uruchomieniem.
+
+## Użycie skryptu w umiejętności
+
+Umiejętność może przechowywać skrypt Code Mode we własnym folderze `scripts` i uruchamiać go jako jeden ze swoich kroków. Zobacz [Umiejętności](/pl/configuration/skills).
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Agent wykonuje wywołania pojedynczo | Sprawdź ustawienie **Use with**. Przy wyborze **Models that write code well** inne modele nie korzystają z Code Mode. |
+| Skrypt nie ma dostępu do narzędzia | Włącz odpowiedni rodzaj dostępu w sekcji **Script Access**. Poza czatem skrypty działają wyłącznie w trybie odczytu. |
+| Długi skrypt zatrzymał się przed końcem | Przy ustawieniu **Stop after 10 minutes** dłuższe skrypty są przerywane. Wybierz **Keep going, up to 2 hours**. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Wybierz narzędzia i uprawnienia agenta.</Card>
+  <Card title="Umiejętności" icon="star" href="/pl/configuration/skills">Zapisz powtarzalne zadanie wraz z własnymi skryptami.</Card>
+  <Card title="Code Runner" icon="terminal" href="/pl/ai/code-runner">Uruchamiaj kod i polecenia powłoki.</Card>
+  <Card title="MCP Servers" icon="plug" href="/pl/features/mcp">Podłącz zewnętrzne usługi jako narzędzia.</Card>
+</CardGroup>

@@ -1,0 +1,131 @@
+---
+title: "Zbuduj swój pierwszy przepływ pracy"
+description: "Podążaj za filmem z lektorem, aby utworzyć przepływ pracy z szablonu, dodać kroki ręcznie i z pomocą asystenta, a następnie go uruchomić i odczytać wynik każdego kroku."
+---
+
+import { YouTubePlayer } from '/snippets/youtube-player.mdx';
+
+Przepływy pracy łączą prompty, agentów i narzędzia w jedno powtarzalne uruchomienie. Ten samouczek buduje przepływ pracy od początku do końca: tworzysz go na podstawie szablonu **Tour of step kinds**, dodajesz krok ręcznie, zlecasz asystentowi przepływów pracy dodanie kolejnego, a na końcu uruchamiasz całość i sprawdzasz wyjście każdego kroku.
+
+<YouTubePlayer videoId="g02LJwso1yk" title="Jak zbudować przepływ pracy w Enconvo | Samouczek krok po kroku" />
+
+Film trwa 2 minuty i 24 sekundy. Poniższe kroki zachowują tę samą kolejność wraz z odpowiednim znacznikiem czasu dla każdego etapu.
+
+## Co zbudujesz
+
+Szablon **Tour of step kinds** działa od razu po utworzeniu. W trakcie samouczka rozrośnie się w mały potok do tworzenia treści:
+
+| Krok | Typ | Działanie |
+| --- | --- | --- |
+| Get today's date | Shell | Wypisuje dzisiejszą datę |
+| List saved workflows | Tool | Wyświetla listę Twoich istniejących przepływów pracy (działa równolegle z datą) |
+| Ask the model for an idea | Prompt | Proponuje jedną nową automatyzację związaną z parametrem `topic` |
+| Let the agent expand it | Agent | Rozwija pomysł w trzyetapowy plan |
+| Write a tweet | Prompt | Dodany ręcznie: zamienia plan w jeden zwięzły tweet |
+| Translate the tweet into Japanese | Prompt | Dodany przez asystenta: tłumaczy tweet na japoński |
+
+## Krok po kroku
+
+<Steps>
+  <Step title="Utwórz przepływ pracy (0:07)">
+    Otwórz **Settings → Workflows → Manage** i wybierz **New workflow**. W sekcji **Or start from a template** wybierz **Tour of step kinds**. Przepływ pracy zostanie utworzony, a edytor otworzy się w trybie **Visual**. Film został nagrany przed pojawieniem się okna **New workflow**, dlatego tam szablon startowy nazywa się *Starter Workflow*.
+  </Step>
+  <Step title="Odczytaj graf (0:18)">
+    Czytaj graf od góry. Węzeł **Inputs** deklaruje dane potrzebne do uruchomienia — tutaj jest to pojedyncze pole `topic`. Pierwsze dwa kroki stoją obok siebie, ponieważ należą do osobnych zadań (jobs), więc uruchamiają się równolegle. Ich wyniki spływają następnie do kolejnych kroków poniżej, które wykonują się po kolei.
+  </Step>
+  <Step title="Edytuj krok (0:28)">
+    Wybierz krok, aby otworzyć go w inspektorze, gdzie zmienisz jego identyfikator, tytuł oraz prompt. Podwójne nawiasy klamrowe wstrzykują wartości do kroku: `{{ inputs.topic }}` odczytuje wejście uruchomienia, a `{{ steps.idea.output }}` odczytuje wynik wcześniejszego kroku. W ten sposób kroki przekazują sobie dane.
+  </Step>
+  <Step title="Dodaj krok (0:37)">
+    Wybierz **+** pod ostatnim krokiem i wskaż typ kroku, na przykład Prompt, Agent, Shell lub Tool. Nadaj nowemu krokowi typu Prompt identyfikator `tweet`, tytuł „Write a tweet” i poniższy prompt:
+
+    ```text wrap
+    Turn this plan into one punchy tweet: {{ steps.plan.output }}
+    ```
+
+    <Tip>
+    Po zmianie identyfikatora kroku naciśnij Return, zanim przejdziesz do kolejnego pola.
+    </Tip>
+  </Step>
+  <Step title="Albo poproś asystenta przepływów pracy (0:57)">
+    Zamiast edytować ręcznie, wybierz **Assistant** na pasku narzędzi i opisz zmianę w panelu otwieranym obok płótna:
+
+    ```text wrap
+    Add a final step that translates the tweet into Japanese
+    ```
+
+    Asystent zmodyfikuje graf i wypisze zmienione kroki. Jeśli wynik Ci się nie podoba, kliknij **Revert** w jego odpowiedzi. Na filmie dodaje krok `translate_ja`, którego prompt odczytuje `{{ steps.tweet.output }}`. Sprawdź nowy krok przed zapisaniem: zmiany asystenta pozostają niezapisane, dopóki nie klikniesz **Save**.
+  </Step>
+  <Step title="Zobacz kod YAML (1:16)">
+    Wybierz **YAML** na pasku narzędzi, aby zobaczyć ten sam przepływ pracy jako kod źródłowy. Każdy przepływ pracy to jeden prosty plik zapisany w `~/.enconvo/workflows/<id>.yaml`, dzięki czemu łatwo go czytać, porównywać zmiany (diff) i udostępniać. Wybierz **Visual**, aby wrócić do grafu. Pełny plik znajduje się w sekcji [Gotowy przepływ pracy](#gotowy-przepływ-pracy) poniżej.
+  </Step>
+  <Step title="Uruchom przepływ i sprawdź wynik (1:28)">
+    Wybierz **Inputs**, wpisz wartości uruchomienia (na filmie użyto `{"topic": "matcha"}`) i kliknij **Run**. Aktywne kroki świecą na niebiesko, a ukończone zmieniają kolor na zielony. Krok typu Agent trwa dłużej niż pozostałe.
+
+    Po zakończeniu uruchomienia wybierz dowolny krok i otwórz jego kartę **Output**, aby zobaczyć dokładnie, co wygenerował. Ostatni krok pobrał tweet i przetłumaczył go bez kopiowania i wklejania.
+  </Step>
+  <Step title="Znajdź wcześniejsze uruchomienia (2:05)">
+    Każde uruchomienie zapisuje się w sekcji **Runs** na pasku narzędzi, więc możesz wrócić do dowolnego wyniku później.
+  </Step>
+</Steps>
+
+<Note>
+Uruchomienie przepływu pracy wywołuje prawdziwe modele i narzędzia. Może zużywać kredyty dostawcy, a kroki Shell i Tool działają z uprawnieniami Twojego konta na Macu. Przed uruchomieniem przejrzyj kroki przepływu pracy.
+</Note>
+
+## Gotowy przepływ pracy
+
+Oto przepływ pracy zbudowany na filmie, zapisany w formacie YAML. Widok **YAML** może formatować go nieco inaczej.
+
+```yaml
+version: agent-workflow/v1
+title: Starter Workflow
+description: "Starter workflow showing parallel jobs and the four executors: command (shell), prompt (LLM), agent, and tool (Local API)."
+tags:
+  - demo
+inputs:
+  topic:
+    type: string
+    description: Topic to brainstorm an automation for
+    default: coffee
+jobs:
+  date:
+    steps:
+      - id: today
+        name: Get today's date
+        command: 'date "+%Y-%m-%d"'
+  catalog:
+    steps:
+      - id: my_workflows
+        name: List saved workflows (tool)
+        tool: workflow/list
+        with:
+          limit: 5
+  ideate:
+    needs: [date, catalog]
+    steps:
+      - id: idea
+        name: Ask the model for an idea
+        prompt: "Today is {{ jobs.date.today.output.stdout | trim }}. Existing workflows: {{ jobs.catalog.my_workflows.output.summaries | dump }}. Suggest ONE new automation about {{ inputs.topic }} that is not in the list, in one sentence."
+      - id: plan
+        name: Let the agent expand it
+        agent: agent/main
+        message: "Expand this automation idea into a three-step execution plan: {{ steps.idea.output }}"
+      - id: tweet
+        name: Write a tweet
+        prompt: "Turn this plan into one punchy tweet: {{ steps.plan.output }}"
+      - id: translate_ja
+        name: Translate the tweet into Japanese
+        prompt: "Translate this tweet into natural, fluent Japanese. Keep hashtags, emojis, and links intact. Reply with only the translated tweet: {{ steps.tweet.output }}"
+```
+
+Zadanie `ideate` czeka na `date` i `catalog` dzięki polu `needs`, dlatego może odczytywać ich wyniki przez `jobs.<job>.<step>.output`. W obrębie tego samego zadania późniejsze kroki odczytują wcześniejsze za pomocą `steps.<id>.output`.
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Przepływy pracy" icon="diagram-project" href="/pl/workflows/introduction">Zadania, kroki i wszystkie rodzaje kroków.</Card>
+  <Card title="Tworzenie przepływów pracy" icon="pen-to-square" href="/pl/workflows/creating-workflows">Edytor Visual, YAML i asystent edycji w szczegółach.</Card>
+  <Card title="Zaawansowane przepływy pracy" icon="code-branch" href="/pl/workflows/advanced-workflows">Warunki, pętle, ponowienia, schematy wyjścia i podprzepływy.</Card>
+  <Card title="Automatyzacje" icon="clock" href="/pl/workflows/scheduled-jobs">Uruchamiaj przepływ pracy lub instrukcję agenta o ustalonej porze.</Card>
+</CardGroup>

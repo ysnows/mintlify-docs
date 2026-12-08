@@ -1,0 +1,108 @@
+---
+title: "Agenci kodujący"
+description: "Rozmawiaj z Claude Code, Codex, Grok Build, Antigravity, Muse Code i Grok Bot wewnątrz Enconvo oraz wybieraj, z których funkcji Enconvo mogą korzystać."
+---
+
+Agenci kodujący to narzędzia AI do programowania, z których już korzystasz — takie jak Claude Code i Codex — uruchamiane bezpośrednio na czatach w Enconvo. Sięgnij po jednego z nich, gdy pracujesz nad kodem w folderze projektu: edytuje pliki z podglądem zmian (diff), uruchamia polecenia i pyta przed działaniem, podczas gdy Enconvo utrzymuje czat, jego historię i zatwierdzenia w oknie Chat Window, SmartBar oraz na Twoim telefonie.
+
+| Agent kodujący | Twórca | Gdzie działa |
+| --- | --- | --- |
+| **Claude Code** | Anthropic | Na Twoim Macu, po zalogowaniu przez Claude |
+| **Codex** | OpenAI | Na Twoim Macu, po zalogowaniu przez ChatGPT |
+| **Grok Build** | xAI | Na Twoim Macu, po zalogowaniu przez Grok |
+| **Antigravity** | Google | Na Twoim Macu, po zalogowaniu przez Google |
+| **Muse Code** | Meta | Na Twoim Macu, po zalogowaniu przez Meta albo na własnym modelu lokalnym |
+| **Grok Bot** | xAI | W chmurze xAI, za pośrednictwem podłączonej przez Ciebie rutyny |
+
+## Zanim zaczniesz
+
+Każdy agent kodujący ma własną stronę w **Settings → Agent List**. Kliknij go, aby sprawdzić jego **Status**:
+
+1. Jeśli wyświetla **Not installed**, kliknij **Install** albo uruchom wyświetlone polecenie w aplikacji Terminal i kliknij **Check again**. Zbyt stara wersja wyświetla przycisk **Update**.
+2. W sekcji **Account** kliknij **Sign in with Claude**, **Sign in with ChatGPT**, **Sign in with Grok**, **Sign in with Google** albo **Sign in with Meta**. Enconvo używa tego samego logowania co wiersz poleceń danego agenta w Terminalu.
+
+Gdy sesja logowania Claude Code lub Codex wygasa w ciągu dziesięciu dni, strona agenta, lista **Updates** oraz widok **Board** w Project informują o tym przyciskiem **Sign in again**. Zadanie w widoku Board, którego agent kodujący został wylogowany, czeka ze statusem **Held** i wznawia pracę od razu po ponownym zalogowaniu.
+
+Muse Code działający na swoim modelu lokalnym nie wymaga logowania do konta Meta. Grok Bot wymaga natomiast rutyny — zobacz [Podłączanie Grok Bot](#podłączanie-grok-bot).
+
+## Rozmowa z agentem kodującym
+
+1. W oknie Chat Window wybierz agenta kodującego z kart agentów lub z menu agentów.
+2. Wskaż folder projektu, w którym ma pracować.
+3. Wpisz prośbę i wyślij. Jego kroki, różnice w plikach (diff) i polecenia pojawiają się na żywo na czacie, a prośby o zatwierdzenie wyświetlają się jako karty, na które możesz odpowiedzieć.
+
+Zatwierdzenia na czacie działają zgodnie z [trybem uprawnień](/pl/ai/agents) w Enconvo. W trybie **Full access** nowy czat Claude Code uruchamia się w trybie **Bypass permissions** (jeśli zezwalają na to ustawienia samego Claude Code), a nowy czat Codex w trybie **Full access**, więc żaden z nich nie pyta przed działaniem.
+
+Na czacie działającym w worktree karta **Pull request** w panelu bocznym (**⌃⇧P**) wyświetla pull request gałęzi na GitHubie lub pozwala utworzyć nowy. Zobacz [Chat Window](/pl/ai/chat).
+
+Aby wrócić do wcześniejszej sesji, wybierz **Resume a previous session**. Na liście znajdują się również sesje rozpoczęte bezpośrednio w wierszu poleceń agenta, pod nadanymi im nazwami.
+
+Czat rozpoczęty z Mavis możesz też przekazać agentowi kodującemu, kontynuując go w nowym czacie z tym agentem. Inni agenci mogą korzystać z agentów kodujących jako subagentów, a Project może przydzielać im zadania lub powierzyć jednemu z nich rolę lidera. Zobacz [Subagenci](/pl/ai/agents) oraz [Projects](/pl/ai/projects).
+
+### Claude Code: poziom rozumowania, tryb szybki i Ultracode
+
+Selektor poziomu rozumowania na czacie Claude Code ustawia intensywność analizy. Gdy sesja to obsługuje, selektor pokazuje także **Fast mode** oraz przełącznik **Ultracode**. Ultracode włącza orkiestrację przepływu pracy na resztę sesji przy dowolnym wybranym poziomie rozumowania i pozostaje włączony nawet po zmianie poziomu. Wpisanie `/effort ultracode` działa tak samo. W nowym czacie możesz ustawić tryb szybki i Ultracode przed wysłaniem pierwszej wiadomości.
+
+### Codex: ostrzeżenia
+
+Ostrzeżenia Codex pozostają poza treścią rozmowy. Wpisz `/warnings`, aby wyświetlić ich listę.
+
+### Muse Code: kontynuacja w Terminalu
+
+Aby kontynuować czat Muse Code w Terminalu, wybierz **Continue in Terminal** albo **Copy command**, aby skopiować polecenie. Czat otwiera się za pomocą `muse resume` w swoim folderze. Gdy zamkniesz tam Muse Code i ponownie wyślesz wiadomość z Enconvo, tury przeprowadzone w Terminalu wrócą do czatu.
+
+Pytania Muse Code o zatwierdzenie pokazują zmianę, jaką wprowadziłaby edycja. Gdy odrzucisz krok, treść wpisana przy **Deny** trafia do Muse Code w tej samej turze, dzięki czemu może od razu zareagować. Jego umiejętności oraz `/compact` znajdują się w menu `/`.
+
+<Note>
+Tryb Contributor mode w Muse Code jest domyślnie włączony, co pozwala firmie Meta trenować modele na Twoich promptach i kodzie. Enconvo nie zmienia tego ustawienia — wyłącz je w ustawieniach samego Muse Code.
+</Note>
+
+## Wybór funkcji Enconvo dostępnych dla agenta kodującego
+
+Agenci kodujący mogą korzystać na czatach z wtyczek Enconvo, takich jak wysyłanie wiadomości do Twoich agentów Enconvo, tworzenie obrazów i wideo, pamięć, przeglądarka oraz Computer Use. Na stronie agenta w **Settings → Agent List**, w sekcji **Enconvo Capabilities**:
+
+- Wyłącz **Enconvo Capabilities**, aby odciąć tego agenta od wszystkich wtyczek Enconvo.
+- Albo kliknij **Customize** obok **Plugins** i wyłączaj pojedyncze wtyczki. Wyłączona wtyczka jest ukryta przed agentem, a jej wywołania są odrzucane.
+
+Zmiana dotyczy również otwartych już czatów tego agenta. Czaty agentów kodujących w obszarze Workspace klienta pozostają całkowicie wewnątrz tego Workspace.
+
+## Podłączanie Grok Bot
+
+Grok Bot działa w chmurze xAI. Enconvo wysyła każdą wiadomość do rutyny Webhook utworzonej w Grok Bot i wyświetla odpowiedź na czacie — nawet jeśli nadejdzie z opóźnieniem.
+
+1. W Grok Bot utwórz rutynę z wyzwalaczem Webhook.
+2. Otwórz **Grok Bot** w **Settings → Agent List**, kliknij **Copy** obok **Routine instructions** i wklej je do rutyny.
+3. Dodaj adres URL webhooka i klucz rutyny jako poświadczenia na tej samej stronie, a następnie kliknij **Test**. Test czeka na odpowiedź rutyny do około 90 sekund.
+
+Dopóki rutyna nie jest podłączona, w selektorze agentów Grok Bot ma status **Not set up**. Każda wiadomość zużywa tygodniowy limit Twojego planu Grok Bot. Przycisk **Stop** przerywa wyłącznie oczekiwanie w Enconvo — wykonanie rutyny trwa nadal w chmurze, a odpowiedź, która nadejdzie później, wciąż zostanie dodana do czatu.
+
+Wiadomość może mieć do 32 000 znaków. Załączone pliki i obrazy pozostają na Twoim Macu; wysyłany jest wyłącznie tekst.
+
+### Zezwolenie Grok Bot na wywoływanie Enconvo
+
+Dzięki serwerowi MCP Enconvo Grok Bot może odpowiadać na Twoje czaty, wysyłać powiadomienia na Twojego Maca i sparowane telefony oraz prosić agenta na Twoim Macu o wykonanie zadania.
+
+1. Na stronie Grok Bot w sekcji **Grok Bot calling Enconvo** kliknij **Connect**. Wymaga to zalogowania na Twoje konto Enconvo.
+2. W Grok Bot otwórz **Plugins**, dodaj wyświetlony **Server URL** i zaloguj się na swoje konto Enconvo, gdy Grok Bot o to poprosi.
+
+Każde żądanie do agenta na Twoim Macu czeka na Twoją zgodę, chyba że włączysz **Always allow ask_mac**. Żądania pozostają widoczne na czacie **Grok Bot on this Mac**. Kliknij **Disconnect**, aby zablokować wywoływanie Enconvo przez Grok Bot; rozłączenie lub przejście Twojego Maca w tryb offline wycofuje wciąż oczekujące żądanie.
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Czat informuje, że agent nie jest zalogowany | Otwórz stronę agenta w **Settings → Agent List** i kliknij **Sign in again**. Czat z Mavis lub aplikacja wywołująca tego agenta otrzymuje ten sam błąd logowania, a jego zadania w widoku Board czekają jako **Held**, dopóki się nie zalogujesz. |
+| Agent ma status **Not installed** lub zbyt starą wersję | Kliknij **Install** lub **Update** na jego stronie, a następnie **Check again**. |
+| Muse Code informuje, że Enconvo wymaga aktualizacji | Zaktualizuj Enconvo, aby współpracowało z nowszą wersją Muse Code. |
+| Grok Bot ma status **Not set up** | Dodaj adres URL webhooka i klucz rutyny na stronie Grok Bot i kliknij **Test**. |
+| Test Grok Bot zgłasza zbyt wiele wiadomości | Rutyna lub Enconvo odrzuca chwilowo nadmiar wiadomości. Spróbuj ponownie później. |
+| Czat Muse Code otwarty w Terminalu nie chce wysłać wiadomości | Zamknij Muse Code w Terminalu, aby przywrócić jego tury, a następnie wyślij wiadomość z Enconvo. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Subagenci, role i zatwierdzanie działań.</Card>
+  <Card title="Projects" icon="folder" href="/pl/ai/projects">Przydzielaj zadania programistyczne zespołowi w jednym folderze.</Card>
+  <Card title="Chat Window" icon="comments" href="/pl/ai/chat">Rozpoczynaj, prowadź i porządkuj czaty.</Card>
+  <Card title="Hooki" icon="anchor" href="/pl/configuration/hooks">Uruchamiaj własne polecenia, gdy agent podejmuje działania.</Card>
+</CardGroup>

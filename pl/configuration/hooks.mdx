@@ -1,0 +1,440 @@
+---
+title: "Hooki"
+description: "Automatycznie uruchamiaj polecenie powłoki lub wysyłaj webhooka, gdy agent startuje, używa narzędzia albo kończy pracę."
+---
+
+Hooki uruchamiają polecenie powłoki lub wysyłają żądanie HTTP, gdy w Enconvo zajdzie określone zdarzenie — na przykład agent uruchamia się, kończy pracę, napotyka błąd lub używa narzędzia. Konfiguruje się je w pliku JSON, dzięki czemu możesz dodać powiadomienia, logi, lokalne automatyzacje lub integracje bez pisania rozszerzenia.
+
+<Note>
+Większość hooków działa w trybie „wyślij i zapomnij” (fire-and-forget): uruchamiają się w tle i nie blokują Enconvo. Wyjątkiem podczas uruchomień agenta są `PreToolUse`, `Stop` oraz `SubagentStop`. Agent czeka na ich wynik, więc mogą zablokować wywołanie narzędzia albo odesłać agenta z powrotem do pracy. Zobacz [Hooki blokujące](#hooki-blokujące).
+</Note>
+
+## Szybki start
+
+<Steps>
+  <Step title="Utwórz folder na hooki">
+    ```bash
+    mkdir -p ~/.enconvo
+    ```
+  </Step>
+
+  <Step title="Utwórz plik ~/.enconvo/hooks.json">
+    ```json
+    {
+      "hooks": {
+        "UserPromptSubmit": [
+          {
+            "hooks": [
+              {
+                "type": "command",
+                "command": "echo 'Agent status changed' >> /tmp/enconvo-hooks.log"
+              }
+            ]
+          }
+        ]
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Wyzwól agenta">
+    Uruchom dowolnego agenta lub polecenie czatu. Gdy jego status się zmieni, Enconvo uruchomi
+    skonfigurowane polecenie i dopisze wiersz do `/tmp/enconvo-hooks.log`.
+  </Step>
+</Steps>
+
+## Plik konfiguracyjny
+
+Hooki zapisywane są w pliku:
+
+```text
+~/.enconvo/hooks.json
+```
+
+Gdy nowy plik nie istnieje, Enconvo odczytuje również starszy plik `~/.config/enconvo/hooks.json`. Jeśli istnieją oba, pierwszeństwo ma `~/.enconvo/hooks.json`.
+
+Plik jest odczytywany ponownie przy każdym zdarzeniu, więc możesz edytować hooki w czasie działania Enconvo bez konieczności ponownego uruchamiania aplikacji.
+
+## Zarządzanie hookami w ustawieniach
+
+Otwórz **Settings → Hooks**, aby zobaczyć hooki z pliku `~/.enconvo/hooks.json` pogrupowane według zdarzeń. Włączaj lub wyłączaj pojedyncze wpisy za pomocą ich przełączników albo kliknij **Open hooks.json**, aby edytować plik. Wyłączenie lub włączenie wpisu zapisuje w nim `enabled: false` lub `enabled: true` bez zmieniania jego polecenia ani webhooka.
+
+## Hooki z wtyczek
+
+Wtyczki Claude Code i Codex, takie jak context-mode, mogą dostarczać własne hooki. Gdy na nie zezwolisz, działają tak samo jak w Claude Code: przy starcie czatu, wokół każdej wiadomości, wywołania narzędzia i kompaktowania, a także gdy odpowiedź się nie powiedzie lub agent zakończy pracę.
+
+1. Zainstaluj wtyczkę z sekcji **Plugins** albo przekaż agentowi na czacie jej repozytorium GitHub, adres Git, plik ZIP lub pakiet npm. Agent wyświetli kartę instalacji wtyczki.
+2. Przed instalacją zaznacz **Allow its hooks to run**. Wtyczka zainstalowana bez tej opcji informuje, że jej hooki są wyłączone; możesz je włączyć później, klikając **Allow hooks**.
+
+Jeśli aktualizacja wtyczki zmieni jej hooki, przestaną się one uruchamiać, dopóki ich nie sprawdzisz i ponownie na nie nie zezwolisz. Hooki, których Enconvo nie potrafi uruchomić, są oznaczone na karcie jako nieuruchamiane w Enconvo.
+
+## Jak działają hooki
+
+Gdy zajdzie zdarzenie, Enconvo:
+
+1. Wczytuje `~/.enconvo/hooks.json`.
+2. Sięga po `~/.config/enconvo/hooks.json` tylko wtedy, gdy nowy plik nie istnieje.
+3. Szuka wewnątrz głównego obiektu `hooks` wpisów, których klucz pasuje do nazwy zdarzenia.
+4. Stosuje opcjonalne wyrażenie regularne z pola `matcher`.
+5. Pomija wpisy z ustawieniem `enabled` równym `false`.
+6. Uruchamia wszystkie dopasowane hooki współbieżnie.
+
+Nazwy zdarzeń hooków są zgodne z cyklem życia Claude Code i Codex: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PermissionRequest`, `PostToolUse`, `Stop` oraz `SubagentStop`. Starsze nazwy zdarzeń Enconvo oraz starsza płaska struktura JSON nadal działają w istniejących instalacjach, ale nowe zapisy korzystają z zagnieżdżonego formatu w stylu Codex.
+
+## Opis konfiguracji
+
+```json
+{
+  "hooks": {
+    "event_name": [
+      {
+        "matcher": "optional_regex_filter",
+        "enabled": true,
+        "hooks": [
+          { "type": "command", "command": "..." },
+          { "type": "http", "url": "..." }
+        ]
+      }
+    ]
+  }
+}
+```
+
+| Pole | Typ | Wymagane | Opis |
+|-------|------|----------|-------------|
+| `hooks` | object | Tak | Mapa zdarzeń indeksowana nazwą zdarzenia. |
+| `event_name` | string | Tak | Zdarzenie, na które hook nasłuchuje. Użyj go jako klucza wewnątrz `hooks`. |
+| `matcher` | string | Nie | Filtr oparty na wyrażeniu regularnym. Dla zdarzeń narzędzi dopasowuje `toolName`, `toolTitle` lub `path`; dla pozostałych zdarzeń dopasowuje nazwę zdarzenia hooka. |
+| `enabled` | boolean | Nie | Ustaw na `false`, aby zachować wpis w konfiguracji, ale pominąć jego wykonanie. Domyślnie `true`. |
+| `hooks` | array | Tak | Tablica hooków poleceń i HTTP do wykonania. |
+
+### Hook polecenia (command)
+
+Hook polecenia uruchamia polecenie powłoki. Enconvo przekazuje dane zdarzenia na standardowe wejście (`stdin`) polecenia w formacie JSON.
+
+```json
+{
+  "type": "command",
+  "command": "bash ~/.enconvo/hooks/on-status-change.sh",
+  "timeout": 30000
+}
+```
+
+| Pole | Typ | Domyślnie | Opis |
+|-------|------|---------|-------------|
+| `type` | `"command"` | - | Wymagany typ hooka. |
+| `command` | string | - | Polecenie powłoki do wykonania. |
+| `timeout` | number | `30000` | Limit czasu w milisekundach. |
+
+### Hook HTTP
+
+Hook HTTP wysyła dane zdarzenia jako treść żądania JSON.
+
+```json
+{
+  "type": "http",
+  "url": "https://example.com/webhook",
+  "method": "POST",
+  "headers": {
+    "Authorization": "Bearer your-token"
+  },
+  "timeout": 30000
+}
+```
+
+| Pole | Typ | Domyślnie | Opis |
+|-------|------|---------|-------------|
+| `type` | `"http"` | - | Wymagany typ hooka. |
+| `url` | string | - | Adres URL punktu końcowego HTTP. |
+| `method` | string | `"POST"` | Metoda HTTP. |
+| `headers` | object | `{}` | Dodatkowe nagłówki żądania. |
+| `timeout` | number | `30000` | Limit czasu w milisekundach. |
+
+## Hooki blokujące
+
+Podczas uruchomienia agenta lub bota trzy zdarzenia działają jako hooki blokujące. Zanim agent przejdzie dalej, czeka na wszystkie dopasowane hooki (uruchamiają się równolegle) i interpretuje ich wynik w ten sam sposób co Claude Code i Codex.
+
+| Zdarzenie | Kiedy | Co hook może zrobić |
+|-------|------|----------------------|
+| `PreToolUse` | Tuż przed uruchomieniem wywołania narzędzia. Pole `matcher` jest sprawdzane względem nazwy narzędzia, tytułu oraz ścieżki trasy. | Zablokować wywołanie albo przepisać jego dane wejściowe. |
+| `Stop` | Tuż przed zakończeniem tury agenta z odpowiedzią. | Odesłać agenta z powrotem do pracy z instrukcją. |
+| `SubagentStop` | Tuż przed zakończeniem pracy subagenta. | Odesłać subagenta z powrotem do pracy z instrukcją. |
+
+Hook podejmuje decyzję na jeden z dwóch sposobów:
+
+- **Kod wyjścia 2** blokuje działanie. Tekst wypisany przez polecenie na `stderr` stanowi uzasadnienie.
+- **Kod wyjścia 0 z JSON-em na `stdout`.** Dowolne inne wyjście, kod wyjścia, błąd lub przekroczenie limitu czasu nie podejmuje żadnej decyzji i wykonanie trwa dalej tak, jakby hooka nie było.
+
+```json
+{
+  "hookSpecificOutput": {
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Writing outside the project is not allowed."
+  }
+}
+```
+
+| Wyjście JSON | Efekt |
+|-------------|--------|
+| `hookSpecificOutput.permissionDecision: "deny"` | `PreToolUse`: wywołanie nie zostaje uruchomione. Model otrzymuje `permissionDecisionReason` jako wynik narzędzia i może wybrać inną drogę. |
+| `hookSpecificOutput.permissionDecision: "ask"` | Traktowane jak `deny`. Enconvo nie ma jeszcze monitu potwierdzenia dla hooków. |
+| `hookSpecificOutput.permissionDecision: "allow"` | `PreToolUse`: wywołanie zostaje uruchomione. |
+| `hookSpecificOutput.updatedInput` | `PreToolUse`: wywołanie uruchamia się z tymi danymi wejściowymi zamiast danych od modelu. |
+| `{ "decision": "block", "reason": "..." }` | `Stop` / `SubagentStop`: agent kontynuuje pracę z treścią `reason` jako kolejną instrukcją. W `PreToolUse` blokuje wywołanie. |
+| `{ "decision": "approve" }` | Tak samo jak `allow`. |
+
+Hooki HTTP podejmują decyzję za pomocą odpowiedzi 2xx z takim samym obiektem JSON w treści.
+
+Gdy pasuje kilka hooków, `deny` wygrywa z `ask`, które wygrywa z `allow`. Uzasadnienia są łączone, a z pola `updatedInput` używana jest ostatnia wartość.
+
+Hook `Stop` może odesłać agenta do pracy najwyżej 5 razy w jednej turze. Podczas drugiego i kolejnych sprawdzeń pole `stop_hook_active` ma wartość `true`, dzięki czemu hook może pozwolić agentowi zakończyć pracę po wykonaniu instrukcji. Blokowanie `Stop` obowiązuje wyłącznie przy normalnym zakończeniu pracy agenta; nieudane lub przerwane uruchomienie nadal wyzwala `Stop` w tle.
+
+<Tip>
+Agent czeka na hooki blokujące, więc wolny hook `PreToolUse` spowalnia każde wywołanie narzędzia, a wolny hook `Stop` opóźnia zakończenie tury. Dbaj o ich szybkość, ustaw krótki `timeout` albo uruchamiaj powolne operacje w tle (`command &`).
+</Tip>
+
+Hooki blokujące otrzymują standardową [strukturę danych zdarzenia](#struktura-danych-zdarzenia) rozszerzoną o pola Claude Code na najwyższym poziomie:
+
+```json
+{
+  "hook_event_name": "PreToolUse",
+  "session_id": "Qx2...",
+  "cwd": "/Users/you/project",
+  "tool_name": "bash",
+  "tool_input": { "command": "rm -rf build" },
+  "tool_use_id": "call_1",
+  "event": "PreToolUse",
+  "sourceEvent": "agent_tool_step_changed",
+  "params": { "toolName": "bash", "status": "running", "sessionId": "Qx2..." },
+  "timestamp": 1742313600000
+}
+```
+
+Zdarzenia `Stop` i `SubagentStop` otrzymują pola `stop_hook_active` oraz `last_assistant_message` zamiast pól narzędzia. Hooki poleceń uruchamiają się w katalogu roboczym agenta.
+
+### Blokowanie niebezpiecznego polecenia
+
+```bash
+#!/bin/bash
+# ~/.enconvo/hooks/guard.sh
+COMMAND=$(jq -r '.tool_input.command // empty')
+if echo "$COMMAND" | grep -q 'rm -rf /'; then
+  echo "Deleting from the filesystem root is not allowed." >&2
+  exit 2
+fi
+```
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "bash",
+        "hooks": [{ "type": "command", "command": "bash ~/.enconvo/hooks/guard.sh", "timeout": 5000 }]
+      }
+    ]
+  }
+}
+```
+
+### Wymuszenie uruchomienia testów przed zakończeniem
+
+```bash
+#!/bin/bash
+# ~/.enconvo/hooks/require-tests.sh
+[ "$(jq -r '.stop_hook_active')" = "true" ] && exit 0
+echo '{"decision":"block","reason":"Run the test suite and fix any failures before you finish."}'
+```
+
+## Struktura danych zdarzenia
+
+Hooki poleceń otrzymują ten obiekt JSON na `stdin`. Hooki HTTP otrzymują ten sam obiekt JSON jako treść żądania.
+
+```json
+{
+  "event": "UserPromptSubmit",
+  "fullEvent": "event-UserPromptSubmit",
+  "sourceEvent": "run_status_changed",
+  "sourceFullEvent": "event-run_status_changed",
+  "params": {
+    "commandKey": "agent|main",
+    "runStatus": "running"
+  },
+  "timestamp": 1742313600000
+}
+```
+
+| Pole | Opis |
+|-------|-------------|
+| `event` | Krótka nazwa zdarzenia. |
+| `fullEvent` | Wewnętrzna nazwa zdarzenia z prefiksem `event-`. |
+| `sourceEvent` | Oryginalne zdarzenie Enconvo, które wygenerowało to zdarzenie hooka (gdy zdarzenie zostało zmapowane pod zgodność z Codex). |
+| `sourceFullEvent` | Oryginalna wewnętrzna nazwa zdarzenia z prefiksem `event-`. |
+| `params` | Dane specyficzne dla zdarzenia. |
+| `timestamp` | Znacznik czasu Unix w milisekundach. |
+
+Hooki działające w tle również otrzymują pola Claude Code: `hook_event_name`, `session_id` (gdy zdarzenie je posiada), a dla zdarzeń narzędzi — `tool_name`, `tool_input` oraz `tool_use_id`.
+
+## Dostępne zdarzenia
+
+| Zdarzenie | Parametry | Kiedy |
+|-------|--------|------|
+| `SessionStart` | `{ command, commandKey }` | Tworzona jest nowa sesja czatu. |
+| `UserPromptSubmit` | `{ commandKey, runStatus, status?, sessionId? }` | Agent, czat lub bot startuje na podstawie danych wejściowych użytkownika. |
+| `PreToolUse` | `{ toolCallId, toolName, toolTitle?, status, sessionId?, commandKey? }` | Rozpoczyna się wywołanie narzędzia. Blokujące podczas uruchomień agenta. |
+| `PermissionRequest` | `{ toolCallId, toolName, toolTitle?, status, sessionId?, commandKey? }` | Wywołanie narzędzia przechodzi w stan prośby o uprawnienie lub odmowy. |
+| `PostToolUse` | `{ toolCallId, toolName, toolTitle?, status, sessionId?, commandKey? }` | Wywołanie narzędzia kończy się powodzeniem, błędem, ukończeniem lub odmową. |
+| `Stop` | `{ commandKey, runStatus, status?, sessionId? }` | Uruchomienie agenta, czatu lub bota osiąga stan końcowy. Blokujące, gdy agent kończy pracę normalnie. |
+| `SubagentStop` | `{ commandKey, runStatus, status?, sessionId? }` | Subagent za chwilę zakończy pracę. Blokujące. Subagenci nie wyzwalają `Stop`. |
+
+Starsze nazwy Enconvo, takie jak `run_status_changed` i `agent_tool_step_changed`, nadal działają, więc istniejących plików z hookami nie trzeba od razu migrować.
+
+## Gotowe przykłady
+
+### Powiadomienie macOS po błędzie agenta
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "STATUS=$(cat | jq -r '.params.runStatus // .params.status') && [ \"$STATUS\" = \"failed\" ] && osascript -e 'display notification \"An agent failed\" with title \"EnConvo\"'"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Logowanie zmian statusu agenta
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -c '{time: (.timestamp / 1000 | strftime(\"%Y-%m-%d %H:%M:%S\")), agent: .params.commandKey, status: (.params.runStatus // .params.status)}' >> ~/.enconvo/agent-status.log"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Logowanie wywołań narzędzi agenta
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.params | \"\\(.status) \\(.toolName) \\(.toolCallId)\"' >> ~/.enconvo/agent-tools.log"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Wysyłanie na Slacka
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "http",
+            "url": "https://hooks.slack.com/services/YOUR/WEBHOOK/URL"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+### Własny skrypt
+
+Utwórz skrypt odczytujący dane zdarzenia z `stdin`:
+
+```bash
+#!/bin/bash
+# ~/.enconvo/hooks/on-status-change.sh
+INPUT=$(cat)
+STATUS=$(echo "$INPUT" | jq -r '.params.runStatus // .params.status')
+AGENT=$(echo "$INPUT" | jq -r '.params.commandKey')
+
+echo "[$(date)] $AGENT -> $STATUS" >> /tmp/enconvo-hooks.log
+
+if [ "$STATUS" = "failed" ]; then
+  osascript -e "display notification \"$AGENT failed\" with title \"EnConvo\""
+fi
+```
+
+Odwołaj się do niego w `~/.enconvo/hooks.json`:
+
+```json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ~/.enconvo/hooks/on-status-change.sh"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Nadaj skryptowi uprawnienia do wykonywania:
+
+```bash
+chmod +x ~/.enconvo/hooks/on-status-change.sh
+```
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Hook się nie uruchomił | Sprawdź, czy `~/.enconvo/hooks.json` jest poprawnym plikiem JSON, czy klucz najwyższego poziomu odpowiada nazwie zdarzenia oraz czy polecenie działa, gdy uruchamiasz je ręcznie. Jeśli nadal masz `~/.config/enconvo/hooks.json`, jest on ignorowany, dopóki istnieje nowy plik. |
+| Brak pewności, czy hooki blokują Enconvo | Podczas uruchomień agenta blokują wyłącznie `PreToolUse`, `Stop` oraz `SubagentStop`. Wszystkie pozostałe hooki działają w trybie „wyślij i zapomnij”. Jeśli jakikolwiek hook zawiedzie lub przekroczy limit czasu, Enconvo zapisuje błąd w logu i działa dalej tak, jakby hooka nie było. |
+| Hooki wtyczki się nie uruchamiają | Otwórz wtyczkę i kliknij **Allow hooks**. Po aktualizacji, która zmieniła jej hooki, sprawdź je i zezwól na nie ponownie. |
+| Polecenie nie może znaleźć skryptu lub pliku binarnego | Użyj ścieżek bezwzględnych. Rozwijanie znaku `~` działa przy uruchamianiu przez powłokę, ale ścieżki bezwzględne łatwiej debugować. |
+
+### Ręczne testowanie skryptu
+
+Przekaż przykładowe dane zdarzenia na wejście skryptu:
+
+```bash
+echo '{"event":"Stop","params":{"commandKey":"agent|main","runStatus":"failed"},"timestamp":1742313600000}' | bash ~/.enconvo/hooks/on-status-change.sh
+```
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">
+    Poznaj agentów Enconvo i własne boty
+  </Card>
+  <Card title="Dokumentacja API rozszerzeń" icon="code" href="/extensions/extension-api-reference">
+    Twórz rozszerzenia emitujące lub nasłuchujące zdarzeń
+  </Card>
+</CardGroup>
