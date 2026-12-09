@@ -20,12 +20,18 @@ const lower = new Map();
 for (const k of Object.keys(strings)) if (!lower.has(k.toLowerCase())) lower.set(k.toLowerCase(), k);
 const glossary = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/glossary.json'), 'utf8'));
 
-const stripCode = (t) => t.replace(/^\s*```[\s\S]*?^\s*```/gm, '').replace(/`[^`\n]*`/g, '');
+const stripCode = (t) => t.replace(/^\s*(`{3,})[^\n]*\n[\s\S]*?^\s*\1\s*$/gm, '').replace(/`[^`\n]*`/g, '');
 function candidates(text) {
   const out = new Set();
   const add = (s) => { s = s.trim().replace(/[.:,;]+$/, ''); if (s.length >= 2 && s.length <= 60) out.add(s); };
+  for (const m of text.matchAll(/^#{1,6}\s+([^\n]+)$/gm)) {
+    const heading = m[1].replace(/\s+#+\s*$/, '').replace(/\*\*/g, '');
+    add(heading);
+    heading.split(/\s*[→>]\s*/).forEach(add);
+  }
   for (const m of text.matchAll(/\*\*([^*\n]+)\*\*/g)) { add(m[1]); m[1].split(/\s*[→>]\s*/).forEach(add); }
   for (const m of text.matchAll(/^.*→.*$/gm)) m[0].split('→').forEach((seg) => add(seg.replace(/^.*?(\*\*|\b(?:Open|Go to|Choose|Select|Click|In|Under)\s)/i, '').replace(/\*\*/g, '')));
+  for (const m of text.matchAll(/\[([^\]\n]{2,60})\]\(/g)) add(m[1].replace(/\*\*/g, ''));
   for (const m of text.matchAll(/[“"]([^”"\n]{2,60})[”"]/g)) add(m[1]);
   for (const m of text.matchAll(/\b(?:title|label|sidebarTitle)=["']([^"']+)["']/g)) add(m[1]);
   return out;

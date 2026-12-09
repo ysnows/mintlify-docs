@@ -346,7 +346,7 @@ Pole odwołujące się do niedostępnej wartości pokazuje pod spodem ostrzeżen
 
 Każdy poniższy fragment jest wpisem kroku: umieść go na liście `steps` wewnątrz zadania. W edytorze Wizualny wybierz ten sam typ kroku w selektorze kroków.
 
-### Shell
+### Powłoka
 
 ```yaml
 - id: today
@@ -374,7 +374,7 @@ Wywołuje model jeden raz. Użyj [schematów wyjścia](/pl/workflows/advanced-wo
 
 Podaj klucz polecenia zainstalowanego agenta. O jego możliwościach decydują włączone u niego narzędzia i ustawienia dostawcy.
 
-### Tool
+### Narzędzie
 
 ```yaml
 - id: saved
@@ -385,15 +385,15 @@ Podaj klucz polecenia zainstalowanego agenta. O jego możliwościach decydują w
 
 Pole `tool` to trasa Local API rozdzielona ukośnikiem, a `with` przekazuje parametry (`params` jest aliasem). Dostępne trasy sprawdzisz w **Ustawienia → Interfejsy API** albo prosząc asystenta edycji o przejrzenie zainstalowanych narzędzi.
 
-### Transform
+### Przekształć
 
 Użyj `uses: transform` z polem `value`, aby łączyć dane wejściowe lub poprzednie wyniki bez wywoływania modelu. Przykład w sekcji [Edycja pliku YAML](#edycja-pliku-yaml) używa dwóch kroków typu transform.
 
-### Subworkflow
+### Podprzepływ pracy
 
 Użyj `uses: workflow` z zapisanym identyfikatorem `workflowId` albo osadzonym dokumentem `workflow`, aby uruchomić podrzędny proces wielokrotnego użytku. W edytorze Wizualny wybierz zapisany przepływ po nazwie i wypełnij w formularzu wymagane przez niego wejścia. Krok Subworkflow bez wybranego przepływu nie przechodzi dalej — zatrzymuje uruchomienie i informuje, czego brakuje. Zobacz [Zaawansowane przepływy pracy](/pl/workflows/advanced-workflows).
 
-### Approval
+### Zatwierdzenie
 
 ```yaml
 - id: confirm
@@ -403,7 +403,7 @@ Użyj `uses: workflow` z zapisanym identyfikatorem `workflowId` albo osadzonym d
 
 Enconvo wyświetla treść `message` wraz z przyciskami **Zatwierdź** i **Odrzuć** i czeka na Twoją odpowiedź — domyślnie do 24 godzin, chyba że krok określa `timeoutMs`. Po zatwierdzeniu wykonują się kolejne kroki. Po odrzuceniu lub braku odpowiedzi krok jest traktowany jak niespełniony warunek: kolejne kroki zostają pominięte, a uruchamia się jego krok `else_of`. Pole `steps.confirm.output.feedback` przechowuje komentarz wpisany przy odrzuceniu. Umieszczaj ten krok tuż przed działaniem, które wysyła, publikuje, usuwa lub płaci. Gdy po odrzuceniu wybierzesz **Spróbuj ponownie**, nowe uruchomienie otrzymuje informację o tym, co i dlaczego zostało odrzucone. Odrzucenie zatwierdzenia wewnątrz podprzepływu zatrzymuje całe uruchomienie, nie tylko podprzepływ.
 
-### Judge
+### Sędzia
 
 ```yaml
 - id: urgent
@@ -414,7 +414,7 @@ Enconvo wyświetla treść `message` wraz z przyciskami **Zatwierdź** i **Odrzu
 
 Jev, szybki model decyzyjny Enconvo Cloud, odpowiada na pytanie `question` dotyczące `input`, zwracając `yes` oraz `probability`. Pole `yes` przyjmuje wartość prawdy, gdy prawdopodobieństwo osiągnie próg `threshold` (domyślnie 0,5). Rozgałęziaj wykonanie za pomocą `if: "{{ steps.urgent.output.yes }}"` oraz kroku `else_of`.
 
-### Classify
+### Klasyfikuj
 
 ```yaml
 - id: kind
