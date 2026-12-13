@@ -3,7 +3,7 @@ title: "Live Talk"
 description: "Call your Agent and talk things through: it listens, answers in its own voice, and starts tasks while you talk."
 ---
 
-Live Talk is a voice call with your Agent. You talk without holding a key, the Agent answers out loud, and it can start tasks with its enabled tools while the call goes on. To turn speech into typed text instead, use [Dictation](/features/dictation).
+Live Talk is a full-duplex voice call with your Agent. You talk without holding a key, the Agent answers out loud, and it can start tasks with its enabled tools while the call goes on. By default, calls run in **Speech to speech** mode using **GPT Live** across your Mac, iPhone, and Android; you can also switch to **Gemini Live** on your Mac (with your own Gemini API key) or to **Three steps** (separate Listen, Think, and Speak models). To turn speech into typed text instead, use [Dictation](/features/dictation).
 
 ## Before you start
 
@@ -12,12 +12,12 @@ Enconvo needs Microphone access in macOS. Select a working microphone and speake
 ## Start and end a call
 
 1. Open a chat with the Agent you want to talk to.
-2. Click **Live Talk** beside the microphone. Wait for the call to connect.
+2. Click **Live Talk** beside the microphone. Calls stay quiet while dialing and play a short chime once connected (turn off **Call sounds** in Settings to connect silently).
 3. Talk. There is no key to hold, and you can talk over the Agent at any time to make it stop and listen.
 4. For a bigger job, name the result you want and give enough context. The job runs as a task in its own chat. Expand the working details to see its progress or results.
 5. Use the microphone control to mute, or the hang-up control to end the call. Tasks keep running after you hang up.
 
-Spoken turns are saved in the regular chat history, so reopening the chat lets you review the dialogue and work details. A quiet call stays connected until you hang up. A task's links in the chat bring you back to the call.
+Spoken turns are saved in the regular chat history, so reopening the chat lets you review the dialogue and work details. A **Speech to speech** call hangs up after 60 seconds of silence, and falls back quietly to **Three steps** if free minutes or Cloud points run out before it connects. A **Three steps** call stays connected until you hang up. A task's links in the chat bring you back to the call.
 
 ## Ask without starting a task
 
@@ -35,16 +35,38 @@ Agents can also call you, on the iPhone app or your phone number, when a task ne
 
 You can also start a call from an [Avatar](/features/avatar), which then appears as the speaker, or from Voice Chat in the [iPhone app](/integrations/iphone-app). During a call on the iPhone or Android app, the **Remote Screen** tool opens your computer's screen in a small floating window over the call; see [Use your computer's screen](/integrations/iphone-app#use-your-computers-screen). Turn on **Live Screen** to let the Agent see your screen during a call.
 
+## Speech to speech and Three steps
+
+Open **Settings → Live Talk** and choose **How calls talk**:
+
+- **Speech to speech** (default): one live model hears and talks at once. Pick **GPT Live** (available on Mac, iPhone, and Android with all 30 OpenAI voices labeled by language, accent, and gender) or **Gemini Live** (on Mac with your own Gemini API key; sees your screen while **Live Screen** is on).
+- **Three steps**: separate **Listen**, **Think**, and **Speak** models. Reply text streams sentence by sentence over persistent live connections across ElevenLabs (Flash, Multilingual, Turbo), Fish Audio, MiniMax, Speechify, Soniox, DeepSeek, and AssemblyAI.
+
+Under **Speech to speech → Access**, choose how calls connect and pay:
+
+| Access | Available on | What to know |
+| --- | --- | --- |
+| **Enconvo Cloud** | Mac, iPhone, Android (GPT Live) | 2,500 points per minute, billed by the second (silence counts too). Free plans include up to 5 minutes per month. |
+| **OpenAI API key** / **Gemini API key** | Mac (GPT Live & Gemini Live); iPhone & Android (GPT Live) | Uses your own official vendor key; billed directly by OpenAI ($0.05/min for GPT Live) or Google. |
+| **ChatGPT subscription** | Mac (GPT Live) | Uses your ChatGPT sign-in directly (same sign-in as **AI Model**) and speaks in GPT Live's default voice. |
+
+Turn on **Phone calls too** to use **Speech to speech** on phone calls your Mac places over your iPhone line, Twilio, or Telnyx (including outside calls that press keys to navigate phone menus). Calls your Agent answers for you keep **Three steps**.
+
 ## Settings
 
-Open **Settings → Live Talk**:
+Open **Settings → Live Talk**. Each payment and connection option shows whether it is **Ready** and offers one step to set it up.
 
 | Setting | What it changes |
 | --- | --- |
-| **Listen** | How the call hears you. **Enconvo Cloud Fast** (the default) and **ElevenLabs Scribe** (Scribe v3 Live) hear each word as you say it. You can also pick a model that runs on your Mac, or any speech model. |
-| **Think** | The model the Agent talks with. **Same as the Chat** (the default) uses a fast model of the chat's own provider, so a call in a chat on your own API key doesn't spend Enconvo Cloud points. In a chat on Enconvo Cloud it is Enconvo Fast, which answers with DeepSeek V4.1 Flash, also sees what you show it, and is billed as that model; calls on a paid plan or trial stay free. Bigger jobs go to your Agent and run on the model picked for that chat. |
-| **Speak** | The voice the Agent answers in, ElevenLabs v4 Turbo by default. Phonon runs on your Mac, free and offline, in 15 languages (excluding Chinese; see [Text-to-Speech](/ai/text-to-speech) for the list). Additional language packs are not downloaded automatically, and the 40M packs require signing in to Enconvo; any other or un-downloaded language uses the **System** voice. Applies from the next call. |
+| **How calls talk** | Switch between **Speech to speech** (default) and **Three steps**. |
+| **Service** / **Access** / **Voice** | For **Speech to speech**: choose **GPT Live** or **Gemini Live**, your billing access, and one of the 30 labeled GPT Live voices (when not using ChatGPT subscription). |
+| **Phone calls too** | Uses **Speech to speech** on outbound phone calls placed from your Mac. |
+| **Listen** | For **Three steps**: how the call hears you. **Enconvo Cloud Fast** (default), **Cohere Transcribe 2 Nano**, **ElevenLabs Scribe**, **AssemblyAI** (uses Sync STT with your own key), or any local or custom speech model. |
+| **Think** | For **Three steps**: the model the Agent talks with. **Same as the Chat** (default) uses a fast model of the chat's own provider, or Enconvo Fast on Enconvo Cloud. Local models load as the call starts and restart automatically in the background (up to 60 seconds) if the local engine stops, instead of switching to Enconvo Cloud. |
+| **Speak** | For **Three steps**: the voice the Agent answers in, including ElevenLabs, Fish Audio, Gemini, [AssemblyAI](/providers/assemblyai) (own key or Enconvo Cloud, also synced to iPhone and Android), and **Phonon**. Phonon runs on your Mac, free and offline, in 15 languages (excluding Chinese; see [Text-to-Speech](/ai/text-to-speech) for the list). Additional language packs are not downloaded automatically, and the 40M packs require signing in to Enconvo; any other or un-downloaded language uses the **System** voice. Applies from the next call. |
 | **Voice Expression** | How much the tone of each reply may change to fit the conversation: **Off**, **Subtle**, or **Expressive**. Works with ElevenLabs, Fish Audio, and Gemini voices. |
+| **Greet on connect** | Says hello as soon as a call connects. Turn off to stay quiet until you speak. Saved per device on Mac, iPhone, and Android. |
+| **Call sounds** | Plays a short tone when a call connects. Turn off to connect silently. Saved per device on Mac, iPhone, and Android. |
 | **New conversation after** | A call within this many minutes of the last one picks up where it left off, Avatar calls included. **0** always continues it. |
 | **Quick Actions** | **Manage** opens **Settings → Quick Actions**, the things the Agent does at once when you ask, without starting a task. |
 
@@ -56,7 +78,8 @@ Live Talk's **Think** model is set here. You can also pick it under **Task model
 
 | Problem | What to do |
 | --- | --- |
-| The call doesn't connect | Read the connection error, then check your **Listen**, **Think**, and **Speak** choices. For Cloud services, check your points in **Settings → Points Usage**. |
+| The call doesn't connect | Read the connection error, then check your **Speech to speech** access or **Listen**, **Think**, and **Speak** choices. For Cloud services, check your points in **Settings → Points Usage**. |
+| ChatGPT sign-in expired, voice limit reached, or proxy blocked | Follow the action on the notice in **Settings → Live Talk** to sign in again, check when your plan's voice limit resets, adjust your proxy, or switch to **Enconvo Cloud**, your **OpenAI API key**, or **Three steps**. |
 | The microphone is unavailable | Finish an active Dictation or recording first, and check macOS Microphone access. |
 | The Agent can't perform an action | Review that Agent's tools and permissions. Voice doesn't add tools the Agent lacks. |
 | A new voice isn't used | Voice changes apply from the next call. |

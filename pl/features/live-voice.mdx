@@ -3,7 +3,7 @@ title: "Live Talk"
 description: "Zadzwoń do swojego agenta i porozmawiaj z nim: słucha, odpowiada własnym głosem i uruchamia zadania w trakcie rozmowy."
 ---
 
-Live Talk to połączenie głosowe z Twoim agentem. Mówisz bez przytrzymywania klawisza, agent odpowiada na głos i może uruchamiać zadania za pomocą włączonych narzędzi podczas trwania rozmowy. Jeśli zamiast tego chcesz zamieniać mowę na wpisywany tekst, użyj funkcji [Dyktowanie](/pl/features/dictation).
+Live Talk to dwukierunkowe połączenie głosowe (full-duplex) z Twoim agentem. Mówisz bez przytrzymywania klawisza, agent odpowiada na głos i może uruchamiać zadania za pomocą włączonych narzędzi podczas trwania rozmowy. Domyślnie połączenia działają w trybie **Głos do głosu** z modelem **GPT Live** na Macu, iPhonie i Androidzie; możesz też przełączyć się na **Gemini Live** na Macu (z własnym kluczem API Gemini) albo na tryb **Trzy kroki** (osobne modele Słuchaj, Pomyśl i Mów). Jeśli zamiast tego chcesz zamieniać mowę na wpisywany tekst, użyj funkcji [Dyktowanie](/pl/features/dictation).
 
 ## Zanim zaczniesz
 
@@ -12,12 +12,12 @@ Enconvo wymaga dostępu do uprawnienia Mikrofon w systemie macOS. Wybierz dział
 ## Rozpocznij i zakończ rozmowę
 
 1. Otwórz czat z agentem, z którym chcesz porozmawiać.
-2. Kliknij **Live Talk** obok ikony mikrofonu i poczekaj na nawiązanie połączenia.
+2. Kliknij **Live Talk** obok ikony mikrofonu. Podczas łączenia panuje cisza, a po nawiązaniu połączenia rozlega się krótki dźwięk (wyłącz **Dźwięki połączenia** w ustawieniach, aby łączyć się bezgłośnie).
 3. Mów. Nie trzeba przytrzymywać żadnego klawisza, a w każdej chwili możesz wejść agentowi w słowo, aby się zatrzymał i posłuchał.
 4. Przy większym zadaniu nazwij oczekiwany rezultat i podaj wystarczający kontekst. Zadanie uruchomi się we własnym czacie — rozwiń szczegóły pracy, aby śledzić jego postęp lub wyniki.
 5. Użyj przycisku mikrofonu, aby się wyciszyć, albo przycisku rozłączenia, aby zakończyć połączenie. Uruchomione zadania działają dalej po rozłączeniu.
 
-Wypowiedziane tury zapisują się w zwykłej historii czatu, więc po ponownym otwarciu rozmowy możesz przejrzeć cały dialog i szczegóły pracy. Cicha rozmowa pozostaje połączona do momentu rozłączenia. Linki z uruchomionego zadania w czacie przenoszą Cię z powrotem do rozmowy.
+Wypowiedziane tury zapisują się w zwykłej historii czatu, więc po ponownym otwarciu rozmowy możesz przejrzeć cały dialog i szczegóły pracy. Połączenie w trybie **Głos do głosu** rozłącza się po 60 sekundach ciszy i przechodzi bez komunikatu na tryb **Trzy kroki**, jeśli darmowe minuty lub punkty Cloud skończą się przed nawiązaniem połączenia. Połączenie w trybie **Trzy kroki** pozostaje aktywne do momentu rozłączenia. Linki z uruchomionego zadania w czacie przenoszą Cię z powrotem do rozmowy.
 
 ## Pytaj bez uruchamiania zadania
 
@@ -35,16 +35,38 @@ Agenci mogą też dzwonić do Ciebie — przez aplikację na iPhone’a lub na T
 
 Rozmowę możesz także rozpocząć od [Awatara](/pl/features/avatar), który pojawia się wtedy jako rozmówca, albo z czatu głosowego w [aplikacji na iPhone’a](/pl/integrations/iphone-app). Podczas połączenia w aplikacji na iPhone’a lub Androida narzędzie **Zdalny ekran** otwiera ekran Twojego komputera w niewielkim pływającym oknie nad rozmową — zobacz [Korzystanie z ekranu komputera](/pl/integrations/iphone-app). Włącz **Ekran na żywo**, aby agent widział Twój ekran w trakcie rozmowy.
 
+## Głos do głosu i Trzy kroki
+
+Otwórz **Ustawienia → Live Talk** i wybierz **Tryb rozmowy**:
+
+- **Głos do głosu** (domyślnie): jeden model na żywo słucha i odpowiada jednocześnie. Wybierz **GPT Live** (dostępny na Macu, iPhonie i Androidzie z wszystkimi 30 głosami OpenAI opisanymi językiem, akcentem i płcią) albo **Gemini Live** (na Macu z własnym kluczem API Gemini; widzi Twój ekran, gdy włączony jest **Ekran na żywo**).
+- **Trzy kroki**: osobne modele dla etapów **Słuchaj**, **Pomyśl** i **Mów**. Treść odpowiedzi jest przesyłana strumieniowo zdanie po zdaniu przez stałe połączenia na żywo w ElevenLabs (Flash, Multilingual, Turbo), Fish Audio, MiniMax, Speechify, Soniox, DeepSeek i AssemblyAI.
+
+W sekcji **Głos do głosu → Dostęp** wybierz sposób łączenia i rozliczania:
+
+| Dostęp | Dostępność | Co warto wiedzieć |
+| --- | --- | --- |
+| **Enconvo Cloud** | Mac, iPhone, Android (GPT Live) | 2500 punktów na minutę, naliczane co sekundę (cisza również się wlicza). Plan bezpłatny obejmuje do 5 minut miesięcznie. |
+| **Klucz API OpenAI** / **Klucz API Gemini** | Mac (GPT Live i Gemini Live); iPhone i Android (GPT Live) | Korzysta z Twojego oficjalnego klucza API; rozliczane bezpośrednio przez OpenAI (0,05 USD/min dla GPT Live) lub Google. |
+| **Subskrypcja ChatGPT** | Mac (GPT Live) | Korzysta bezpośrednio z logowania kontem ChatGPT (tego samego co **Model AI**) i domyślnego głosu GPT Live. |
+
+Włącz **Także w rozmowach telefonicznych**, aby używać trybu **Głos do głosu** podczas połączeń telefonicznych wykonywanych przez Maca przez linię iPhone’a, Twilio lub Telnyx (w tym rozmów wychodzących nawigujących klawiaturą po automatycznych menu). Połączenia odbierane za Ciebie przez agenta nadal korzystają z trybu **Trzy kroki**.
+
 ## Ustawienia
 
-Otwórz **Ustawienia → Live Talk**:
+Otwórz **Ustawienia → Live Talk**. Każda opcja dostępu pokazuje, czy jest gotowa, i podsuwa jeden krok konfiguracji.
 
 | Ustawienie | Co zmienia |
 | --- | --- |
-| **Słuchaj** | Sposób, w jaki połączenie Cię słyszy. **Enconvo Cloud Fast** (domyślnie) oraz **ElevenLabs Scribe** (Scribe v3 Live) rozpoznają każde słowo w trakcie mówienia. Możesz też wybrać model działający na Twoim Macu lub dowolny inny model mowy. |
-| **Pomyśl** | Model, z którego agent korzysta podczas rozmowy. **Tak samo jak w czacie** (domyślnie) używa szybkiego modelu tego samego dostawcy co czat, więc rozmowa w czacie na własnym kluczu API nie zużywa punktów Enconvo Cloud. W czacie na Enconvo Cloud jest to Enconvo Fast, który odpowiada z wykorzystaniem DeepSeek V4.1 Flash, widzi też to, co mu pokazujesz, i jest rozliczany jak ten model; rozmowy w ramach płatnego planu lub okresu próbnego pozostają bezpłatne. Większe zadania trafiają do agenta i działają na modelu wybranym dla tego czatu. |
-| **Mów** | Głos, którym odpowiada agent — domyślnie ElevenLabs v4 Turbo. Phonon działa lokalnie na Twoim Macu, bezpłatnie i offline, w 15 językach (bez chińskiego; pełna lista znajduje się na stronie [Tekst na mowę](/pl/ai/text-to-speech)). Dodatkowe pakiety językowe nie pobierają się automatycznie, a pakiety 40M wymagają zalogowania się w Enconvo; każdy inny lub niepobrany język odczytuje głos **System**. Zmiana obowiązuje od kolejnego połączenia. |
+| **Tryb rozmowy** | Przełącza między trybem **Głos do głosu** (domyślnym) a **Trzy kroki**. |
+| **Usługa** / **Dostęp** / **Głos** | Dla trybu **Głos do głosu**: wybór **GPT Live** lub **Gemini Live**, sposobu rozliczania oraz jednego z 30 opisanych głosów GPT Live (poza logowaniem Subskrypcja ChatGPT). |
+| **Także w rozmowach telefonicznych** | Włącza tryb **Głos do głosu** w rozmowach telefonicznych wykonywanych przez tego Maca. |
+| **Słuchaj** | Dla trybu **Trzy kroki**: sposób, w jaki połączenie Cię słyszy — **Enconvo Cloud Fast** (domyślnie), **Cohere Transcribe 2 Nano**, **ElevenLabs Scribe**, **AssemblyAI** (z własnym kluczem używa Sync STT) lub dowolny model lokalny albo własny. |
+| **Pomyśl** | Dla trybu **Trzy kroki**: model, z którego agent korzysta podczas rozmowy. **Tak samo jak w czacie** (domyślnie) używa szybkiego modelu dostawcy czatu lub Enconvo Fast w Enconvo Cloud. Lokalne modele ładują się wraz z początkiem połączenia i uruchamiają się ponownie w tle (do 60 sekund) w razie zatrzymania silnika lokalnego, zamiast przełączać się na Enconvo Cloud. |
+| **Mów** | Dla trybu **Trzy kroki**: głos, którym odpowiada agent — w tym ElevenLabs, Fish Audio, Gemini, [AssemblyAI](/pl/providers/assemblyai) (z własnym kluczem lub w Enconvo Cloud, z synchronizacją na iPhone’a i Androida) oraz **Phonon**. Phonon działa lokalnie na Twoim Macu, bezpłatnie i offline, w 15 językach (bez chińskiego; pełna lista znajduje się na stronie [Tekst na mowę](/pl/ai/text-to-speech)). Dodatkowe pakiety językowe nie pobierają się automatycznie, a pakiety 40M wymagają zalogowania się w Enconvo; każdy inny lub niepobrany język odczytuje głos **System**. Zmiana obowiązuje od kolejnego połączenia. |
 | **Ekspresja głosu** | Stopień, w jakim ton każdej odpowiedzi dopasowuje się do rozmowy: **Wyłączone**, **Subtelny** lub **Ekspresyjny**. Działa z głosami ElevenLabs, Fish Audio i Gemini. |
+| **Przywitaj po połączeniu** | Wypowiada powitanie od razu po nawiązaniu połączenia. Wyłącz, aby agent czekał w ciszy, aż zaczniesz mówić. Zapisywane osobno dla każdego urządzenia na Macu, iPhonie i Androidzie. |
+| **Dźwięki połączenia** | Odtwarza krótki sygnał przy nawiązaniu połączenia. Wyłącz, aby łączyć się bezgłośnie. Zapisywane osobno dla każdego urządzenia na Macu, iPhonie i Androidzie. |
 | **Nowa rozmowa po** | Połączenie nawiązane przed upływem wskazanej liczby minut od poprzedniego kontynuuje rozmowę od miejsca, w którym się zakończyła (dotyczy również połączeń z funkcji Awatar). Wartość **0** zawsze ją kontynuuje. |
 | **Szybkie akcje** | Przycisk **Zarządzaj** otwiera **Ustawienia → Szybkie akcje** — listę czynności, które agent wykonuje od razu na Twoją prośbę, bez uruchamiania osobnego zadania. |
 
@@ -56,7 +78,8 @@ Model **Pomyśl** dla Live Talk ustawiasz tutaj. Możesz go również wybrać w 
 
 | Problem | Co zrobić |
 | --- | --- |
-| Połączenie nie zostaje nawiązane | Przeczytaj błąd połączenia, a potem sprawdź wybrane opcje **Słuchaj**, **Pomyśl** i **Mów**. W przypadku usług Cloud sprawdź swoje punkty w **Ustawienia → Wykorzystanie punktów**. |
+| Połączenie nie zostaje nawiązane | Przeczytaj błąd połączenia, a potem sprawdź wybrane opcje dostępu **Głos do głosu** albo ustawienia **Słuchaj**, **Pomyśl** i **Mów**. W przypadku usług Cloud sprawdź swoje punkty w **Ustawienia → Wykorzystanie punktów**. |
+| Wygasło logowanie ChatGPT, wyczerpano limit głosu lub proxy blokuje serwery | Skorzystaj z akcji w komunikacie w **Ustawienia → Live Talk**, aby zalogować się ponownie, sprawdzić czas resetu limitu planu, poprawić ustawienia proxy albo przełączyć się na **Enconvo Cloud**, **Klucz API OpenAI** lub **Trzy kroki**. |
 | Mikrofon jest niedostępny | Zakończ najpierw aktywne **Dyktowanie** lub nagrywanie i sprawdź dostęp do mikrofonu w systemie macOS. |
 | Agent nie potrafi wykonać akcji | Sprawdź narzędzia i uprawnienia tego agenta. Rozmowa głosowa nie dodaje narzędzi, których agent nie ma. |
 | Nowy głos nie jest używany | Zmiany głosu wchodzą w życie od następnego połączenia. |
