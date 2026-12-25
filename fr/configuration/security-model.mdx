@@ -1,0 +1,100 @@
+---
+title: "Modèle de sécurité"
+description: "Ce qu’un Agent, un plugin et un agent de code peuvent atteindre sur votre Mac, ce qui vous demande d’abord, ce qu’Enconvo n’isole pas et les configurations plus sûres possibles."
+---
+
+Les Agents d’Enconvo travaillent sur votre Mac, dans votre compte macOS. C’est ce qui leur permet de modifier vos fichiers, d’utiliser vos apps et d’exécuter vos outils. Cela veut dire aussi qu’un Agent qui comprend mal une demande, ou qui suit une instruction cachée dans une page web ou un fichier, peut agir avec vos droits. Cette page dit ce que chaque élément peut atteindre, quand Enconvo vous demande, et où la protection s’arrête.
+
+Pour savoir ce qui est envoyé aux services en ligne, consultez [Confidentialité et sécurité](/fr/configuration/privacy-security).
+
+## Ce que chaque élément peut atteindre
+
+| Élément | Ce qu’il peut atteindre | Ce qui le limite |
+| --- | --- | --- |
+| **Agent** | Les fichiers que votre compte peut ouvrir, le shell, ainsi que les apps, le navigateur et les services que vous avez connectés | Les **Autorisations** du chat, les outils de l’Agent et la **Bac à sable** quand elle est activée |
+| **Agent de code**, comme Claude Code ou Codex | Les mêmes fichiers, par son propre programme et sa propre connexion, plus les fonctionnalités d’Enconvo | Les **Autorisations** du chat, ainsi que le bac à sable et les réglages de ce programme |
+| **Plugin** | Vos fichiers et le réseau. Il peut ouvrir ses propres clés enregistrées et l’identifiant que vous avez choisi dans ses réglages | La source depuis laquelle vous l’installez |
+| **Serveur MCP** | S’il s’exécute sur votre Mac : tout ce que votre compte peut atteindre. S’il est distant : ce qu’un Agent lui envoie | Le réglage de chaque action : **Autorisé**, **Demander d’abord** ou **Désactivé** |
+| **Un autre programme sur votre Mac** | L’API locale d’Enconvo, qui peut lancer des Agents et utiliser des outils | Elle n’accepte que les connexions venant de ce Mac et refuse les pages web. Elle ne demande pas aux programmes de s’identifier |
+
+Les clés que vous enregistrez dans Enconvo sont chiffrées, et la clé de chiffrement se trouve dans le trousseau de votre Mac. Elles ne sont pas montrées à un Agent, et un programme qui en demande une à l’API locale reçoit `[hidden]`.
+
+## Ce qui demande d’abord
+
+La pastille **Autorisations** d’un chat définit le mode de ce chat et de tout ce qu’il lance. Vous seul pouvez le changer ; un Agent ne peut pas élever son propre mode ni répondre à ses propres cartes d’approbation.
+
+| Mode | Ce qui demande |
+| --- | --- |
+| **Demander l’approbation** | Les commandes, les modifications hors du dossier de travail et les actions dans les apps, le navigateur et les services en ligne |
+| **Approuver pour moi** (par défaut) | Les actions qui semblent risquées : supprimer, envoyer, publier, payer, pousser, ou exécuter du code qui vient d’être téléchargé |
+| **Accès complet** | Seulement effacer un disque ou un dossier critique, comme votre dossier de départ, et les actions que vous avez réglées sur **Demander d’abord** |
+
+Dans les deux premiers modes, certaines actions demandent à chaque fois et ne peuvent pas être mémorisées : modifier les fichiers de démarrage du shell, les clés SSH, les hooks Git, les éléments d’ouverture ou les autorisations d’Enconvo lui-même, et lire les mots de passe enregistrés.
+
+**Approuver pour moi** s’appuie sur des règles, et sur la vérification rapide d’un modèle pour les commandes que les règles ne savent pas juger. Les deux peuvent se tromper. Considérez ce mode comme un filtre qui vous épargne des clics, pas comme un mur.
+
+### Quand personne n’est là pour répondre
+
+Les tâches planifiées, les canaux IM et les Agents lancés par l’API locale n’ont personne à qui demander. Ce qui demanderait dans un chat s’exécute donc sans demander, y compris les actions qui demandent d’habitude à chaque fois. Ces limites restent :
+
+- Une action réglée sur **Demander d’abord** est refusée.
+- Une commande d’un Agent dont la **Bac à sable** est activée ne s’exécute jamais en dehors.
+- En dessous de **Accès complet**, une exécution déclenchée par un e-mail, un webhook ou une page web peut seulement lire, travailler dans son propre dossier et utiliser les actions réglées sur **Autorisé**.
+- Dès qu’une exécution a lu une page web, un e-mail ou un autre contenu extérieur, les actions qui demandent à chaque fois sont refusées.
+- Les personnes que vous n’avez pas autorisées dans un canal IM reçoivent des réponses en lecture seule. Si vous ouvrez le canal à tout le monde, des inconnus peuvent tout de même demander à l’Agent de lire des fichiers de votre Mac et apprendre ce qu’ils contiennent par la réponse.
+
+## Ce qu’Enconvo n’isole pas
+
+- **Il n’y a ni conteneur ni machine virtuelle.** Les Agents, les plugins et les serveurs MCP s’exécutent dans votre compte macOS.
+- **Le bac à sable est désactivé tant que vous ne l’activez pas.** Il couvre les commandes shell d’un Agent, pas ses outils de fichiers, ses plugins ni ses serveurs MCP. Les commandes qui y tournent peuvent toujours lire la plupart de vos fichiers et utiliser Internet.
+- **Un projet n’est pas une clôture.** Son dossier est l’endroit où le travail commence. Ses chats peuvent utiliser vos autres dossiers, services et bases de connaissances.
+- **Un worktree n’est pas une clôture non plus.** Il sépare les fichiers et les branches, pas l’accès.
+- **Les plugins ne sont pas dans un bac à sable.** Enconvo examine chaque version dans son Store. Un plugin installé depuis GitHub, npm, un fichier ZIP ou un dossier n’a été vérifié par personne chez Enconvo.
+- **Le bac à sable d’Enconvo ne s’applique pas aux agents de code.** Ils utilisent le leur, comme `/sandbox` dans Claude Code.
+- **Les clés que d’autres programmes gardent dans des fichiers sont accessibles.** Les clés SSH et les connexions en ligne de commande sont des fichiers de votre compte. Les deux premiers modes demandent avant qu’une commande les lise, et le bac à sable l’empêche. Avec **Accès complet** et sans bac à sable, rien ne l’arrête.
+- **Les instructions cachées peuvent fonctionner.** Une page, un e-mail ou un dépôt peut contenir un texte écrit pour orienter un Agent. Les approbations et les limites réduisent le risque, sans le supprimer.
+
+## Choisir une configuration plus sûre
+
+| Votre situation | Que faire |
+| --- | --- |
+| Le travail de tous les jours sur votre propre Mac | Gardez **Approuver pour moi**. Activez la **Bac à sable** pour les Agents qui exécutent des commandes. |
+| Des apps privées sur le même Mac | Dans **Réglages → Utilisation de l’ordinateur → Accès aux apps**, choisissez **Seulement ces apps**, ou bloquez celles qui doivent rester hors de portée. |
+| Des services avec de vrais clients ou de l’argent réel | Réglez l’envoi, la suppression et le paiement sur **Demander d’abord**, pour le connecteur ou le [serveur MCP](/fr/features/mcp). Cela vaut même avec **Accès complet**. |
+| Un canal IM ouvert | Donnez-lui un Agent à part, avec seulement les outils nécessaires. Voir [ci-dessous](#limiter-un-agent). |
+| Du code ou des plugins auxquels vous ne faites pas confiance, ou de longues exécutions avec **Accès complet** | Utilisez un Mac qui ne contient aucun de vos fichiers ni aucune de vos connexions. Vous pouvez toujours vous en servir d’ici : consultez [Vos autres ordinateurs](/fr/integrations/other-computers). |
+
+Un second compte macOS sur le même Mac sépare vos fichiers, mais pas l’API locale d’Enconvo : elle répond à tous les comptes de ce Mac tant qu’Enconvo est ouvert. Quittez Enconvo dans votre compte avant d’utiliser l’autre.
+
+### Limiter un Agent
+
+1. Ouvrez **Réglages → Liste des agents** et choisissez l’Agent.
+2. Sous **Outils et compétences**, choisissez **Uniquement ce que je choisis** et n’ajoutez que ce dont son travail a besoin.
+3. Sous **Connaissances**, choisissez **Seulement celles choisies**.
+4. Dans un chat avec l’Agent, cliquez sur la pastille **Autorisations**, choisissez le mode et activez la **Bac à sable**.
+
+Pour un agent de code, désactivez **Fonctionnalités d’Enconvo** dans sa page de réglages pour l’empêcher d’utiliser les outils d’Enconvo.
+
+### Avant d’utiliser l’accès complet
+
+- Validez votre travail dans Git, et gardez une sauvegarde que le Mac ne peut pas effacer, par exemple sur un disque que vous débranchez.
+- Donnez à l’Agent des comptes et des clés réservés à cette tâche, avec un plafond de dépenses si le service en propose un.
+- Fermez ce dont il n’a pas besoin, ou déconnectez-vous-en.
+
+## Si quelque chose s’est mal passé
+
+1. Cliquez sur **Arrêter** dans le chat. Dans un chat de Travail d’équipe, arrêtez toute l’exécution.
+2. Désactivez la tâche planifiée ou le canal IM qui l’a déclenché.
+3. Révoquez sur le site du fournisseur toute clé qui a pu fuiter. La retirer d’Enconvo ne suffit pas.
+4. Lisez les étapes du chat pour voir ce qui s’est exécuté, et annulez les modifications de fichiers avec Git ou votre sauvegarde.
+
+Pour signaler un problème de sécurité dans Enconvo, écrivez à support@enconvo.com.
+
+## À voir aussi
+
+<CardGroup cols={2}>
+  <Card title="Bac à sable de l’Agent" icon="box" href="/fr/configuration/sandbox">Gardez les commandes d’un Agent dans son dossier de travail.</Card>
+  <Card title="Agents" icon="robot" href="/fr/ai/agents">Modes d’autorisation et cartes d’approbation.</Card>
+  <Card title="Confidentialité et sécurité" icon="shield-halved" href="/fr/configuration/privacy-security">Où vont vos données.</Card>
+  <Card title="Autorisations macOS" icon="shield" href="/fr/configuration/permissions">Ce que macOS permet à Enconvo lui-même.</Card>
+</CardGroup>

@@ -1,6 +1,6 @@
 ---
 title: "Coding-Agents"
-description: "Chatte in Enconvo mit Claude Code, Codex, Grok Build, Antigravity, Muse Code und Grok Bot und lege fest, welche Enconvo-Funktionen sie nutzen dürfen."
+description: "Chatte in Enconvo mit Claude Code, Codex, Cursor, OpenCode und anderen Coding-Agents und lege fest, welche Enconvo-Funktionen sie nutzen dürfen."
 ---
 
 Coding-Agents sind die KI-Coding-Tools, die du schon kennst, etwa Claude Code und Codex, und laufen hier in Enconvo-Chats. Nutze einen, wenn es um Code in einem Projektordner geht: Er bearbeitet Dateien mit Diffs, führt Befehle aus und fragt nach, bevor er handelt. Enconvo behält Chat, Verlauf und Freigaben im Chatfenster, in der SmartBar und auf deinem iPhone.
@@ -12,6 +12,10 @@ Coding-Agents sind die KI-Coding-Tools, die du schon kennst, etwa Claude Code un
 | **Grok Build** | xAI | Auf deinem Mac, angemeldet mit Grok |
 | **Antigravity** | Google | Auf deinem Mac, angemeldet mit Google |
 | **Muse Code** | Meta | Auf deinem Mac, angemeldet mit Meta, oder mit seinem lokalen Modell |
+| **OpenCode** | OpenCode | Auf deinem Mac, mit den Anbietern, die du in OpenCode eingerichtet hast, oder ohne Anmeldung mit seinen kostenlosen Modellen |
+| **Cursor** | Cursor | Auf deinem Mac, angemeldet mit Cursor |
+| **Hermes Agent** | Nous Research | Auf deinem Mac, mit deiner eigenen Hermes-Einrichtung |
+| **Command Code** | Command Code | Auf deinem Mac, angemeldet mit Command Code |
 | **Grok Bot** | xAI | In der Cloud von xAI, über eine Routine, die du verbindest |
 
 ## Bevor du loslegst
@@ -19,9 +23,9 @@ Coding-Agents sind die KI-Coding-Tools, die du schon kennst, etwa Claude Code un
 Jeder Coding-Agent hat in **Einstellungen → Agentenliste** eine eigene Seite. Klicke darauf, um seinen **Status** zu sehen:
 
 1. Wenn **Nicht installiert** angezeigt wird, klicke auf **Installieren** oder führe den angezeigten Befehl im Terminal aus und klicke auf **Erneut prüfen**. Bei einer zu alten Version erscheint **Aktualisieren**.
-2. Klicke unter **Konto** auf **Mit Claude anmelden**, **Mit ChatGPT anmelden**, **Mit Grok anmelden**, **Mit Google anmelden** oder **Mit Meta anmelden**. Enconvo nutzt dieselbe Anmeldung wie die Kommandozeile des Agenten im Terminal.
+2. Klicke unter **Konto** auf **Mit Claude anmelden**, **Mit ChatGPT anmelden**, **Mit Grok anmelden**, **Mit Google anmelden** oder **Mit Meta anmelden**. Enconvo nutzt dieselbe Anmeldung wie die Kommandozeile des Agenten im Terminal. Die Seiten der anderen Agenten zeigen, welche Anmeldung jeder braucht.
 
-Läuft die Anmeldung von Claude Code oder Codex innerhalb von zehn Tagen ab, weisen die Seite des Agenten, die Liste **Updates** und das Board eines Projekts darauf hin, mit **Erneut anmelden**. Eine Board-Aufgabe, deren Coding-Agent abgemeldet ist, wartet als **Angehalten** und läuft weiter, sobald du dich anmeldest.
+Läuft die Anmeldung von Claude Code oder Codex innerhalb von zehn Tagen ab, weisen die Seite des Agenten und die Liste **Updates** darauf hin, mit **Erneut anmelden**. Eine Teamaufgabe, deren Coding-Agent abgemeldet ist, wartet und läuft weiter, sobald du dich anmeldest.
 
 Muse Code mit seinem lokalen Modell braucht keine Meta-Anmeldung. Grok Bot braucht stattdessen eine Routine; siehe [Grok Bot verbinden](#grok-bot-verbinden).
 
@@ -33,11 +37,11 @@ Muse Code mit seinem lokalen Modell braucht keine Meta-Anmeldung. Grok Bot brauc
 
 Die Freigaben im Chat folgen dem [Berechtigungsmodus](/de/ai/agents) von Enconvo. Bei **Voller Zugriff** startet ein neuer Claude-Code-Chat in **Berechtigungen umgehen** (sofern die eigenen Einstellungen von Claude Code das erlauben) und ein neuer Codex-Chat mit **Voller Zugriff**, sodass keiner vor einer Aktion nachfragt.
 
-In einem Worktree-Chat zeigt der Tab **Pull Request** (**⌃⇧P**) im Seitenbereich den Pull Request des Branches auf GitHub oder erstellt einen. Siehe [Chatfenster](/de/ai/chat).
+Damit mehrere Coding-Agents in einem Repository arbeiten können, ohne die Dateien der anderen anzurühren, starte jeden Chat in einem eigenen Worktree. Siehe [Worktrees](/de/ai/worktrees).
 
 Um eine frühere Sitzung wieder aufzunehmen, wähle **Eine frühere Sitzung fortsetzen**. Auch Sitzungen, die du in der Kommandozeile des Agenten gestartet hast, werden aufgelistet, unter den Namen, die du ihnen gegeben hast.
 
-Du kannst außerdem einen Chat, den du mit Mavis begonnen hast, an einen Coding-Agent übergeben, indem du in einem neuen Chat mit ihm weitermachst. Andere Agenten können Coding-Agents als Unteragenten nutzen, und ein Projekt kann ihnen Aufgaben geben oder einen von ihnen das Projekt leiten lassen. Siehe [Unteragenten](/de/ai/agents) und [Projekte](/de/ai/projects).
+Du kannst außerdem einen Chat, den du mit Mavis begonnen hast, an einen Coding-Agent übergeben, indem du in einem neuen Chat mit ihm weitermachst. Andere Agenten können Coding-Agents als Unteragenten nutzen, und ein Team kann sie als Mitglieder oder als Leitung haben. Siehe [Unteragenten](/de/ai/agents) und [Teamwork](/de/ai/teamwork).
 
 ### Claude Code: Aufwand, Schnellmodus und Ultracode
 
@@ -66,6 +70,8 @@ Coding-Agents können in ihren Chats die Plugins von Enconvo nutzen, zum Beispie
 
 Die Änderung gilt auch für die offenen Chats des Agenten. Coding-Agent-Chats im Arbeitsbereich eines Kunden bleiben vollständig in diesem Arbeitsbereich.
 
+Die **Sandbox** von Enconvo gilt nicht für Coding-Agents: Jeder nutzt seine eigene. Siehe [Sicherheitsmodell](/de/configuration/security-model).
+
 ## Grok Bot verbinden
 
 Grok Bot läuft in der Cloud von xAI. Enconvo sendet jede Nachricht an eine Webhook-Routine, die du in Grok Bot erstellst, und zeigt die Antwort im Chat an, auch wenn sie verspätet eintrifft.
@@ -91,7 +97,7 @@ Jede Anfrage an einen Agenten auf deinem Mac wartet auf deine Freigabe, es sei d
 
 | Problem | Was zu tun ist |
 | --- | --- |
-| Ein Chat meldet, dass der Agent nicht angemeldet ist | Öffne die Seite des Agenten in **Einstellungen → Agentenliste** und klicke auf **Erneut anmelden**. Ein Mavis-Chat oder eine App, die den Agenten aufgerufen hat, erhält denselben Anmeldefehler, und ihre Board-Aufgaben warten als **Angehalten**, bis du dich anmeldest. |
+| Ein Chat meldet, dass der Agent nicht angemeldet ist | Öffne die Seite des Agenten in **Einstellungen → Agentenliste** und klicke auf **Erneut anmelden**. Ein Mavis-Chat oder eine App, die den Agenten aufgerufen hat, erhält denselben Anmeldefehler, und ihre Teamaufgaben warten, bis du dich anmeldest. |
 | Der Agent zeigt **Nicht installiert** oder eine zu alte Version | Klicke auf seiner Seite auf **Installieren** oder **Aktualisieren** und dann auf **Erneut prüfen**. |
 | Muse Code meldet, dass Enconvo ein Update braucht | Aktualisiere Enconvo, damit es mit dem neueren Muse Code funktioniert. |
 | Grok Bot zeigt **Nicht eingerichtet** | Füge auf der Seite von Grok Bot die Webhook-URL und den Schlüssel der Routine hinzu und klicke auf **Testen**. |
@@ -102,7 +108,7 @@ Jede Anfrage an einen Agenten auf deinem Mac wartet auf deine Freigabe, es sei d
 
 <CardGroup cols={2}>
   <Card title="Agenten" icon="robot" href="/de/ai/agents">Unteragenten, Rollen und Freigaben.</Card>
-  <Card title="Projekte" icon="folder" href="/de/ai/projects">Gib einem Team in einem Ordner Coding-Aufgaben.</Card>
+  <Card title="Worktrees" icon="code-branch" href="/de/ai/worktrees">Gib jedem Chat einen eigenen Branch und Ordner.</Card>
   <Card title="Chatfenster" icon="comments" href="/de/ai/chat">Chats starten, steuern und organisieren.</Card>
   <Card title="Hooks" icon="anchor" href="/de/configuration/hooks">Führe eigene Befehle aus, wenn ein Agent handelt.</Card>
 </CardGroup>

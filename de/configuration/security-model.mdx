@@ -1,0 +1,100 @@
+---
+title: "Sicherheitsmodell"
+description: "Was ein Agent, ein Plugin und ein Coding-Agent auf deinem Mac erreichen können, was dich zuerst fragt, was Enconvo nicht isoliert und welche sichereren Setups du wählen kannst."
+---
+
+Die Agenten von Enconvo arbeiten auf deinem Mac, in deinem macOS-Account. Nur so können sie deine Dateien bearbeiten, deine Apps benutzen und deine Tools ausführen. Das heißt aber auch: Ein Agent, der eine Anfrage falsch versteht oder einer Anweisung folgt, die in einer Webseite oder Datei versteckt ist, kann mit deinen Rechten handeln. Diese Seite sagt, was jeder Teil erreichen kann, wann Enconvo dich fragt und wo der Schutz endet.
+
+Was an Onlinedienste gesendet wird, steht unter [Datenschutz und Sicherheit](/de/configuration/privacy-security).
+
+## Was jeder Teil erreichen kann
+
+| Teil | Was er erreichen kann | Was ihn begrenzt |
+| --- | --- | --- |
+| **Agent** | Dateien, die dein Account öffnen kann, die Shell und die Apps, den Browser und die Dienste, die du verbunden hast | Die **Berechtigungen** des Chats, die Tools des Agenten und die **Sandbox**, wenn sie eingeschaltet ist |
+| **Coding-Agent**, etwa Claude Code oder Codex | Dieselben Dateien, über sein eigenes Programm und seine eigene Anmeldung, dazu die Fähigkeiten von Enconvo | Die **Berechtigungen** des Chats sowie die Sandbox und die Einstellungen des Programms selbst |
+| **Plugin** | Deine Dateien und das Netzwerk. Es kann seine eigenen gespeicherten Schlüssel öffnen und die Zugangsdaten, die du in seinen Einstellungen gewählt hast | Die Quelle, aus der du es installierst |
+| **MCP-Server** | Einer, der auf deinem Mac läuft: alles, was dein Account erreichen kann. Ein entfernter: was ein Agent ihm schickt | Die Einstellung jeder Aktion: **Erlaubt**, **Zuerst fragen** oder **Aus** |
+| **Ein anderes Programm auf deinem Mac** | Die lokale API von Enconvo, die Agenten starten und Tools benutzen kann | Sie nimmt nur Verbindungen von diesem Mac an und weist Webseiten ab. Programme müssen sich nicht anmelden |
+
+Die Schlüssel, die du in Enconvo speicherst, sind verschlüsselt; der Verschlüsselungsschlüssel liegt im Schlüsselbund deines Macs. Ein Agent bekommt sie nicht zu sehen, und ein Programm, das die lokale API nach einem fragt, erhält `[hidden]`.
+
+## Was zuerst fragt
+
+Der Chip **Berechtigungen** in einem Chat legt den Modus für diesen Chat und alles fest, was er startet. Nur du kannst ihn ändern; ein Agent kann seinen eigenen Modus nicht erhöhen und seine eigenen Genehmigungskarten nicht beantworten.
+
+| Modus | Was fragt |
+| --- | --- |
+| **Um Genehmigung bitten** | Befehle, Änderungen außerhalb des Arbeitsordners und Aktionen in Apps, im Browser und in Onlinediensten |
+| **Für mich genehmigen** (Standard) | Aktionen, die riskant aussehen: löschen, senden, veröffentlichen, bezahlen, pushen oder gerade heruntergeladenen Code ausführen |
+| **Voller Zugriff** | Nur das Löschen eines Laufwerks oder eines kritischen Ordners, etwa deines Benutzerordners, und die Aktionen, die du auf **Zuerst fragen** gesetzt hast |
+
+In den ersten beiden Modi fragen manche Aktionen jedes Mal und lassen sich nicht merken: Shell-Startdateien, SSH-Schlüssel, Git-Hooks, Anmeldeobjekte oder die eigenen Berechtigungen von Enconvo ändern und gespeicherte Passwörter lesen.
+
+**Für mich genehmigen** arbeitet mit Regeln und einer schnellen Prüfung durch ein Modell bei Befehlen, die die Regeln nicht beurteilen können. Beides kann falsch liegen. Sieh darin einen Filter, der dir Klicks spart, keine Mauer.
+
+### Wenn niemand da ist, der antwortet
+
+Geplante Aufgaben, IM-Kanäle und Agenten, die über die lokale API gestartet werden, können niemanden fragen. Was in einem Chat fragen würde, läuft deshalb ohne Rückfrage, auch die Aktionen, die sonst jedes Mal fragen. Diese Grenzen bleiben:
+
+- Eine Aktion, die auf **Zuerst fragen** steht, wird abgelehnt.
+- Ein Befehl eines Agenten mit eingeschalteter **Sandbox** läuft nie außerhalb davon.
+- Ein Lauf, den eine E-Mail, ein Webhook oder eine Webseite gestartet hat, kann unterhalb von **Voller Zugriff** nur lesen und in seinem eigenen Ordner arbeiten und dazu die Aktionen nutzen, die auf **Erlaubt** stehen.
+- Sobald ein Lauf eine Webseite, eine E-Mail oder andere Inhalte von außen gelesen hat, werden die Aktionen abgelehnt, die jedes Mal fragen.
+- Wen du in einem IM-Kanal nicht zugelassen hast, der bekommt nur Antworten mit reinem Lesezugriff. Öffnest du den Kanal für alle, können auch Fremde den Agenten Dateien auf deinem Mac lesen lassen und deren Inhalt aus der Antwort erfahren.
+
+## Was Enconvo nicht isoliert
+
+- **Es gibt keinen Container und keine virtuelle Maschine.** Agenten, Plugins und MCP-Server laufen in deinem macOS-Account.
+- **Die Sandbox ist aus, bis du sie einschaltest.** Sie gilt für die Shell-Befehle eines Agenten, nicht für seine Dateitools, Plugins oder MCP-Server. Befehle darin können weiterhin die meisten deiner Dateien lesen und das Internet nutzen.
+- **Ein Projekt ist kein Zaun.** Sein Ordner ist der Ort, an dem die Arbeit beginnt. Seine Chats können deine anderen Ordner, Dienste und Wissensdatenbanken nutzen.
+- **Auch ein Worktree ist kein Zaun.** Er trennt Dateien und Branches, nicht den Zugriff.
+- **Plugins laufen nicht in einer Sandbox.** Enconvo prüft jede Version in seinem Store. Ein Plugin, das du von GitHub, npm, aus einer ZIP-Datei oder einem Ordner installierst, hat bei Enconvo niemand geprüft.
+- **Die Sandbox von Enconvo gilt nicht für Coding-Agents.** Sie nutzen ihre eigene, etwa `/sandbox` in Claude Code.
+- **Schlüssel, die andere Programme in Dateien ablegen, sind erreichbar.** SSH-Schlüssel und Anmeldungen der Kommandozeile sind Dateien in deinem Account. Die ersten beiden Modi fragen, bevor ein Befehl sie liest, und die Sandbox blockiert es. Bei **Voller Zugriff** ohne Sandbox hält das nichts auf.
+- **Versteckte Anweisungen können wirken.** Eine Seite, eine E-Mail oder ein Repository kann Text enthalten, der einen Agenten lenken soll. Genehmigungen und Grenzen senken das Risiko, beseitigen es aber nicht.
+
+## Ein sichereres Setup wählen
+
+| Deine Situation | Was du tun kannst |
+| --- | --- |
+| Alltägliche Arbeit auf deinem eigenen Mac | Bleib bei **Für mich genehmigen**. Schalte die **Sandbox** für Agenten ein, die Befehle ausführen. |
+| Private Apps auf demselben Mac | Wähle unter **Einstellungen → Computernutzung → App-Zugriff** die Option **Nur diese Apps**, oder blockiere die Apps, die tabu sein sollen. |
+| Dienste mit echter Kundschaft oder echtem Geld | Setze Senden, Löschen und Bezahlen beim Konnektor oder [MCP-Server](/de/features/mcp) auf **Zuerst fragen**. Das gilt auch bei **Voller Zugriff**. |
+| Ein offener IM-Kanal | Nutze dafür einen eigenen Agenten, der nur die nötigen Tools hat. Siehe [unten](#einen-agenten-einschränken). |
+| Code oder Plugins, denen du nicht vertraust, oder lange Läufe bei **Voller Zugriff** | Nutze einen Mac, auf dem keine deiner Dateien oder Anmeldungen liegen. Du kannst ihn trotzdem von hier aus nutzen: siehe [Deine anderen Computer](/de/integrations/other-computers). |
+
+Ein zweiter macOS-Account auf demselben Mac trennt deine Dateien, aber nicht die lokale API von Enconvo: Sie antwortet jedem Account auf diesem Mac, solange Enconvo offen ist. Beende Enconvo in deinem eigenen Account, bevor du den anderen benutzt.
+
+### Einen Agenten einschränken
+
+1. Öffne **Einstellungen → Agentenliste** und wähle den Agenten.
+2. Wähle unter **Tools & Fähigkeiten** die Option **Nur meine Auswahl** und füge nur hinzu, was seine Arbeit braucht.
+3. Wähle unter **Wissen** die Option **Nur ausgewählte**.
+4. Klicke in einem Chat mit dem Agenten auf den Chip **Berechtigungen**, wähle den Modus und schalte die **Sandbox** ein.
+
+Schalte bei einem Coding-Agent auf seiner Einstellungsseite **Enconvo-Funktionen** aus, damit er die Tools von Enconvo nicht benutzen kann.
+
+### Bevor du vollen Zugriff nutzt
+
+- Committe deine Arbeit, und behalte ein Backup, das der Mac nicht löschen kann, etwa auf einem Laufwerk, das du abziehst.
+- Gib dem Agenten Accounts und Schlüssel, die nur für diese Aufgabe taugen, mit einem Ausgabenlimit, wenn der Dienst eines anbietet.
+- Schließe alles, was er nicht braucht, oder melde dich davon ab.
+
+## Wenn etwas schiefgegangen ist
+
+1. Klicke im Chat auf **Stoppen**. Stoppe in einem Teamwork-Chat den ganzen Lauf.
+2. Schalte die geplante Aufgabe oder den IM-Kanal aus, der ihn gestartet hat.
+3. Widerrufe jeden Schlüssel, der durchgesickert sein könnte, auf der Website des Anbieters. Ihn aus Enconvo zu entfernen reicht nicht.
+4. Lies die Schritte des Chats, um zu sehen, was gelaufen ist, und mach Dateiänderungen mit Git oder deinem Backup rückgängig.
+
+Um ein Sicherheitsproblem in Enconvo zu melden, schreib an support@enconvo.com.
+
+## Weiterführend
+
+<CardGroup cols={2}>
+  <Card title="Agent-Sandbox" icon="box" href="/de/configuration/sandbox">Halte die Befehle eines Agenten in seinem Arbeitsordner.</Card>
+  <Card title="Agenten" icon="robot" href="/de/ai/agents">Berechtigungsmodi und Genehmigungskarten.</Card>
+  <Card title="Datenschutz und Sicherheit" icon="shield-halved" href="/de/configuration/privacy-security">Wohin deine Daten gehen.</Card>
+  <Card title="macOS-Berechtigungen" icon="shield" href="/de/configuration/permissions">Was macOS Enconvo selbst erlaubt.</Card>
+</CardGroup>

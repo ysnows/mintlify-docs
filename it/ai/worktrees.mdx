@@ -1,0 +1,101 @@
+---
+title: "Worktree"
+description: "Dai a una chat la sua copia di un progetto Git, così gli Agenti e gli agenti di codice come Claude Code e Codex possono lavorare fianco a fianco, poi unisci il risultato o apri una pull request."
+---
+
+Un worktree è una seconda cartella di lavoro dello stesso repository Git, con un proprio branch. Una chat che lavora in un worktree modifica i file lì, e il tuo checkout resta com’è finché non unisci. Usane uno per ogni lavoro quando più Agenti, o Claude Code e Codex, lavorano insieme sullo stesso repository.
+
+## Prima di iniziare
+
+- Ti serve un [progetto](/it/ai/projects) la cui cartella sia un repository Git con almeno un commit. In ogni altra cartella le chat lavorano direttamente nella cartella.
+- Per affidare il lavoro a un agente di codice, prima installalo e accedi. Vedi [Agenti di codice](/it/ai/coding-agents).
+- Per aprire pull request, installa la CLI di GitHub e accedi con `gh auth login`.
+
+## Iniziare una chat in un worktree
+
+1. Inizia una nuova chat nel progetto.
+2. Sotto la casella del messaggio, fai clic su **Lavora in** e scegli **Nuovo worktree**.
+3. Scegli l’Agente o l’agente di codice, scrivi la richiesta e inviala. Enconvo crea il worktree, poi l’Agente inizia.
+
+Per scegliere da dove parte il branch, premi **⇧⌘N**, oppure fai clic su **Nuovo worktree** nel menu del progetto:
+
+- **Nuovo branch da** parte dal branch di base del progetto o da un altro branch.
+- **Pull request** prende una pull request aperta, anche da un fork.
+- **Continua un branch** riprende un branch che hai già.
+
+Più chat possono condividere un worktree. Sceglilo in **Lavora in**, oppure fai clic su **Nuova chat in questo worktree** nella sua riga della barra laterale.
+
+### Confrontare agenti di codice sulla stessa attività
+
+Inizia una chat per ogni agente di codice, ciascuna in un nuovo worktree, con la stessa richiesta. Ognuno ha i propri file, il proprio branch e le proprie porte, quindi nessuno può sovrascrivere l’altro. Leggi entrambi i risultati, unisci quello che vuoi e archivia l’altro.
+
+### Spostare una chat che hai già
+
+Fai clic con il tasto destro sulla chat e scegli **Sposta in un nuovo worktree…**. La conversazione la segue. **Porta con sé le modifiche** sposta anche i file modificati da questa chat e li riporta allo stato precedente nel tuo checkout. Prima aspetta che finisca una risposta in corso. **Torna al checkout principale** fa il percorso inverso.
+
+## Preparare i worktree
+
+Un nuovo worktree contiene solo ciò che Git traccia. Imposta il resto una volta, in **Impostazioni del progetto → Worktree**:
+
+| Impostazione | Cosa fa |
+| --- | --- |
+| **Branch di base** | Da dove partono i nuovi worktree e dove va il lavoro finito. Se è vuoto, segue il branch su cui si trova la cartella del progetto. |
+| **Comando di preparazione** | Viene eseguito in ogni nuovo worktree, per esempio per installare pacchetti. L’Agente inizia dopo. |
+| **File da copiare** | I file che Git ignora ma che servono a ogni worktree. I file `.env` vengono copiati per impostazione predefinita. Un file `.worktreeinclude` nel repository prende il posto di questo elenco. |
+| **Comando di controllo** | Viene eseguito quando finisce l’attività di un membro del team. Il lavoro che non lo supera torna a quel membro. |
+| **Posizione** e **I nomi dei branch iniziano con** | Dove si trovano le cartelle, `~/.enconvo/worktrees` per impostazione predefinita, e come iniziano i nomi dei branch. |
+
+Ogni worktree riceve anche dieci porte proprie, così più server di sviluppo possono funzionare insieme. Il tuo **Comando di preparazione** e i comandi dell’Agente possono leggere la prima come `PORT`.
+
+<Note>
+I file `.env` contengono spesso delle chiavi. Una copia in un worktree può essere letta da qualsiasi Agente che ci lavora.
+</Note>
+
+## Completare il lavoro
+
+Usa il pulsante accanto a **Apri** nell’intestazione della chat. Propone il passo successivo, e il suo menu contiene gli altri:
+
+| Scelta | Cosa succede |
+| --- | --- |
+| **Commit…** | Fa un commit sul branch del worktree. Enconvo scrive un messaggio in base alle modifiche, e puoi cambiarlo. |
+| **Unisci in …** | Fa il commit di ciò che resta, poi lo unisce nel branch di base. |
+| **Crea pull request…** | Fa il push del branch e apre una pull request su GitHub. Più tardi, **Push** la aggiorna. |
+| **Archivia** | Mette via il worktree. |
+
+Un’unione non sovrascrive il lavoro senza commit nel tuo checkout. In caso di conflitto non cambia niente sul branch di base, e **Chiedi all'agente di correggere** lo risolve nel worktree.
+
+Completare spetta a te: Enconvo non unisce da solo il worktree di una chat. Un agente di codice che lavora come membro di un team non può fare push, spostare altri branch né rimuovere worktree.
+
+## Archiviare e ripristinare
+
+L’archiviazione rimuove la cartella e conserva il branch, i file senza commit e le chat. La finestra indica cosa resta e cosa sparisce, come i file ignorati e i pacchetti installati. **Ripristina**, sotto **Worktree archiviati** nella barra laterale, rimette la cartella al suo posto e la prepara di nuovo.
+
+In **Impostazioni del progetto → Worktree** puoi archiviare automaticamente i worktree già uniti, quelli senza chat e quelli che non usi da alcuni giorni. Un worktree con modifiche senza commit non viene mai archiviato in questo modo.
+
+## Worktree creati fuori da Enconvo
+
+I worktree che hai creato con Git o Claude Code compaiono nella barra laterale come **Trovato**. Fai clic su uno per iniziare una chat al suo interno. Enconvo non ne rimuove né la cartella né il branch.
+
+## Cosa non fa un worktree
+
+Un worktree separa file e branch. Non limita ciò che un Agente può raggiungere: un comando in un worktree può comunque leggere e modificare il resto del tuo Mac, entro ciò che consentono le **Autorizzazioni** della chat. Vedi [Modello di sicurezza](/it/configuration/security-model).
+
+## Risoluzione dei problemi
+
+| Problema | Cosa fare |
+| --- | --- |
+| **Nuovo worktree** non viene proposto | La cartella del progetto non è un repository Git, o non ha commit. Fai un commit e riprova. |
+| L’Agente aspetta su **Preparazione del worktree** | Il **Comando di preparazione** è ancora in esecuzione. Fai clic su **Salta** per iniziare senza, o su **Riprova** dopo un errore. |
+| **Pull request** è vuoto | Installa la CLI di GitHub ed esegui `gh auth login` nel Terminale. |
+| Nel worktree manca un file | Git lo ignora. Aggiungilo a **File da copiare**. |
+| L’unione segnala conflitti | Fai clic su **Chiedi all'agente di correggere**, poi unisci di nuovo. |
+| Un worktree mostra **Nessun branch** | Passa a un branch nella sua cartella, poi aprilo di nuovo. |
+
+## Correlati
+
+<CardGroup cols={2}>
+  <Card title="Agenti di codice" icon="terminal" href="/it/ai/coding-agents">Configura Claude Code, Codex e altri.</Card>
+  <Card title="Lavoro di squadra" icon="users" href="/it/ai/teamwork">Fai dividere un lavoro tra più Agenti.</Card>
+  <Card title="Progetti" icon="diagram-project" href="/it/ai/projects">Tieni insieme le chat e le impostazioni di un repository.</Card>
+  <Card title="Modello di sicurezza" icon="shield-halved" href="/it/configuration/security-model">Scopri cosa può raggiungere un Agente.</Card>
+</CardGroup>

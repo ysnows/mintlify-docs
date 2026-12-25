@@ -1,0 +1,107 @@
+---
+title: "Trabalho em equipa"
+description: "Ative Trabalho em equipa numa conversa e um líder divide o seu pedido por vários Agentes que trabalham ao mesmo tempo e devolve-lhe uma só resposta."
+---
+
+Com Trabalho em equipa, a conversa é conduzida por uma equipa em vez de um só Agente. Fala com o líder. Este planeia o seu pedido segundo as instruções da equipa, entrega as partes aos membros e mostra-lhe o que regressa. Os membros trabalham ao mesmo tempo, cada um na sua própria conversa de tarefa e com o seu próprio modelo. Utilize-o para trabalhos com várias partes, como uma funcionalidade que precisa de um plano, de código e de uma revisão. Deixe-o desativado para uma pergunta curta: um só Agente é mais rápido e gasta menos pontos.
+
+## Antes de começar
+
+- Trabalho em equipa funciona em qualquer conversa com um Agente, dentro ou fora de um [projeto](/pt/ai/projects). Fora de um projeto trabalha a sua equipa pessoal, liderada pelo seu Agente predefinido.
+- Para adicionar à equipa o Claude Code, o Codex ou outro agente de código, instale-o e inicie sessão primeiro. Consulte [Agentes de código](/pt/ai/coding-agents).
+
+## Dar um pedido a uma equipa
+
+1. Ative **Trabalho em equipa** na barra superior da conversa, ou escreva `/teamwork`.
+2. Descreva o resultado que pretende e o que tem de incluir ou não pode acontecer. Envie o pedido.
+3. Acompanhe a execução no tabuleiro acima da caixa de mensagem. **Lista** mostra cada tarefa com quem a faz, o seu modelo e o que está a acontecer. **Fluxo** mostra a execução no diagrama da equipa, com o passo atual iluminado.
+4. Leia a resposta do líder quando a execução terminar. Pode ver o que a equipa entregou sem sair da conversa.
+
+O interruptor pertence a esta conversa; as suas outras conversas ficam como estão. Se o desativar, a execução atual continua até os membros terminarem ou até os parar.
+
+Um pedido noutra conversa inicia a sua própria execução. Duas execuções que alteram os mesmos ficheiros ao mesmo tempo podem atrapalhar-se: entregue esse trabalho a uma só conversa, ou ponha uma das duas a trabalhar num [worktree](/pt/ai/worktrees).
+
+### Dar uma parte a um Agente específico
+
+Escreva `@` e escolha um Agente para lhe dar uma parte do pedido, ou todo. O líder e a sua equipa guardada mantêm-se, e **Alterar** devolve uma função ao membro anterior.
+
+## Responder à equipa
+
+A pergunta de um membro vai primeiro para o líder. Só lhe chega se o líder a passar, com a sua própria recomendação. As aprovações chegam-lhe sempre.
+
+O que espera por si está em **Precisa de si**, no tabuleiro. Um membro em espera só para a sua parte; o resto da equipa continua a trabalhar.
+
+| O que vê | O que fazer |
+| --- | --- |
+| Uma pergunta | Clique em **Resposta** e escolha uma opção ou escreva a sua. |
+| Um plano ou um resultado para rever | Clique em **Rever** e depois em **Aprovar**, ou em **Pedir alterações** com uma nota. |
+| Algo de que quer tratar mais tarde | Clique em **Pôr de lado**. **Recuperar** devolve-o à lista. |
+| **A aguardar o teu próximo passo** | O líder parou sem um passo seguinte. Clique em **Dizer ao líder o que vem a seguir** ou em **Terminar execução**. |
+
+Se um membro não der sinal durante 20 minutos, fica âmbar e o líder é avisado. Aos 60 minutos recebe um aviso com botões para parar o comando bloqueado ou reiniciar a vez.
+
+## Escolher a equipa
+
+Clique nas caras dos membros no topo da conversa. Uma equipa tem um nome, instruções e membros, com o líder em primeiro lugar.
+
+- **Mudar de equipa** muda para uma das suas equipas ou para uma incluída: **Equipa polivalente**, **Equipa de software**, **Mesa de pesquisa**, **Segunda opinião**, **Estúdio de conteúdo** ou **Planeador de viagens**.
+- **Adicionar membro** junta outro Agente ou agente de código. Dê-lhe uma função, um modelo, um esforço e uma nota sobre o que deve fazer. O mesmo Agente pode entrar várias vezes.
+- **Guardar como equipa** guarda a composição para outras conversas.
+
+Na conversa de um projeto, uma alteração só vale para essa conversa até clicar em **Usar em todo o Projeto**. **Usar a equipa do Projeto** anula-a.
+
+As funções, como um revisor com instruções próprias, estão em **Definições → Funções**.
+
+### Escrever as instruções da equipa
+
+As instruções dizem como a equipa trabalha: quem planeia, quem faz, quem verifica e quando saltar passos. Clique em **Editar** e escreva-as em frases simples. O Enconvo desenha o diagrama a partir delas.
+
+```text
+Answer questions yourself, without the team.
+For a small fix, give it to the Coder and have the Reviewer check it.
+For anything bigger, have the Planner write a plan first.
+Show me the plan before anyone builds on it.
+```
+
+Uma linha que pede para ver algo, como a última, é um ponto de controlo. O trabalho seguinte espera, e um cartão em **Precisa de si** mostra o resultado com **Aprovar**, **Pedir alterações** e **Aprovar e não voltar a perguntar**. Um plano abre com o objetivo, os passos e o que deixa de fora.
+
+## Limites e orçamento
+
+| Definição | Onde | O que faz |
+| --- | --- | --- |
+| **Em simultâneo** | **Definições do projeto → Trabalho em equipa** | Quantas tarefas são executadas ao mesmo tempo, 20 por predefinição. As outras esperam pela sua vez. |
+| **Orçamento por pedido** | **Definições do projeto → Gastos** | Quantos pontos pode gastar um pedido. |
+| **Orçamento mensal** | **Definições do projeto → Gastos** | Avisa aos 80% e põe o projeto em pausa quando o limite é atingido. |
+
+Os orçamentos contam os pontos do Enconvo Cloud. Os agentes de código e as suas próprias chaves de API aparecem em **Gastos**, mas nenhum orçamento os limita.
+
+## Trabalho em equipa e os seus ficheiros
+
+Os membros trabalham na pasta do projeto. As alterações ficam logo lá e não sobra nada para integrar. Numa conversa de [worktree](/pt/ai/worktrees), cada tarefa trabalha na sua própria cópia e é integrada nesse worktree; o botão **Concluir** do worktree leva tudo para o seu branch.
+
+Os membros que são agentes de código não podem fazer push, mover outros branches nem remover worktrees.
+
+O que a equipa pode fazer sem perguntar segue as **Permissões** da conversa, para o líder e para cada membro. Consulte [Aprovar ações](/pt/ai/agents).
+
+## No telemóvel
+
+As apps para iPhone e Android têm o mesmo interruptor. Um cartão de execução mostra cada tarefa, **Parar** termina uma tarefa ou toda a execução, e o que espera por si está no separador Início. Consulte [App para iPhone](/pt/integrations/iphone-app).
+
+## Resolução de problemas
+
+| Problema | O que fazer |
+| --- | --- |
+| A equipa é lenta em pedidos pequenos | Desative Trabalho em equipa nessa conversa, ou acrescente às instruções uma linha que diga que pedidos não precisam de plano nem de verificação. |
+| Uma tarefa espera e nada está em execução | Pode estar à espera do resultado de outra tarefa, ou de um lugar em **Em simultâneo**. Em **Lista**, as tarefas em espera têm um anel tracejado. |
+| A execução para em cada plano | Clique em **Aprovar e não voltar a perguntar** no cartão, ou retire a linha do ponto de controlo das instruções da equipa. Para uma tarefa da Agenda, verifique **Definições → Agenda**. |
+| Um agente de código da equipa não arranca | Abra a página dele em **Definições → Lista de agentes** e inicie sessão. |
+| Dois membros desfizeram as alterações um do outro | Execute esse pedido num [worktree](/pt/ai/worktrees), onde cada tarefa tem a sua própria cópia. |
+
+## Relacionado
+
+<CardGroup cols={2}>
+  <Card title="Projetos" icon="diagram-project" href="/pt/ai/projects">Dê a uma pasta conversas, equipa e definições próprias.</Card>
+  <Card title="Agenda" icon="list-check" href="/pt/ai/todos">Aponte trabalho e deixe uma equipa fazê-lo.</Card>
+  <Card title="Worktrees" icon="code-branch" href="/pt/ai/worktrees">Mantenha as alterações de código de uma conversa no seu próprio branch.</Card>
+  <Card title="Orquestrador de Agentes" icon="sitemap" href="/pt/ai/agent-orchestrator">Dê uma tarefa aos Agentes que indicar, com um plano de trabalho.</Card>
+</CardGroup>

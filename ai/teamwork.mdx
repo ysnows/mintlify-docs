@@ -1,0 +1,107 @@
+---
+title: "Teamwork"
+description: "Turn on Teamwork in a chat, and a Lead splits your request among a team of Agents that work at the same time and bring back one answer."
+---
+
+With Teamwork on, a chat is run by a team instead of one Agent. You talk to the Lead. It plans your request by the team's Instructions, hands the parts to the members, and shows you what came back. Members work at the same time, each in a Task chat of its own, on its own model. Use it for work with several parts, such as a feature that needs a plan, code, and a review. For a quick question, leave it off: one Agent is faster and uses fewer points.
+
+## Before you start
+
+- Teamwork works in any Agent chat, in a [Project](/ai/projects) or outside one. Outside a Project, your Personal team does the work, led by your default Agent.
+- To put Claude Code, Codex, or another Coding agent on a team, install it and sign in first. See [Coding Agents](/ai/coding-agents).
+
+## Give a team a request
+
+1. Turn on **Teamwork** in the chat's top bar, or type `/teamwork`.
+2. Describe the result you want, and anything it must or must not do. Send it.
+3. Follow the run in the tray above the message box. **List** shows each task with who does it, the model, and what it's doing now. **Flow** shows the run on the team's flowchart, with the current step lit.
+4. Read the Lead's answer when the run ends. It shows what the team delivered right in the chat.
+
+The switch belongs to that chat; your other chats stay as they are. When you turn it off, the run under way keeps going until its members finish or you stop them.
+
+A request in another chat starts a run of its own. Two runs that change the same files at the same time can get in each other's way, so give that kind of work to one chat, or put one of them in a [worktree](/ai/worktrees).
+
+### Give a part to one Agent
+
+Type `@` and pick an Agent to have it do one part of the request, or all of it. The Lead and your saved team stay as they are, and **Change** gives a role back to the member who had it.
+
+## Answer the team
+
+A member's question goes to the Lead first. It reaches you only when the Lead passes it on, with its own recommendation. Approvals always come to you.
+
+What waits for you shows under **Needs you** in the tray. A waiting member holds up only its own part; the rest of the team goes on.
+
+| What you see | What to do |
+| --- | --- |
+| A question | Click **Answer** and pick an option or write your own. |
+| A plan or a piece of work to check | Click **Review**, then **Approve**, or **Ask for changes** with a note. |
+| Something you want to leave for later | Click **Put aside**. **Bring back** returns it to the list. |
+| **Waiting for your next step** | The Lead stopped without a next step. Click **Tell the Lead what's next**, or **End run**. |
+
+A member that stays silent for 20 minutes turns amber and the Lead is told. After 60 minutes you get a notice, with buttons to stop the stuck command or restart the round.
+
+## Choose the team
+
+Click the members' faces at the top of the chat. A team has a name, Instructions, and members, with the Lead first.
+
+- **Switch team** changes to one of your teams or a built-in one: **All-round team**, **Software team**, **Research Desk**, **Second Opinion**, **Content Studio**, or **Trip Planner**.
+- **Add member** brings in another Agent or a Coding agent. Give it a role, a model, an effort, and a note on what it should do. The same Agent can join more than once.
+- **Save as a team** keeps the set for other chats.
+
+In a Project chat, a change stays in that chat until you click **Use for the whole Project**. **Use the Project's team** goes back.
+
+Roles, such as a reviewer with instructions of its own, are in **Settings → Roles**.
+
+### Write the team's Instructions
+
+Instructions say how the team works: who plans, who builds, who checks, and when to skip steps. Click **Edit** and write them in plain sentences. Enconvo draws the flowchart from them.
+
+```text
+Answer questions yourself, without the team.
+For a small fix, give it to the Coder and have the Reviewer check it.
+For anything bigger, have the Planner write a plan first.
+Show me the plan before anyone builds on it.
+```
+
+A line that asks to see something, like the last one, is a checkpoint. The work after that piece waits, and a card in **Needs you** shows the piece with **Approve**, **Ask for changes**, and **Approve, don't ask again**. A plan opens with its goal, steps, and what it leaves out.
+
+## Limits and budget
+
+| Setting | Where | What it does |
+| --- | --- | --- |
+| **Running at once** | **Project settings → Teamwork** | How many tasks run at the same time, 20 by default. The others wait their turn. |
+| **Request budget** | **Project settings → Spend** | How many points one request may use. |
+| **Monthly budget** | **Project settings → Spend** | Warns at 80% and pauses the Project at the limit. |
+
+Budgets count Enconvo Cloud points. Coding agents and your own API keys show in **Spend**, but no budget caps them.
+
+## Teamwork and your files
+
+Members work in the Project's folder, so their changes are there as they make them, with nothing left to merge. In a [worktree](/ai/worktrees) chat, each task works in a copy of its own, merges back into that worktree, and the worktree's **Finish** button brings everything to your branch.
+
+Members that are Coding agents can't push, move other branches, or remove worktrees.
+
+What the team may do without asking follows the chat's **Permissions**, for the Lead and every member. See [Approve actions](/ai/agents#approve-actions).
+
+## On your phone
+
+The iPhone and Android apps have the same switch. A run card shows each task, **Stop** ends one task or the whole run, and what waits for you is on the Home tab. See [iPhone App](/integrations/iphone-app).
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| The team is slow for small requests | Turn off Teamwork in that chat, or add a line to the Instructions that says which requests need no plan or review. |
+| A task waits and nothing runs | It may be waiting for another task's result, or for a free place under **Running at once**. **List** shows a dashed ring on tasks that wait. |
+| The run stops at every plan | Click **Approve, don't ask again** on the card, or take the checkpoint line out of the team's Instructions. For a Todo, check **Settings → Todos**. |
+| A Coding agent member doesn't start | Open its page in **Settings → Agent List** and sign in. |
+| Two members undid each other's changes | Run that request in a [worktree](/ai/worktrees), where each task has its own copy. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Projects" icon="diagram-project" href="/ai/projects">Give one folder its own chats, team, and settings.</Card>
+  <Card title="Todos" icon="list-check" href="/ai/todos">Write down work and have a team do it.</Card>
+  <Card title="Worktrees" icon="code-branch" href="/ai/worktrees">Keep a chat's code changes on a branch of their own.</Card>
+  <Card title="Agent Orchestrator" icon="sitemap" href="/ai/agent-orchestrator">Hand one job to Agents you name, with a Work plan.</Card>
+</CardGroup>

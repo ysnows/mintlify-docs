@@ -1,0 +1,100 @@
+---
+title: "Model bezpieczeństwa"
+description: "Do czego na Twoim Macu mogą sięgnąć Agent, wtyczka i agent kodujący, co najpierw pyta Cię o zgodę, czego Enconvo nie izoluje i jakie bezpieczniejsze ustawienia możesz wybrać."
+---
+
+Agenci Enconvo pracują na Twoim Macu, na Twoim koncie macOS. Dzięki temu mogą edytować Twoje pliki, używać Twoich aplikacji i uruchamiać Twoje narzędzia. Oznacza to też, że Agent, który źle zrozumie polecenie albo wykona instrukcję ukrytą na stronie internetowej lub w pliku, może działać z Twoimi uprawnieniami. Ta strona mówi, do czego może sięgnąć każda część, kiedy Enconvo Cię pyta i gdzie kończy się ochrona.
+
+O tym, co jest wysyłane do usług online, przeczytasz w [Prywatność i bezpieczeństwo](/pl/configuration/privacy-security).
+
+## Do czego może sięgnąć każda część
+
+| Część | Do czego może sięgnąć | Co ją ogranicza |
+| --- | --- | --- |
+| **Agent** | Pliki, które może otworzyć Twoje konto, powłoka oraz połączone przez Ciebie aplikacje, przeglądarka i usługi | **Uprawnienia** czatu, narzędzia Agenta i **Sandbox**, gdy jest włączona |
+| **Agent programistyczny**, na przykład Claude Code lub Codex | Te same pliki, przez własny program i własne logowanie, oraz funkcje Enconvo | **Uprawnienia** czatu oraz piaskownica i ustawienia tego programu |
+| **Wtyczka** | Twoje pliki i sieć. Może otworzyć własne zapisane klucze i poświadczenia wybrane przez Ciebie w jej ustawieniach | Skąd ją instalujesz |
+| **Serwer MCP** | Jeśli działa na Twoim Macu: wszystko, do czego ma dostęp Twoje konto. Jeśli jest zdalny: to, co wyśle mu Agent | Ustawienie każdego działania: **Dozwolone**, **Najpierw zapytaj** lub **Wyłączone** |
+| **Inny program na Twoim Macu** | Lokalne API Enconvo, które może uruchamiać Agentów i używać narzędzi | Przyjmuje połączenia tylko z tego Maca i odrzuca strony internetowe. Nie wymaga od programów logowania |
+
+Klucze, które zapisujesz w Enconvo, są zaszyfrowane, a klucz szyfrujący jest w Pęku kluczy Twojego Maca. Agent ich nie widzi, a program, który poprosi o klucz lokalne API, dostaje `[hidden]`.
+
+## Co najpierw pyta
+
+Etykieta **Uprawnienia** w czacie ustawia tryb dla tego czatu i wszystkiego, co on uruchamia. Tylko Ty możesz go zmienić; Agent nie może podnieść własnego trybu ani odpowiedzieć na własne karty zatwierdzenia.
+
+| Tryb | O co pyta |
+| --- | --- |
+| **Pytaj o zgodę** | Polecenia, zmiany poza folderem roboczym oraz działania w aplikacjach, przeglądarce i usługach online |
+| **Zatwierdzaj za mnie** (domyślny) | Działania, które wyglądają na ryzykowne: usuwanie, wysyłanie, publikowanie, płacenie, wypychanie zmian lub uruchamianie świeżo pobranego kodu |
+| **Pełny dostęp** | Tylko wymazanie dysku lub ważnego folderu, na przykład Twojego katalogu domowego, oraz działania ustawione na **Najpierw zapytaj** |
+
+W pierwszych dwóch trybach niektóre działania pytają za każdym razem i nie da się tego zapamiętać: zmiana plików startowych powłoki, kluczy SSH, hooków Git, rzeczy otwieranych podczas logowania lub uprawnień samego Enconvo oraz odczytywanie zapisanych haseł.
+
+**Zatwierdzaj za mnie** działa według reguł, a polecenia, których reguły nie potrafią ocenić, szybko sprawdza model. Jedno i drugie może się mylić. Traktuj ten tryb jak filtr, który oszczędza kliknięć, a nie jak mur.
+
+### Gdy nie ma kto odpowiedzieć
+
+Automatyzacje, kanały IM i Agenci uruchomieni przez lokalne API nie mają kogo zapytać. To, co w czacie wymagałoby pytania, wykonuje się więc bez pytania, także działania, które zwykle pytają za każdym razem. Te ograniczenia nadal obowiązują:
+
+- Działanie ustawione na **Najpierw zapytaj** jest odrzucane.
+- Polecenie Agenta z włączoną opcją **Sandbox** nigdy nie działa poza piaskownicą.
+- Poniżej trybu **Pełny dostęp** przebieg rozpoczęty przez e-mail, webhook lub stronę internetową może tylko czytać, pracować we własnym folderze i używać działań ustawionych na **Dozwolone**.
+- Gdy przebieg przeczyta stronę internetową, e-mail lub inne treści z zewnątrz, działania, które pytają za każdym razem, są odrzucane.
+- Osoby, którym nie dano dostępu w kanale IM, dostają odpowiedzi tylko do odczytu. Jeśli otworzysz kanał dla wszystkich, obca osoba nadal może poprosić Agenta o odczytanie plików na Twoim Macu i dowiedzieć się z odpowiedzi, co zawierają.
+
+## Czego Enconvo nie izoluje
+
+- **Nie ma kontenera ani maszyny wirtualnej.** Agenci, wtyczki i serwery MCP działają na Twoim koncie macOS.
+- **Piaskownica jest wyłączona, dopóki jej nie włączysz.** Obejmuje polecenia powłoki Agenta, a nie jego narzędzia do plików, wtyczki ani serwery MCP. Polecenia w piaskownicy nadal mogą czytać większość Twoich plików i korzystać z internetu.
+- **Projekt to nie ogrodzenie.** Jego folder to miejsce, w którym zaczyna się praca. Jego czaty mogą używać Twoich innych folderów, usług i baz wiedzy.
+- **Worktree to też nie ogrodzenie.** Rozdziela pliki i gałęzie, a nie dostęp.
+- **Wtyczki nie działają w piaskownicy.** Enconvo sprawdza każdą wersję w swoim sklepie. Wtyczki zainstalowanej z GitHuba, npm, pliku ZIP lub folderu nikt w Enconvo nie sprawdził.
+- **Piaskownica Enconvo nie obejmuje agentów kodujących.** Używają własnej, na przykład `/sandbox` w Claude Code.
+- **Klucze, które inne programy trzymają w plikach, są w zasięgu.** Klucze SSH i dane logowania narzędzi wiersza poleceń to pliki na Twoim koncie. Pierwsze dwa tryby pytają, zanim polecenie je odczyta, a piaskownica to blokuje. W trybie **Pełny dostęp** bez piaskownicy nic tego nie powstrzyma.
+- **Ukryte instrukcje mogą zadziałać.** Strona, e-mail lub repozytorium może zawierać tekst napisany po to, by sterować Agentem. Zgody i limity zmniejszają ryzyko, ale go nie usuwają.
+
+## Wybierz bezpieczniejsze ustawienie
+
+| Twoja sytuacja | Co zrobić |
+| --- | --- |
+| Codzienna praca na własnym Macu | Zostaw **Zatwierdzaj za mnie**. Włącz **Sandbox** dla Agentów, którzy uruchamiają polecenia. |
+| Prywatne aplikacje na tym samym Macu | W **Ustawienia → Sterowanie komputerem → Dostęp do aplikacji** wybierz **Tylko te aplikacje** albo zablokuj te, które mają pozostać poza zasięgiem. |
+| Usługi z prawdziwymi klientami lub pieniędzmi | Ustaw wysyłanie, usuwanie i płacenie na **Najpierw zapytaj** w konektorze lub [serwerze MCP](/pl/features/mcp). To obowiązuje nawet w trybie **Pełny dostęp**. |
+| Otwarty kanał IM | Daj mu osobnego Agenta, który ma tylko potrzebne narzędzia. Zobacz [poniżej](#ogranicz-agenta). |
+| Kod lub wtyczki, którym nie ufasz, albo długie przebiegi w trybie **Pełny dostęp** | Użyj Maca, na którym nie ma Twoich plików ani logowań. Nadal możesz używać go stąd: zobacz [Inne komputery](/pl/integrations/other-computers). |
+
+Drugie konto macOS na tym samym Macu oddziela Twoje pliki, ale nie lokalne API Enconvo: odpowiada ono każdemu kontu na tym Macu, dopóki Enconvo jest otwarte. Zakończ Enconvo na własnym koncie, zanim użyjesz drugiego.
+
+### Ogranicz Agenta
+
+1. Otwórz **Ustawienia → Lista agentów** i wybierz Agenta.
+2. W sekcji **Narzędzia i umiejętności** wybierz **Tylko to, co wybiorę** i dodaj tylko to, czego wymaga jego praca.
+3. W sekcji **Wiedza** wybierz **Tylko wybrane**.
+4. W czacie z Agentem kliknij etykietę **Uprawnienia**, wybierz tryb i włącz **Sandbox**.
+
+W przypadku agenta kodującego wyłącz **Możliwości Enconvo** na jego stronie ustawień, aby nie mógł używać narzędzi Enconvo.
+
+### Zanim użyjesz pełnego dostępu
+
+- Utwórz commit ze swojej pracy i miej kopię zapasową, której Mac nie może wymazać, na przykład na dysku, który odłączasz.
+- Daj Agentowi konta i klucze, które działają tylko w tym zadaniu, z limitem wydatków, jeśli usługa go oferuje.
+- Zamknij to, czego nie potrzebuje, albo się wyloguj.
+
+## Jeśli coś poszło nie tak
+
+1. Kliknij **Zatrzymaj** w czacie. W czacie z pracą zespołową zatrzymaj cały przebieg.
+2. Wyłącz automatyzację lub kanał IM, od którego się zaczęło.
+3. Unieważnij na stronie dostawcy każdy klucz, który mógł wyciec. Usunięcie go z Enconvo nie wystarczy.
+4. Przeczytaj kroki czatu, aby zobaczyć, co zostało uruchomione, i cofnij zmiany w plikach przez Git lub z kopii zapasowej.
+
+Aby zgłosić problem z bezpieczeństwem w Enconvo, napisz na support@enconvo.com.
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Piaskownica agenta" icon="box" href="/pl/configuration/sandbox">Trzymaj polecenia Agenta w jego folderze roboczym.</Card>
+  <Card title="Agenci" icon="robot" href="/pl/ai/agents">Tryby uprawnień i karty zatwierdzenia.</Card>
+  <Card title="Prywatność i bezpieczeństwo" icon="shield-halved" href="/pl/configuration/privacy-security">Dokąd trafiają Twoje dane.</Card>
+  <Card title="Uprawnienia systemu macOS" icon="shield" href="/pl/configuration/permissions">Na co macOS pozwala samemu Enconvo.</Card>
+</CardGroup>

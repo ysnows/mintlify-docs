@@ -1,0 +1,100 @@
+---
+title: "Modello di sicurezza"
+description: "Cosa possono raggiungere un Agente, un plugin e un agente di codice sul tuo Mac, cosa ti chiede prima, cosa Enconvo non isola e quali configurazioni più sicure puoi scegliere."
+---
+
+Gli Agenti di Enconvo lavorano sul tuo Mac, nel tuo account macOS. È questo che permette loro di modificare i tuoi file, usare le tue app ed eseguire i tuoi strumenti. Significa anche che un Agente che capisce male una richiesta, o che segue un’istruzione nascosta in una pagina web o in un file, può agire con i tuoi permessi. Questa pagina dice cosa può raggiungere ogni parte, quando Enconvo ti chiede e dove finisce la protezione.
+
+Per sapere cosa viene inviato ai servizi online, vedi [Privacy e sicurezza](/it/configuration/privacy-security).
+
+## Cosa può raggiungere ogni parte
+
+| Parte | Cosa può raggiungere | Cosa la limita |
+| --- | --- | --- |
+| **Agente** | I file che il tuo account può aprire, la shell, e le app, il browser e i servizi che hai collegato | Le **Autorizzazioni** della chat, gli strumenti dell’Agente e la **Sandbox** quando è attiva |
+| **Agente di programmazione**, come Claude Code o Codex | Gli stessi file, con il proprio programma e il proprio accesso, più le funzionalità di Enconvo | Le **Autorizzazioni** della chat, e la sandbox e le impostazioni di quel programma |
+| **Plugin** | I tuoi file e la rete. Può aprire le proprie chiavi salvate e la credenziale che hai scelto nelle sue impostazioni | Da dove lo installi |
+| **Server MCP** | Se gira sul tuo Mac: tutto ciò che il tuo account può raggiungere. Se è remoto: ciò che un Agente gli invia | L’impostazione di ogni azione: **Consentito**, **Chiedi prima** o **Disattivato** |
+| **Un altro programma sul tuo Mac** | L’API locale di Enconvo, che può avviare Agenti e usare strumenti | Accetta solo connessioni da questo Mac e rifiuta le pagine web. Non chiede ai programmi di accedere |
+
+Le chiavi che salvi in Enconvo sono cifrate, e la chiave di cifratura sta nel Portachiavi del tuo Mac. A un Agente non vengono mostrate, e un programma che ne chiede una all’API locale riceve `[hidden]`.
+
+## Cosa chiede prima
+
+Il chip **Autorizzazioni** di una chat imposta la modalità per quella chat e per tutto ciò che avvia. Solo tu puoi cambiarla; un Agente non può alzare la propria modalità né rispondere alle proprie schede di approvazione.
+
+| Modalità | Cosa chiede |
+| --- | --- |
+| **Chiedi l’approvazione** | I comandi, le modifiche fuori dalla cartella di lavoro e le azioni nelle app, nel browser e nei servizi online |
+| **Approva per me** (predefinita) | Le azioni che sembrano rischiose: eliminare, inviare, pubblicare, pagare, fare push o eseguire codice appena scaricato |
+| **Accesso completo** | Solo la cancellazione di un disco o di una cartella critica, come la tua cartella Inizio, e le azioni che hai impostato su **Chiedi prima** |
+
+Nelle prime due modalità alcune azioni chiedono ogni volta e non si possono ricordare: modificare i file di avvio della shell, le chiavi SSH, gli hook di Git, gli elementi di login o i permessi di Enconvo stesso, e leggere le password salvate.
+
+**Approva per me** si basa su regole, e sul controllo rapido di un modello per i comandi che le regole non sanno giudicare. Entrambi possono sbagliare. Consideralo un filtro che ti risparmia clic, non un muro.
+
+### Quando non c’è nessuno a rispondere
+
+Le attività programmate, i canali IM e gli Agenti avviati dall’API locale non hanno nessuno a cui chiedere. Ciò che chiederebbe in una chat viene quindi eseguito senza chiedere, comprese le azioni che di solito chiedono ogni volta. Questi limiti restano:
+
+- Un’azione impostata su **Chiedi prima** viene rifiutata.
+- Un comando di un Agente con la **Sandbox** attiva non viene mai eseguito fuori da essa.
+- Sotto **Accesso completo**, un’esecuzione avviata da un’e-mail, un webhook o una pagina web può solo leggere, lavorare nella propria cartella e usare le azioni impostate su **Consentito**.
+- Quando un’esecuzione ha letto una pagina web, un’e-mail o altri contenuti esterni, le azioni che chiedono ogni volta vengono rifiutate.
+- Le persone che non hai autorizzato in un canale IM ricevono risposte di sola lettura. Se apri il canale a tutti, uno sconosciuto può comunque chiedere all’Agente di leggere file sul tuo Mac e sapere dalla risposta cosa contengono.
+
+## Cosa Enconvo non isola
+
+- **Non c’è un container né una macchina virtuale.** Agenti, plugin e server MCP vengono eseguiti nel tuo account macOS.
+- **La sandbox è disattivata finché non la attivi.** Copre i comandi shell di un Agente, non i suoi strumenti per i file, i plugin o i server MCP. I comandi al suo interno possono comunque leggere la maggior parte dei tuoi file e usare Internet.
+- **Un progetto non è un recinto.** La sua cartella è il punto in cui inizia il lavoro. Le sue chat possono usare le tue altre cartelle, i servizi e le basi di conoscenza.
+- **Nemmeno un worktree è un recinto.** Separa file e branch, non l’accesso.
+- **I plugin non sono in una sandbox.** Enconvo esamina ogni versione nel proprio Store. Un plugin installato da GitHub, npm, un file ZIP o una cartella non è stato controllato da nessuno in Enconvo.
+- **La sandbox di Enconvo non vale per gli agenti di codice.** Usano la propria, come `/sandbox` in Claude Code.
+- **Le chiavi che altri programmi tengono in file sono raggiungibili.** Le chiavi SSH e gli accessi da riga di comando sono file nel tuo account. Le prime due modalità chiedono prima che un comando li legga, e la sandbox lo impedisce. Con **Accesso completo** e senza sandbox, niente lo ferma.
+- **Le istruzioni nascoste possono funzionare.** Una pagina, un’e-mail o un repository può contenere testo scritto per guidare un Agente. Approvazioni e limiti riducono il rischio, ma non lo eliminano.
+
+## Scegliere una configurazione più sicura
+
+| La tua situazione | Cosa fare |
+| --- | --- |
+| Lavoro di tutti i giorni sul tuo Mac | Mantieni **Approva per me**. Attiva la **Sandbox** per gli Agenti che eseguono comandi. |
+| App private sullo stesso Mac | In **Impostazioni → Uso del computer → Accesso alle app**, scegli **Solo queste app**, oppure blocca quelle che devono restare fuori portata. |
+| Servizi con clienti veri o denaro vero | Imposta invio, eliminazione e pagamento su **Chiedi prima** nel connettore o nel [server MCP](/it/features/mcp). Vale anche con **Accesso completo**. |
+| Un canale IM aperto | Dagli un Agente a parte, con solo gli strumenti necessari. Vedi [sotto](#limitare-un-agente). |
+| Codice o plugin di cui non ti fidi, o lunghe esecuzioni con **Accesso completo** | Usa un Mac che non contiene nessuno dei tuoi file o accessi. Puoi comunque usarlo da qui: vedi [Altri computer](/it/integrations/other-computers). |
+
+Un secondo account macOS sullo stesso Mac separa i tuoi file, ma non l’API locale di Enconvo: risponde a tutti gli account di quel Mac finché Enconvo è aperto. Esci da Enconvo nel tuo account prima di usare l’altro.
+
+### Limitare un Agente
+
+1. Apri **Impostazioni → Elenco agenti** e scegli l’Agente.
+2. Sotto **Strumenti e competenze**, scegli **Solo ciò che scelgo** e aggiungi solo ciò che serve al suo lavoro.
+3. Sotto **Conoscenza**, scegli **Solo quelle scelte**.
+4. In una chat con l’Agente, fai clic sul chip **Autorizzazioni**, scegli la modalità e attiva la **Sandbox**.
+
+Per un agente di codice, disattiva **Funzionalità di Enconvo** nella sua pagina delle impostazioni, così non può usare gli strumenti di Enconvo.
+
+### Prima di usare l’accesso completo
+
+- Fai il commit del tuo lavoro e tieni un backup che il Mac non possa cancellare, per esempio su un disco che scolleghi.
+- Dai all’Agente account e chiavi validi solo per questa attività, con un limite di spesa se il servizio lo offre.
+- Chiudi ciò che non gli serve, o esci dall’account.
+
+## Se qualcosa è andato storto
+
+1. Fai clic su **Interrompi** nella chat. In una chat con Lavoro di squadra, ferma tutta l’esecuzione.
+2. Disattiva l’attività programmata o il canale IM che l’ha avviato.
+3. Revoca sul sito del fornitore ogni chiave che potrebbe essere trapelata. Toglierla da Enconvo non basta.
+4. Leggi i passaggi della chat per vedere cosa è stato eseguito, e annulla le modifiche ai file con Git o con il tuo backup.
+
+Per segnalare un problema di sicurezza in Enconvo, scrivi a support@enconvo.com.
+
+## Correlati
+
+<CardGroup cols={2}>
+  <Card title="Sandbox dell'Agente" icon="box" href="/it/configuration/sandbox">Tieni i comandi di un Agente nella sua cartella di lavoro.</Card>
+  <Card title="Agenti" icon="robot" href="/it/ai/agents">Modalità di autorizzazione e schede di approvazione.</Card>
+  <Card title="Privacy e sicurezza" icon="shield-halved" href="/it/configuration/privacy-security">Dove vanno i tuoi dati.</Card>
+  <Card title="Autorizzazioni di macOS" icon="shield" href="/it/configuration/permissions">Ciò che macOS permette a Enconvo stesso.</Card>
+</CardGroup>

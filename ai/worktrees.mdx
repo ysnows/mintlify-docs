@@ -1,0 +1,101 @@
+---
+title: "Worktrees"
+description: "Give a chat its own copy of a git Project, so Agents and Coding agents such as Claude Code and Codex can work side by side, then merge the result or open a pull request."
+---
+
+A worktree is a second working folder of the same git repository, on a branch of its own. A chat that works in one changes files there, and your own checkout stays as it is until you merge. Use one for each job when several Agents, or Claude Code and Codex, work on the same repository at the same time.
+
+## Before you start
+
+- You need a [Project](/ai/projects) whose folder is a git repository with at least one commit. In any other folder, chats work in the folder itself.
+- To hand the work to a Coding agent, install it and sign in first. See [Coding Agents](/ai/coding-agents).
+- To open pull requests, install the GitHub CLI and sign in with `gh auth login`.
+
+## Start a chat in a worktree
+
+1. Start a new chat in the Project.
+2. Click **Works in** under the message box and choose **New worktree**.
+3. Pick the Agent or Coding agent, write the request, and send it. Enconvo makes the worktree, then the Agent starts.
+
+To choose what the branch starts from, press **⇧⌘N**, or click **New worktree** in the Project's menu:
+
+- **New branch from** starts at the Project's base branch or another branch.
+- **Pull requests** checks out an open pull request, also one from a fork.
+- **Continue a branch** goes on with a branch you already have.
+
+Several chats can share a worktree. Pick it under **Works in**, or click **New chat in this worktree** on its row in the sidebar.
+
+### Compare Coding agents on one job
+
+Start one chat per Coding agent, each in a new worktree, with the same request. Each has its own files, branch, and ports, so they can't overwrite each other. Read both results, merge the one you want, and archive the other.
+
+### Move a chat you already have
+
+Right-click the chat and choose **Move to new worktree…**. The conversation goes along. **Bring changes along** also moves the files this chat has changed and puts them back in your checkout as they were. Wait for a running reply to finish first. **Move back to Main checkout** goes the other way.
+
+## Prepare each worktree
+
+A new worktree has only what git tracks. Set up the rest once, in **Project settings → Worktrees**:
+
+| Setting | What it does |
+| --- | --- |
+| **Base branch** | Where new worktrees start and where finished work goes. Empty follows the branch your Project folder is on. |
+| **Prepare command** | Runs in each new worktree, for example to install packages. The Agent starts when it ends. |
+| **Files to copy** | Files git ignores that each worktree needs. `.env` files are copied by default. A `.worktreeinclude` file in the repository takes its place. |
+| **Check command** | Runs when a team member's task is finished. Work that fails goes back to that member. |
+| **Location** and **Branch names start with** | Where the folders go, `~/.enconvo/worktrees` by default, and what branch names begin with. |
+
+Each worktree also gets ten ports of its own, so several dev servers can run at once. Your **Prepare command** and the Agent's commands can read the first one as `PORT`.
+
+<Note>
+`.env` files often hold keys. A copy in a worktree can be read by every Agent that works there.
+</Note>
+
+## Finish the work
+
+Use the button in the chat's header, next to **Open**. It offers the next step, and its menu has the others:
+
+| Choice | What happens |
+| --- | --- |
+| **Commit…** | Commits on the worktree's branch. Enconvo writes a message from the changes, and you can edit it. |
+| **Merge into …** | Commits what is left and merges into the base branch. |
+| **Create pull request…** | Pushes the branch and opens a pull request on GitHub. Later, **Push** updates it. |
+| **Archive** | Puts the worktree away. |
+
+A merge doesn't overwrite uncommitted work in your own checkout. If the two sides conflict, nothing changes on the base branch, and **Ask the agent to fix** has the Agent solve it in the worktree.
+
+Finishing is your step: Enconvo doesn't merge a chat's worktree by itself. A Coding agent that works as a team member can't push, move other branches, or remove worktrees.
+
+## Archive and restore
+
+Archiving removes the folder and keeps the branch, the uncommitted files, and the chats. The dialog lists what is kept and what goes, such as ignored files and installed packages. **Restore**, under **Archived worktrees** in the sidebar, puts the folder back and prepares it again.
+
+In **Project settings → Worktrees** you can have merged worktrees, ones without chats, and ones you haven't used for some days archived by themselves. A worktree with uncommitted changes is never archived that way.
+
+## Worktrees made outside Enconvo
+
+Worktrees you made with git or with Claude Code show in the sidebar as **Found**. Click one to start a chat in it. Enconvo never removes its folder or its branch.
+
+## What a worktree doesn't do
+
+A worktree keeps files and branches apart. It doesn't limit what an Agent can reach: a command in a worktree can still read and change the rest of your Mac, as the chat's **Permissions** allow. See [Security Model](/configuration/security-model).
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| **New worktree** isn't offered | The Project's folder isn't a git repository, or it has no commit yet. Make one commit and try again. |
+| The Agent waits at **Preparing the worktree** | The **Prepare command** is still running. Click **Skip** to start without it, or **Retry** after an error. |
+| **Pull requests** is empty | Install the GitHub CLI and run `gh auth login` in Terminal. |
+| A file is missing in the worktree | Git ignores it. Add it to **Files to copy**. |
+| The merge says it has conflicts | Click **Ask the agent to fix**, then merge again. |
+| A worktree says **No branch** | Check out a branch in its folder, then open it again. |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Coding Agents" icon="terminal" href="/ai/coding-agents">Set up Claude Code, Codex, and others.</Card>
+  <Card title="Teamwork" icon="users" href="/ai/teamwork">Have several Agents share one job.</Card>
+  <Card title="Projects" icon="diagram-project" href="/ai/projects">Keep a repository's chats and settings together.</Card>
+  <Card title="Security Model" icon="shield-halved" href="/configuration/security-model">See what an Agent can reach.</Card>
+</CardGroup>

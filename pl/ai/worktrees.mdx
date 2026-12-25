@@ -1,0 +1,101 @@
+---
+title: "Worktrees"
+description: "Daj czatowi własną kopię projektu Git, aby Agenci i agenci kodujący, tacy jak Claude Code i Codex, pracowali obok siebie, a potem scal wynik albo otwórz pull request."
+---
+
+Worktree to drugi folder roboczy tego samego repozytorium Git, na własnej gałęzi. Czat, który pracuje w worktree, zmienia pliki tam, a Twoja kopia robocza pozostaje bez zmian, dopóki nie scalisz. Używaj osobnego worktree do każdej pracy, gdy kilku Agentów albo Claude Code i Codex pracuje jednocześnie w tym samym repozytorium.
+
+## Zanim zaczniesz
+
+- Potrzebujesz [projektu](/pl/ai/projects), którego folder jest repozytorium Git z co najmniej jednym commitem. W każdym innym folderze czaty pracują bezpośrednio w nim.
+- Aby zlecić pracę agentowi kodującemu, najpierw go zainstaluj i zaloguj się. Zobacz [Agenci programistyczni](/pl/ai/coding-agents).
+- Aby otwierać pull requesty, zainstaluj GitHub CLI i zaloguj się poleceniem `gh auth login`.
+
+## Zacznij czat w worktree
+
+1. Zacznij nowy czat w projekcie.
+2. Pod polem wiadomości kliknij **Działa w** i wybierz **Nowe drzewo robocze**.
+3. Wybierz Agenta lub agenta kodującego, wpisz polecenie i wyślij je. Enconvo tworzy worktree, a potem Agent zaczyna pracę.
+
+Aby wybrać, skąd zaczyna się gałąź, naciśnij **⇧⌘N** albo kliknij **Nowe drzewo robocze** w menu projektu:
+
+- **Nowa gałąź z** zaczyna od gałęzi bazowej projektu albo od innej gałęzi.
+- **Pull requesty** pobiera otwarty pull request, także z forka.
+- **Kontynuuj gałąź** podejmuje gałąź, którą już masz.
+
+Kilka czatów może pracować w jednym worktree. Wybierz je w **Działa w** albo kliknij **Nowy czat w tym drzewie roboczym** w jego wierszu na pasku bocznym.
+
+### Porównaj agentów kodujących na jednym zadaniu
+
+Zacznij po jednym czacie na każdego agenta kodującego, każdy w nowym worktree, z tym samym poleceniem. Każdy ma własne pliki, gałąź i porty, więc nie nadpiszą sobie nawzajem pracy. Przeczytaj oba wyniki, scal ten, który chcesz, a drugi zarchiwizuj.
+
+### Przenieś istniejący czat
+
+Kliknij czat prawym przyciskiem myszy i wybierz **Przenieś do nowego worktree…**. Rozmowa przechodzi razem z czatem. **Przenieś zmiany** przenosi też pliki, które zmienił ten czat, a w Twojej kopii roboczej przywraca je do poprzedniego stanu. Najpierw poczekaj, aż skończy się trwająca odpowiedź. **Przenieś z powrotem do głównej kopii roboczej** przenosi czat z powrotem.
+
+## Przygotuj worktree
+
+Nowe worktree zawiera tylko to, co śledzi Git. Resztę ustaw raz w **Ustawienia projektu → Worktrees**:
+
+| Ustawienie | Co robi |
+| --- | --- |
+| **Gałąź bazowa** | Skąd zaczynają się nowe worktree i dokąd trafia skończona praca. Gdy jest puste, używana jest gałąź, na której jest folder projektu. |
+| **Polecenie przygotowania** | Działa w każdym nowym worktree, na przykład aby zainstalować pakiety. Agent zaczyna potem. |
+| **Pliki do skopiowania** | Pliki, które Git ignoruje, ale których potrzebuje każde worktree. Pliki `.env` są domyślnie kopiowane. Plik `.worktreeinclude` w repozytorium zastępuje tę listę. |
+| **Polecenie sprawdzania** | Działa, gdy skończy się zadanie członka zespołu. Praca, która nie przejdzie sprawdzenia, wraca do tego członka. |
+| **Lokalizacja** i **Nazwy gałęzi zaczynają się od** | Gdzie są foldery, domyślnie `~/.enconvo/worktrees`, i od czego zaczynają się nazwy gałęzi. |
+
+Każde worktree dostaje też dziesięć własnych portów, więc kilka serwerów deweloperskich może działać jednocześnie. **Polecenie przygotowania** i polecenia Agenta mogą odczytać pierwszy z nich jako `PORT`.
+
+<Note>
+Pliki `.env` często zawierają klucze. Kopię w worktree może odczytać każdy Agent, który tam pracuje.
+</Note>
+
+## Zakończ pracę
+
+Użyj przycisku obok **Otwórz** w nagłówku czatu. Proponuje następny krok, a jego menu zawiera pozostałe:
+
+| Opcja | Co się dzieje |
+| --- | --- |
+| **Zatwierdź…** | Tworzy commit na gałęzi worktree. Enconvo pisze komunikat na podstawie zmian, a Ty możesz go poprawić. |
+| **Scal do …** | Tworzy commit z tego, co zostało, a potem scala to do gałęzi bazowej. |
+| **Utwórz pull request…** | Wypycha gałąź i otwiera pull request w GitHubie. Później **Wypchnij** go aktualizuje. |
+| **Archiwizuj** | Odkłada worktree. |
+
+Scalanie nie nadpisuje pracy bez commita w Twojej własnej kopii roboczej. Przy konflikcie na gałęzi bazowej nic się nie zmienia, a **Poproś agenta o naprawę** rozwiązuje go w worktree.
+
+Kończenie należy do Ciebie: Enconvo nie scala samo worktree czatu. Agent kodujący, który pracuje jako członek zespołu, nie może wypychać zmian, przesuwać innych gałęzi ani usuwać worktree.
+
+## Archiwizuj i przywracaj
+
+Archiwizacja usuwa folder i zachowuje gałąź, pliki bez commita i czaty. Okno wymienia, co zostanie, a co zniknie, na przykład ignorowane pliki i zainstalowane pakiety. **Przywróć** w sekcji **Zarchiwizowane worktree** na pasku bocznym przywraca folder na miejsce i przygotowuje go od nowa.
+
+W **Ustawienia projektu → Worktrees** możesz włączyć automatyczną archiwizację scalonych worktree, worktree bez czatów i tych, których nie używasz od kilku dni. Worktree ze zmianami bez commita nigdy nie jest w ten sposób archiwizowane.
+
+## Worktree utworzone poza Enconvo
+
+Worktree utworzone w Git lub Claude Code pojawiają się na pasku bocznym jako **Znaleziono**. Kliknij jedno z nich, aby zacząć w nim czat. Enconvo nie usuwa jego folderu ani gałęzi.
+
+## Czego worktree nie robi
+
+Worktree rozdziela pliki i gałęzie. Nie ogranicza tego, do czego może sięgnąć Agent: polecenie w worktree nadal może czytać i zmieniać resztę Twojego Maca, w granicach tego, na co pozwalają **Uprawnienia** czatu. Zobacz [Model bezpieczeństwa](/pl/configuration/security-model).
+
+## Rozwiązywanie problemów
+
+| Problem | Co zrobić |
+| --- | --- |
+| Nie ma opcji **Nowe drzewo robocze** | Folder projektu nie jest repozytorium Git albo nie ma commitów. Utwórz commit i spróbuj ponownie. |
+| Agent czeka na kroku **Przygotowywanie drzewa roboczego** | **Polecenie przygotowania** nadal działa. Kliknij **Pomiń**, aby zacząć bez niego, albo **Ponów** po błędzie. |
+| **Pull requesty** nic nie pokazuje | Zainstaluj GitHub CLI i uruchom `gh auth login` w Terminalu. |
+| W worktree brakuje pliku | Git go ignoruje. Dodaj go do **Pliki do skopiowania**. |
+| Scalanie zgłasza konflikty | Kliknij **Poproś agenta o naprawę**, a potem scal ponownie. |
+| Worktree pokazuje **Brak gałęzi** | Przełącz się na gałąź w jego folderze, a potem otwórz je ponownie. |
+
+## Zobacz też
+
+<CardGroup cols={2}>
+  <Card title="Agenci programistyczni" icon="terminal" href="/pl/ai/coding-agents">Skonfiguruj Claude Code, Codex i innych agentów.</Card>
+  <Card title="Praca zespołowa" icon="users" href="/pl/ai/teamwork">Niech kilku Agentów podzieli się jedną pracą.</Card>
+  <Card title="Projekty" icon="diagram-project" href="/pl/ai/projects">Trzymaj razem czaty i ustawienia repozytorium.</Card>
+  <Card title="Model bezpieczeństwa" icon="shield-halved" href="/pl/configuration/security-model">Zobacz, do czego może sięgnąć Agent.</Card>
+</CardGroup>

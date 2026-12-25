@@ -1,6 +1,6 @@
 ---
 title: "Coding Agents"
-description: "Chat with Claude Code, Codex, Grok Build, Antigravity, Muse Code, and Grok Bot inside Enconvo, and choose which Enconvo features they can use."
+description: "Chat with Claude Code, Codex, Cursor, OpenCode, and other Coding agents inside Enconvo, and choose which Enconvo features they can use."
 ---
 
 Coding agents are the AI coding tools you already use, such as Claude Code and Codex, run inside Enconvo chats. Use one when the work is code in a project folder: it edits files with diffs, runs commands, and asks before it acts, while Enconvo keeps the chat, its history, and its approvals in the Chat Window, SmartBar, and your phone.
@@ -12,6 +12,10 @@ Coding agents are the AI coding tools you already use, such as Claude Code and C
 | **Grok Build** | xAI | On your Mac, signed in with Grok |
 | **Antigravity** | Google | On your Mac, signed in with Google |
 | **Muse Code** | Meta | On your Mac, signed in with Meta, or on its local model |
+| **OpenCode** | OpenCode | On your Mac, with the providers you set up in OpenCode, or its free models without a sign-in |
+| **Cursor** | Cursor | On your Mac, signed in with Cursor |
+| **Hermes Agent** | Nous Research | On your Mac, with your own Hermes setup |
+| **Command Code** | Command Code | On your Mac, signed in with Command Code |
 | **Grok Bot** | xAI | In xAI's cloud, through a routine you connect |
 
 ## Before you start
@@ -19,9 +23,9 @@ Coding agents are the AI coding tools you already use, such as Claude Code and C
 Each coding agent has its own page in **Settings → Agent List**. Click it to see its **Status**:
 
 1. If it shows **Not installed**, click **Install**, or run the command shown in Terminal and click **Check again**. A version that's too old shows **Update**.
-2. Under **Account**, click **Sign in with Claude**, **Sign in with ChatGPT**, **Sign in with Grok**, **Sign in with Google**, or **Sign in with Meta**. Enconvo uses the same sign-in as the agent's own command line in Terminal.
+2. Under **Account**, click **Sign in with Claude**, **Sign in with ChatGPT**, **Sign in with Grok**, **Sign in with Google**, or **Sign in with Meta**. Enconvo uses the same sign-in as the agent's own command line in Terminal. The other agents' pages show the sign-in each one needs.
 
-When the Claude Code or Codex sign-in ends within ten days, the agent's page, the **Updates** list, and a Project's Board say so, with **Sign in again**. A Board task whose Coding agent is signed out waits as **Held** and runs again once you sign in.
+When the Claude Code or Codex sign-in ends within ten days, the agent's page and the **Updates** list say so, with **Sign in again**. A team task whose Coding agent is signed out waits, and runs again once you sign in.
 
 Muse Code running on its local model needs no Meta sign-in. Grok Bot needs a routine instead; see [Connect Grok Bot](#connect-grok-bot).
 
@@ -33,11 +37,11 @@ Muse Code running on its local model needs no Meta sign-in. Grok Bot needs a rou
 
 The chat's approvals follow Enconvo's [Permission mode](/ai/agents#approve-actions). At **Full access**, a new Claude Code chat starts in **Bypass permissions** (where Claude Code's own settings allow it) and a new Codex chat in **Full access**, so neither asks before it acts. From the iPhone or Android app, open the chat menu and choose **Permissions** to switch a coding agent's permission mode remotely (modes that run without asking confirm first).
 
-In a worktree chat, the side panel's **Pull request** tab (**⌃⇧P**) shows the branch's pull request on GitHub, or creates one. See [Chat Window](/ai/chat#read-and-reuse-replies).
+To let several coding agents work in one repository without touching each other's files, start each chat in a worktree of its own. See [Worktrees](/ai/worktrees).
 
 To pick up an earlier session, choose **Resume a previous session**. Sessions you started in the agent's own command line are listed too, under the names you gave them.
 
-You can also hand a chat you started with Mavis to a coding agent by continuing in a new chat with it. Other Agents can use coding agents as subagents, and a Project can give them tasks or have one lead the Project. See [Subagents](/ai/agents#subagents) and [Projects](/ai/projects).
+You can also hand a chat you started with Mavis to a coding agent by continuing in a new chat with it. Other Agents can use coding agents as subagents, and a team can have them as members or as its Lead. See [Subagents](/ai/agents#subagents) and [Teamwork](/ai/teamwork).
 
 ### Claude Code: effort, fast mode, and Ultracode
 
@@ -66,6 +70,8 @@ Coding agents can use Enconvo's plugins in their chats, such as messaging your E
 
 The change applies to the agent's open chats too. Coding agent chats in a client's Workspace stay entirely inside that Workspace.
 
+Enconvo's **Sandbox** doesn't cover coding agents: each one uses its own. See [Security Model](/configuration/security-model).
+
 ## Connect Grok Bot
 
 Grok Bot runs in xAI's cloud. Enconvo sends each message to a Webhook routine you make in Grok Bot, and shows the reply in the chat, even when it arrives late.
@@ -91,7 +97,7 @@ Each request to an Agent on your Mac waits for your approval, unless you turn on
 
 | Problem | What to do |
 | --- | --- |
-| A chat says the agent isn't signed in | Open the agent's page in **Settings → Agent List** and click **Sign in again**. A Mavis chat or app that called the agent gets the same sign-in error, and its Board tasks wait as **Held** until you sign in. |
+| A chat says the agent isn't signed in | Open the agent's page in **Settings → Agent List** and click **Sign in again**. A Mavis chat or app that called the agent gets the same sign-in error, and its team tasks wait until you sign in. |
 | The agent shows **Not installed** or a version that's too old | Click **Install** or **Update** on its page, then **Check again**. |
 | Muse Code says Enconvo needs an update | Update Enconvo to work with the newer Muse Code. |
 | Grok Bot shows **Not set up** | Add the routine's webhook URL and key on Grok Bot's page and click **Test**. |
@@ -102,7 +108,7 @@ Each request to an Agent on your Mac waits for your approval, unless you turn on
 
 <CardGroup cols={2}>
   <Card title="Agents" icon="robot" href="/ai/agents">Subagents, roles, and approvals.</Card>
-  <Card title="Projects" icon="folder" href="/ai/projects">Give coding tasks to a team in one folder.</Card>
+  <Card title="Worktrees" icon="code-branch" href="/ai/worktrees">Give each chat its own branch and folder.</Card>
   <Card title="Chat Window" icon="comments" href="/ai/chat">Start, steer, and organize chats.</Card>
   <Card title="Hooks" icon="anchor" href="/configuration/hooks">Run your own commands when an Agent acts.</Card>
 </CardGroup>

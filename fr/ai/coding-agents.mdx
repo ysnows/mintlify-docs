@@ -1,6 +1,6 @@
 ---
 title: "Agents de code"
-description: "Discutez avec Claude Code, Codex, Grok Build, Antigravity, Muse Code et Grok Bot dans Enconvo, et choisissez les fonctionnalités d’Enconvo qu’ils peuvent utiliser."
+description: "Discutez avec Claude Code, Codex, Cursor, OpenCode et d’autres agents de code dans Enconvo, et choisissez les fonctionnalités d’Enconvo qu’ils peuvent utiliser."
 ---
 
 Les agents de code sont les outils de programmation IA que vous utilisez déjà, comme Claude Code et Codex, exécutés dans les chats d’Enconvo. Utilisez-en un quand le travail porte sur du code dans un dossier de projet : il modifie les fichiers avec des diffs, exécute des commandes et demande avant d’agir, tandis qu’Enconvo conserve le chat, son historique et ses approbations dans la Fenêtre de chat, SmartBar et sur votre téléphone.
@@ -12,6 +12,10 @@ Les agents de code sont les outils de programmation IA que vous utilisez déjà,
 | **Grok Build** | xAI | Sur votre Mac, connecté avec Grok |
 | **Antigravity** | Google | Sur votre Mac, connecté avec Google |
 | **Muse Code** | Meta | Sur votre Mac, connecté avec Meta, ou sur son modèle local |
+| **OpenCode** | OpenCode | Sur votre Mac, avec les fournisseurs configurés dans OpenCode, ou ses modèles gratuits sans connexion |
+| **Cursor** | Cursor | Sur votre Mac, connecté avec Cursor |
+| **Hermes Agent** | Nous Research | Sur votre Mac, avec votre propre configuration Hermes |
+| **Command Code** | Command Code | Sur votre Mac, connecté avec Command Code |
 | **Grok Bot** | xAI | Dans le cloud de xAI, via une routine que vous connectez |
 
 ## Avant de commencer
@@ -19,9 +23,9 @@ Les agents de code sont les outils de programmation IA que vous utilisez déjà,
 Chaque agent de code a sa propre page dans **Réglages → Liste des agents**. Cliquez dessus pour voir son **État** :
 
 1. S’il affiche **Non installé**, cliquez sur **Installer**, ou exécutez la commande affichée dans le Terminal puis cliquez sur **Vérifier à nouveau**. Une version trop ancienne affiche **Mettre à jour**.
-2. Sous **Compte**, cliquez sur **Se connecter avec Claude**, **Se connecter avec ChatGPT**, **Se connecter avec Grok**, **Se connecter avec Google** ou **Se connecter avec Meta**. Enconvo utilise la même connexion que la ligne de commande de l’agent dans le Terminal.
+2. Sous **Compte**, cliquez sur **Se connecter avec Claude**, **Se connecter avec ChatGPT**, **Se connecter avec Grok**, **Se connecter avec Google** ou **Se connecter avec Meta**. Enconvo utilise la même connexion que la ligne de commande de l’agent dans le Terminal. Les pages des autres agents indiquent la connexion dont chacun a besoin.
 
-Lorsque la connexion de Claude Code ou de Codex expire dans les dix jours, la page de l’agent, la liste **Mises à jour** et le Tableau d’un Projet l’indiquent, avec **Se reconnecter**. Une tâche du Tableau dont l’agent de code est déconnecté reste **En attente** et reprend dès que vous vous reconnectez.
+Lorsque la connexion de Claude Code ou de Codex expire dans les dix jours, la page de l’agent et la liste **Mises à jour** l’indiquent, avec **Se reconnecter**. Une tâche d’équipe dont l’agent de code est déconnecté attend, et reprend dès que vous vous reconnectez.
 
 Muse Code exécuté sur son modèle local n’a pas besoin de connexion Meta. Grok Bot a besoin d’une routine à la place ; consultez [Connecter Grok Bot](#connecter-grok-bot).
 
@@ -33,11 +37,11 @@ Muse Code exécuté sur son modèle local n’a pas besoin de connexion Meta. Gr
 
 Les approbations du chat suivent le [Mode d’autorisation](/fr/ai/agents) d’Enconvo. En **Accès complet**, un nouveau chat Claude Code démarre en **Contourner les autorisations** (là où les réglages propres à Claude Code le permettent) et un nouveau chat Codex en **Accès complet** : aucun des deux ne demande avant d’agir.
 
-Dans un chat de worktree, l’onglet **Pull request** du panneau latéral (**⌃⇧P**) affiche la pull request de la branche sur GitHub, ou en crée une. Consultez [Fenêtre de chat](/fr/ai/chat).
+Pour que plusieurs agents de code travaillent dans un même dépôt sans toucher aux fichiers des autres, démarrez chaque chat dans son propre worktree. Consultez [Worktrees](/fr/ai/worktrees).
 
 Pour reprendre une session précédente, choisissez **Reprendre une session précédente**. Les sessions que vous avez lancées dans la ligne de commande de l’agent sont également listées, sous les noms que vous leur avez donnés.
 
-Vous pouvez aussi confier à un agent de code un chat commencé avec Mavis en le poursuivant dans un nouveau chat avec lui. Les autres Agents peuvent utiliser les agents de code comme sous-agents, et un Projet peut leur confier des tâches ou en faire diriger un. Consultez [Sous-agents](/fr/ai/agents) et [Projets](/fr/ai/projects).
+Vous pouvez aussi confier à un agent de code un chat commencé avec Mavis en le poursuivant dans un nouveau chat avec lui. Les autres Agents peuvent utiliser les agents de code comme sous-agents, et une équipe peut les avoir comme membres ou comme responsable. Consultez [Sous-agents](/fr/ai/agents) et [Travail d’équipe](/fr/ai/teamwork).
 
 ### Claude Code : effort, mode rapide et Ultracode
 
@@ -66,6 +70,8 @@ Les agents de code peuvent utiliser les plugins d’Enconvo dans leurs chats, pa
 
 Le changement s’applique aussi aux chats ouverts de l’agent. Les chats d’agents de code dans l’Espace de travail d’un client restent entièrement à l’intérieur de cet Espace de travail.
 
+Le **Bac à sable** d’Enconvo ne couvre pas les agents de code : chacun utilise le sien. Consultez [Modèle de sécurité](/fr/configuration/security-model).
+
 ## Connecter Grok Bot
 
 Grok Bot s’exécute dans le cloud de xAI. Enconvo envoie chaque message à une routine Webhook que vous créez dans Grok Bot, et affiche la réponse dans le chat, même quand elle arrive en retard.
@@ -91,7 +97,7 @@ Chaque demande adressée à un Agent sur votre Mac attend votre approbation, sau
 
 | Problème | Que faire |
 | --- | --- |
-| Un chat indique que l’agent n’est pas connecté | Ouvrez la page de l’agent dans **Réglages → Liste des agents** et cliquez sur **Se reconnecter**. Un chat Mavis ou une app qui a appelé l’agent reçoit la même erreur de connexion, et ses tâches du Tableau restent **En attente** jusqu’à votre reconnexion. |
+| Un chat indique que l’agent n’est pas connecté | Ouvrez la page de l’agent dans **Réglages → Liste des agents** et cliquez sur **Se reconnecter**. Un chat Mavis ou une app qui a appelé l’agent reçoit la même erreur de connexion, et ses tâches d’équipe attendent votre reconnexion. |
 | L’agent affiche **Non installé** ou une version trop ancienne | Cliquez sur **Installer** ou **Mettre à jour** sur sa page, puis sur **Vérifier à nouveau**. |
 | Muse Code indique qu’Enconvo doit être mis à jour | Mettez Enconvo à jour pour qu’il fonctionne avec la version plus récente de Muse Code. |
 | Grok Bot affiche **Non configuré** | Ajoutez l’URL du webhook et la clé de la routine sur la page de Grok Bot, puis cliquez sur **Tester**. |
@@ -102,7 +108,7 @@ Chaque demande adressée à un Agent sur votre Mac attend votre approbation, sau
 
 <CardGroup cols={2}>
   <Card title="Agents" icon="robot" href="/fr/ai/agents">Sous-agents, rôles et approbations.</Card>
-  <Card title="Projets" icon="folder" href="/fr/ai/projects">Confiez des tâches de code à une équipe dans un même dossier.</Card>
+  <Card title="Worktrees" icon="code-branch" href="/fr/ai/worktrees">Donnez à chaque chat sa propre branche et son propre dossier.</Card>
   <Card title="Fenêtre de chat" icon="comments" href="/fr/ai/chat">Démarrez, pilotez et organisez vos chats.</Card>
   <Card title="Points d’accroche" icon="anchor" href="/fr/configuration/hooks">Exécutez vos propres commandes quand un Agent agit.</Card>
 </CardGroup>

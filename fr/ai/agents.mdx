@@ -109,17 +109,17 @@ Cliquez sur **Ajouter des bases de connaissances** pour les choisir, et faites-l
 
 ## Approuver les actions
 
-La pastille **Autorisations** à côté du mode d’exécution définit quand un Agent s’arrête pour demander avant d’agir. Elle apparaît en mode Agent dans la Fenêtre de chat, la SmartBar, la Barre latérale de l’app et la Dynamic Island. Toutes modifient le même réglage pour cet Agent : un changement dans l’une se voit dans les autres.
+La pastille **Autorisations** à côté du mode d’exécution définit quand un Agent s’arrête pour demander avant d’agir. Elle apparaît en mode Agent dans la Fenêtre de chat, la SmartBar, la Barre latérale de l’app et la Dynamic Island. Le mode appartient au chat et à tout ce qu’il lance, comme les sous-agents et les tâches d’équipe, et un changement s’applique aussitôt. Un nouveau chat démarre avec le mode que vous avez choisi en dernier dans un nouveau chat.
 
 | Mode | Demande avant |
 | --- | --- |
 | **Demander l’approbation** | D’exécuter des commandes, de modifier des fichiers en dehors du dossier de travail et d’agir dans des apps, des navigateurs ou des services en ligne |
 | **Approuver pour moi** (par défaut) | Uniquement les actions qui semblent potentiellement dangereuses, comme supprimer des fichiers, envoyer des messages, publier ou payer |
-| **Accès complet** | Rien. L’Agent agit sans demander |
+| **Accès complet** | Seulement effacer un disque ou un dossier critique, comme votre dossier de départ, et les actions que vous avez réglées sur **Demander d’abord** |
 
 La lecture de fichiers, la recherche et l’observation de l’écran ne demandent jamais. **Approuver pour moi** ne demande pas non plus avant une commande qui ne fait que définir `PATH` pour elle-même, ou qui supprime ce qu’elle a créé dans le dossier temporaire ; supprimer toute autre chose demande toujours.
 
-Quand un Agent confie du travail à un autre Agent ou à un agent de code, celui qu’il appelle travaille dans le même mode que l’Agent avec lequel vous discutez. Chaque carte d’approbation indique quel réglage a provoqué la demande, par exemple « Demandé parce que ce Projet est sur Approuver pour moi. » Voir [Bac à sable de l’Agent](/fr/configuration/sandbox) pour ce qui limite une commande une fois qu’elle s’exécute.
+Quand un Agent confie du travail à un autre Agent ou à un agent de code, celui qu’il appelle travaille dans le même mode que l’Agent avec lequel vous discutez. Voir [Bac à sable de l’Agent](/fr/configuration/sandbox) pour ce qui limite une commande une fois qu’elle s’exécute, et [Modèle de sécurité](/fr/configuration/security-model) pour ce que chaque mode laisse ouvert.
 
 ### Où la question apparaît
 
@@ -129,13 +129,14 @@ Si vous fermez la carte de l’île sans répondre, cliquez sur l’étape en at
 
 ### Y répondre
 
-- **Oui, autoriser une fois** laisse cette seule action s’exécuter.
-- **Oui, et ne plus demander** l’autorise pour le reste de cette discussion, et c’est mémorisé même après un redémarrage d’Enconvo.
+- **Autoriser** laisse cette seule action s’exécuter, et **Refuser** l’arrête.
+- **Autoriser dans ce chat** l’autorise pour le reste de cette discussion, et c’est mémorisé même après un redémarrage d’Enconvo.
+- **Toujours autoriser** supprime la question partout pour ce type d’action. Les actions qui suppriment ou envoient ne le proposent pas. **Réglages → Autorisations** liste ce que vous avez autorisé sous **Approbations enregistrées**, où vous pouvez annuler chacune d’elles.
 - Ou saisissez ce que l’Agent doit faire à la place.
 
 Tant qu’une discussion attend, elle affiche **En attente d’approbation** au lieu de s’exécuter dans la liste de la Fenêtre de chat, les discussions récentes de la SmartBar et la Dynamic Island. La liste des discussions de l’app iPhone la marque **Approbation requise**.
 
-Les sous-agents demandent dans la discussion de leur parent, et la question indique qu’un sous-agent la pose et sur quelle tâche il travaille. Les tâches planifiées, les workflows et les canaux de messagerie instantanée s’exécutent sans demander, car personne n’est devant la fenêtre pour répondre.
+Les sous-agents demandent dans la discussion de leur parent, et la question indique qu’un sous-agent la pose et sur quelle tâche il travaille. Les tâches planifiées, les workflows et les canaux de messagerie instantanée s’exécutent le plus souvent sans demander, car personne n’est devant la fenêtre pour répondre. Quelques limites restent : voir [Quand personne n’est là pour répondre](/fr/configuration/security-model).
 
 ## Sous-agents
 

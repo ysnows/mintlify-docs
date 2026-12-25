@@ -109,17 +109,17 @@ Clique em **Adicionar bases de conhecimento** para as escolher e arraste-as para
 
 ## Aprovar ações
 
-A etiqueta **Permissões** junto ao modo de execução define quando um Agente pára para perguntar antes de agir. Aparece no modo Agente na Janela de chat, na SmartBar, na Barra lateral da aplicação e na Dynamic Island. Todos alteram a mesma definição desse Agente, pelo que uma alteração num aparece nos outros.
+A etiqueta **Permissões** junto ao modo de execução define quando um Agente pára para perguntar antes de agir. Aparece no modo Agente na Janela de chat, na SmartBar, na Barra lateral da aplicação e na Dynamic Island. O modo pertence à conversa e a tudo o que esta inicia, como os subagentes e as tarefas de equipa, e uma alteração aplica-se de imediato. Uma nova conversa começa com o modo que escolheu da última vez numa nova conversa.
 
 | Modo | Pergunta antes de |
 | --- | --- |
 | **Pedir aprovação** | Executar comandos, editar ficheiros fora da pasta de trabalho e agir em aplicações, navegadores ou serviços online |
 | **Aprovar por mim** (predefinição) | Apenas ações que pareçam potencialmente inseguras, como eliminar ficheiros, enviar mensagens, publicar ou pagar |
-| **Acesso total** | Nada. O Agente age sem perguntar |
+| **Acesso total** | Só apagar um disco ou uma pasta crítica, como a sua pasta pessoal, e as ações que definiu como **Perguntar primeiro** |
 
 Ler ficheiros, pesquisar e olhar para o ecrã nunca pergunta. O **Aprovar por mim** também não pergunta antes de um comando que apenas define o `PATH` para si próprio, nem de um que elimina o que criou na pasta temporária; eliminar qualquer outra coisa continua a perguntar.
 
-Quando um Agente entrega trabalho a outro Agente ou a um agente de programação, aquele a que recorre trabalha no mesmo modo que o Agente com que conversa. Cada cartão de aprovação indica a definição que o fez perguntar, como "Perguntou porque este Projeto está em Aprovar por mim." Consulte [Sandbox do Agente](/pt/configuration/sandbox) para saber o que limita um comando depois de executado.
+Quando um Agente entrega trabalho a outro Agente ou a um agente de programação, aquele a que recorre trabalha no mesmo modo que o Agente com que conversa. Consulte [Sandbox do Agente](/pt/configuration/sandbox) para saber o que limita um comando depois de executado, e [Modelo de segurança](/pt/configuration/security-model) para saber o que cada modo deixa em aberto.
 
 ### Onde aparece a pergunta
 
@@ -129,13 +129,14 @@ Se fechar o cartão da ilha sem responder, clique no passo em espera na conversa
 
 ### Responder
 
-- **Yes, allow once** deixa esta ação ser executada uma vez.
-- **Yes, and don't ask again** permite-a no resto dessa conversa e é lembrado mesmo depois de o Enconvo reiniciar.
+- **Permitir** deixa esta ação ser executada uma vez e **Recusar** impede-a.
+- **Permitir nesta conversa** permite-a no resto dessa conversa e é lembrado mesmo depois de o Enconvo reiniciar.
+- **Permitir sempre** deixa de perguntar por esse tipo de ação em todo o lado. As ações que apagam ou enviam não o oferecem. **Definições → Permissões** mostra o que permitiu em **Aprovações guardadas**, onde pode anular cada uma.
 - Ou escreva o que o Agente deve fazer em alternativa.
 
 Enquanto uma conversa espera, mostra **A aguardar aprovação** em vez de estar em execução na lista da Janela de chat, nas conversas recentes da SmartBar e na Dynamic Island. A lista de conversas da aplicação para iPhone assinala-a com **Requer aprovação**.
 
-Os subagentes perguntam na conversa principal e a pergunta indica que é um subagente que pergunta e em que tarefa está a trabalhar. As tarefas agendadas, os fluxos de trabalho e os canais de IM funcionam sem perguntar, porque ninguém está na janela para responder.
+Os subagentes perguntam na conversa principal e a pergunta indica que é um subagente que pergunta e em que tarefa está a trabalhar. As tarefas agendadas, os fluxos de trabalho e os canais de IM funcionam quase sempre sem perguntar, porque ninguém está na janela para responder. Restam alguns limites: consulte [Quando não há ninguém para responder](/pt/configuration/security-model).
 
 ## Subagentes
 

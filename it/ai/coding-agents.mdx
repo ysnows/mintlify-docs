@@ -1,6 +1,6 @@
 ---
 title: "Agenti di codice"
-description: "Chatta con Claude Code, Codex, Grok Build, Antigravity, Muse Code e Grok Bot dentro Enconvo e scegli quali funzionalità di Enconvo possono usare."
+description: "Chatta con Claude Code, Codex, Cursor, OpenCode e altri agenti di codice dentro Enconvo e scegli quali funzionalità di Enconvo possono usare."
 ---
 
 Gli agenti di codice sono gli strumenti di programmazione con l'AI che già usi, come Claude Code e Codex, eseguiti dentro le chat di Enconvo. Usane uno quando il lavoro è codice in una cartella di progetto: modifica i file mostrando i diff, esegue comandi e chiede prima di agire, mentre Enconvo conserva la chat, la sua cronologia e le sue approvazioni nella Finestra di chat, in SmartBar e sul tuo telefono.
@@ -12,6 +12,10 @@ Gli agenti di codice sono gli strumenti di programmazione con l'AI che già usi,
 | **Grok Build** | xAI | Sul tuo Mac, con l'accesso a Grok |
 | **Antigravity** | Google | Sul tuo Mac, con l'accesso a Google |
 | **Muse Code** | Meta | Sul tuo Mac, con l'accesso a Meta, oppure sul suo modello locale |
+| **OpenCode** | OpenCode | Sul tuo Mac, con i provider che hai configurato in OpenCode, oppure con i suoi modelli gratuiti senza accesso |
+| **Cursor** | Cursor | Sul tuo Mac, con l'accesso a Cursor |
+| **Hermes Agent** | Nous Research | Sul tuo Mac, con la tua configurazione di Hermes |
+| **Command Code** | Command Code | Sul tuo Mac, con l'accesso a Command Code |
 | **Grok Bot** | xAI | Nel cloud di xAI, tramite una routine che colleghi |
 
 ## Prima di iniziare
@@ -19,9 +23,9 @@ Gli agenti di codice sono gli strumenti di programmazione con l'AI che già usi,
 Ogni agente di codice ha una propria pagina in **Impostazioni → Elenco agenti**. Cliccala per vedere il suo **Stato**:
 
 1. Se mostra **Non installato**, clicca **Installa**, oppure esegui il comando indicato nel Terminale e clicca **Controlla di nuovo**. Una versione troppo vecchia mostra **Aggiorna**.
-2. In **Account**, clicca **Accedi con Claude**, **Accedi con ChatGPT**, **Accedi con Grok**, **Accedi con Google** o **Accedi con Meta**. Enconvo usa lo stesso accesso della riga di comando dell'agente nel Terminale.
+2. In **Account**, clicca **Accedi con Claude**, **Accedi con ChatGPT**, **Accedi con Grok**, **Accedi con Google** o **Accedi con Meta**. Enconvo usa lo stesso accesso della riga di comando dell'agente nel Terminale. Le pagine degli altri agenti mostrano l'accesso di cui ognuno ha bisogno.
 
-Quando l'accesso di Claude Code o Codex scade entro dieci giorni, la pagina dell'agente, l'elenco **Aggiornamenti** e la Bacheca di un Progetto lo segnalano, con **Accedi di nuovo**. Un'attività della Bacheca il cui agente di codice è disconnesso resta **In attesa** e riparte non appena accedi.
+Quando l'accesso di Claude Code o Codex scade entro dieci giorni, la pagina dell'agente e l'elenco **Aggiornamenti** lo segnalano, con **Accedi di nuovo**. Un'attività del team il cui agente di codice è disconnesso attende, e riparte non appena accedi.
 
 Muse Code con il suo modello locale non richiede l'accesso a Meta. Grok Bot richiede invece una routine; vedi [Connetti Grok Bot](#connetti-grok-bot).
 
@@ -33,11 +37,11 @@ Muse Code con il suo modello locale non richiede l'accesso a Meta. Grok Bot rich
 
 Le approvazioni della chat seguono la [Modalità di autorizzazione](/it/ai/agents) di Enconvo. Con **Accesso completo**, una nuova chat di Claude Code parte in **Ignora autorizzazioni** (dove le impostazioni di Claude Code lo consentono) e una nuova chat di Codex in **Accesso completo**, quindi nessuno dei due chiede prima di agire.
 
-In una chat con worktree, la scheda **Pull request** del pannello laterale (**⌃⇧P**) mostra la pull request del ramo su GitHub, oppure ne crea una. Vedi [Finestra di chat](/it/ai/chat).
+Per far lavorare più agenti di codice in un solo repository senza che tocchino i file degli altri, avvia ogni chat in un worktree tutto suo. Vedi [Worktree](/it/ai/worktrees).
 
 Per riprendere una sessione precedente, scegli **Riprendi una sessione precedente**. Sono elencate anche le sessioni avviate dalla riga di comando dell'agente, con i nomi che hai dato loro.
 
-Puoi anche passare a un agente di codice una chat iniziata con Mavis, continuando in una nuova chat con lui. Gli altri Agenti possono usare gli agenti di codice come sottoagenti, e un Progetto può affidare loro delle attività o farne guidare uno. Vedi [Sottoagenti](/it/ai/agents) e [Progetti](/it/ai/projects).
+Puoi anche passare a un agente di codice una chat iniziata con Mavis, continuando in una nuova chat con lui. Gli altri Agenti possono usare gli agenti di codice come sottoagenti, e un team può averli come membri o come responsabile. Vedi [Sottoagenti](/it/ai/agents) e [Lavoro di squadra](/it/ai/teamwork).
 
 ### Claude Code: impegno, modalità veloce e Ultracode
 
@@ -66,6 +70,8 @@ Gli agenti di codice possono usare i plugin di Enconvo nelle loro chat, come l'i
 
 La modifica vale anche per le chat già aperte dell'agente. Le chat degli agenti di codice nello Spazio di lavoro di un cliente restano interamente dentro quello Spazio di lavoro.
 
+La **Sandbox** di Enconvo non copre gli agenti di codice: ognuno usa la propria. Vedi [Modello di sicurezza](/it/configuration/security-model).
+
 ## Connetti Grok Bot
 
 Grok Bot viene eseguito nel cloud di xAI. Enconvo invia ogni messaggio a una routine Webhook che crei in Grok Bot e mostra la risposta nella chat, anche quando arriva in ritardo.
@@ -91,7 +97,7 @@ Ogni richiesta a un Agente sul tuo Mac attende la tua approvazione, a meno che t
 
 | Problema | Cosa fare |
 | --- | --- |
-| Una chat dice che l'agente non ha effettuato l'accesso | Apri la pagina dell'agente in **Impostazioni → Elenco agenti** e clicca **Accedi di nuovo**. Una chat di Mavis o un'app che ha chiamato l'agente riceve lo stesso errore di accesso, e le sue attività della Bacheca restano **In attesa** finché non accedi. |
+| Una chat dice che l'agente non ha effettuato l'accesso | Apri la pagina dell'agente in **Impostazioni → Elenco agenti** e clicca **Accedi di nuovo**. Una chat di Mavis o un'app che ha chiamato l'agente riceve lo stesso errore di accesso, e le sue attività del team attendono finché non accedi. |
 | L'agente mostra **Non installato** o una versione troppo vecchia | Clicca **Installa** o **Aggiorna** nella sua pagina, poi **Controlla di nuovo**. |
 | Muse Code dice che Enconvo ha bisogno di un aggiornamento | Aggiorna Enconvo per farlo funzionare con il Muse Code più recente. |
 | Grok Bot mostra **Non configurato** | Aggiungi l'URL del webhook e la chiave della routine nella pagina di Grok Bot e clicca **Prova**. |
@@ -102,7 +108,7 @@ Ogni richiesta a un Agente sul tuo Mac attende la tua approvazione, a meno che t
 
 <CardGroup cols={2}>
   <Card title="Agenti" icon="robot" href="/it/ai/agents">Sottoagenti, ruoli e approvazioni.</Card>
-  <Card title="Progetti" icon="folder" href="/it/ai/projects">Affida attività di codice a un team in una cartella.</Card>
+  <Card title="Worktree" icon="code-branch" href="/it/ai/worktrees">Dai a ogni chat il suo ramo e la sua cartella.</Card>
   <Card title="Finestra di chat" icon="comments" href="/it/ai/chat">Avvia, guida e organizza le chat.</Card>
   <Card title="Hook" icon="anchor" href="/it/configuration/hooks">Esegui i tuoi comandi quando un Agente agisce.</Card>
 </CardGroup>

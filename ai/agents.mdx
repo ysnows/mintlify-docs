@@ -109,17 +109,17 @@ Click **Add knowledge bases** to choose them, and drag them into the order it sh
 
 ## Approve actions
 
-The **Permissions** chip next to the run mode sets when an Agent stops to ask before it acts. It appears in Agent mode in the Chat Window, SmartBar, the App Sidebar, and the Dynamic Island. All of them change the same setting for that Agent, so a change in one shows in the others.
+The **Permissions** chip next to the run mode sets when an Agent stops to ask before it acts. It appears in Agent mode in the Chat Window, SmartBar, the App Sidebar, and the Dynamic Island. The mode belongs to the chat and to everything it starts, such as subagents and team tasks, and a change applies at once. A new chat starts with the mode you last picked in a new chat.
 
 | Mode | Asks before |
 | --- | --- |
 | **Ask for approval** | Running commands, editing files outside the working folder, and acting in apps, browsers, or online services |
 | **Approve for me** (default) | Only actions that look potentially unsafe, such as deleting files, sending messages, publishing, or paying |
-| **Full access** | Nothing. The Agent acts without asking |
+| **Full access** | Only erasing a disk or deleting a critical folder, such as your home folder, and the operations you set to **Ask first** |
 
 Reading files, searching, and looking at the screen never ask. **Approve for me** also doesn't ask before a command that only sets `PATH` for itself, or one that deletes what it made under the temporary folder; deleting anything else still asks.
 
-When an Agent hands work to another Agent or a Coding agent, the one it calls works in the same mode as the Agent you chat with. Each approval card says which setting made it ask, such as "Asked because this Project is on Approve for me." See [Agent Sandbox](/configuration/sandbox) for what limits a command once it runs.
+When an Agent hands work to another Agent or a Coding agent, the one it calls works in the same mode as the Agent you chat with. See [Agent Sandbox](/configuration/sandbox) for what limits a command once it runs, and [Security Model](/configuration/security-model) for what each mode leaves open.
 
 ### Where the question appears
 
@@ -129,13 +129,14 @@ If you close the island's card without answering, click the waiting step in the 
 
 ### Answer it
 
-- **Yes, allow once** lets this one action run.
-- **Yes, and don't ask again** allows it for the rest of that chat, and is remembered even after Enconvo restarts.
+- **Allow** lets this one action run, and **Deny** stops it.
+- **Allow for this chat** allows it for the rest of that chat, and is remembered even after Enconvo restarts.
+- **Always allow** stops the question for that kind of action everywhere. Actions that delete or send don't offer it. **Settings → Permissions** lists what you allowed under **Saved approvals**, where you can undo each one.
 - Or type what the Agent should do instead.
 
 While a chat waits, it shows **Waiting for approval** instead of running in the Chat Window's list, SmartBar's recent chats, and the Dynamic Island. The iPhone app's chat list marks it **Needs approval**.
 
-Subagents ask in their parent chat, and the question says that a subagent is asking and which task it's working on. Scheduled tasks, workflows, and IM channels run without asking, because nobody is at the window to answer.
+Subagents ask in their parent chat, and the question says that a subagent is asking and which task it's working on. Automations, workflows, and IM channels mostly run without asking, because nobody is at the window to answer. A few limits stay: see [When nobody is there to answer](/configuration/security-model#when-nobody-is-there-to-answer).
 
 ## Subagents
 

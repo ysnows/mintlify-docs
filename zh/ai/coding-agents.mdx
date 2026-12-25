@@ -1,6 +1,6 @@
 ---
 title: "编程智能体"
-description: "在 Enconvo 中与 Claude Code、Codex、Grok Build、Antigravity、Muse Code 和 Grok Bot 对话，并选择它们可以使用哪些 Enconvo 功能。"
+description: "在 Enconvo 中与 Claude Code、Codex、Cursor、OpenCode 等编程智能体对话，并选择它们可以使用哪些 Enconvo 功能。"
 ---
 
 编程智能体是你在 Enconvo 聊天中运行、且平时已经在使用的 AI 编程工具，例如 Claude Code 和 Codex。当工作涉及项目文件夹中的代码时可以使用它：它会以差异对比的形式编辑文件、运行命令，并在执行操作前询问你；同时，Enconvo 会在聊天窗口、SmartBar 和你的手机上保存这些对话、历史记录和审批请求。
@@ -12,6 +12,10 @@ description: "在 Enconvo 中与 Claude Code、Codex、Grok Build、Antigravity�
 | **Grok Build** | xAI | 在你的 Mac 上，使用 Grok 登录 |
 | **Antigravity** | Google | 在你的 Mac 上，使用 Google 登录 |
 | **Muse Code** | Meta | 在你的 Mac 上，使用 Meta 登录，或在其本地模型上运行 |
+| **OpenCode** | OpenCode | 在你的 Mac 上，使用你在 OpenCode 中设置的提供商，或无需登录即可使用其免费模型 |
+| **Cursor** | Cursor | 在你的 Mac 上，使用 Cursor 登录 |
+| **Hermes Agent** | Nous Research | 在你的 Mac 上，使用你自己的 Hermes 配置 |
+| **Command Code** | Command Code | 在你的 Mac 上，使用 Command Code 登录 |
 | **Grok Bot** | xAI | 在 xAI 云端，通过你连接的例程运行 |
 
 ## 开始之前
@@ -19,9 +23,9 @@ description: "在 Enconvo 中与 Claude Code、Codex、Grok Build、Antigravity�
 每个编程智能体在 **设置 → 智能体列表** 中都有自己的页面。点击它即可查看其 **状态**：
 
 1. 如果显示 **未安装**，请点击 **安装**，或在终端中运行显示的命令，然后点击 **重新检查**。版本过旧时会显示 **更新**。
-2. 在 **账户** 下，点击 **使用 Claude 登录**、**使用 ChatGPT 登录**、**使用 Grok 登录**、**使用 Google 登录** 或 **使用 Meta 登录**。Enconvo 使用与该智能体在终端中自身命令行相同的登录状态。
+2. 在 **账户** 下，点击 **使用 Claude 登录**、**使用 ChatGPT 登录**、**使用 Grok 登录**、**使用 Google 登录** 或 **使用 Meta 登录**。Enconvo 使用与该智能体在终端中自身命令行相同的登录状态。其他智能体的页面会显示各自需要的登录方式。
 
-当 Claude Code 或 Codex 的登录将在十天内过期时，智能体页面、**更新** 列表和项目的看板都会给出提示，并显示 **重新登录**。如果编程智能体已退出登录，看板任务会等待并显示为 **已挂起**，重新登录后会再次运行。
+当 Claude Code 或 Codex 的登录将在十天内过期时，智能体页面和 **更新** 列表会给出提示，并显示 **重新登录**。如果编程智能体已退出登录，它的团队任务会等待，重新登录后会再次运行。
 
 在本地模型上运行的 Muse Code 无需登录 Meta。Grok Bot 则需要连接一个例程；参见[连接 Grok Bot](#连接-grok-bot)。
 
@@ -33,11 +37,11 @@ description: "在 Enconvo 中与 Claude Code、Codex、Grok Build、Antigravity�
 
 聊天的审批遵循 Enconvo 的[权限模式](/zh/ai/agents)。在 **完全访问** 下，新的 Claude Code 聊天会以 **绕过权限** 启动（在 Claude Code 自身设置允许的情况下），新的 Codex 聊天则会以 **完全访问** 启动，因此两者在执行操作前都不会询问。
 
-在工作树聊天中，侧边栏面板的 **拉取请求** 标签页（**⌃⇧P**）会显示该分支在 GitHub 上的拉取请求，或者创建一个新的拉取请求。参见[聊天窗口](/zh/ai/chat)。
+要让多个编程智能体在同一个代码仓库中工作而不互相改动文件，请让每个聊天在自己的工作树中启动。参见[工作树](/zh/ai/worktrees)。
 
 要接续之前的会话，请选择 **继续之前的会话**。你在智能体自身命令行中启动的会话也会按你命名的名称列出。
 
-你也可以将与 Mavis 开始的聊天交给编程智能体，只需用它开启一个新聊天继续即可。其他智能体可以将编程智能体用作子代理，项目也可以给它们分配任务，或让其中一个担任项目负责人。参见[子代理](/zh/ai/agents)和[项目](/zh/ai/projects)。
+你也可以将与 Mavis 开始的聊天交给编程智能体，只需用它开启一个新聊天继续即可。其他智能体可以将编程智能体用作子代理，团队也可以让它们担任成员或负责人。参见[子代理](/zh/ai/agents)和[团队协作](/zh/ai/teamwork)。
 
 ### Claude Code：推理强度、快速模式和 Ultracode
 
@@ -66,6 +70,8 @@ Muse Code 的 Contributor 模式默认开启，Meta 可用你的提示词和代�
 
 此更改也会应用于该智能体已打开的聊天。客户工作区中的编程智能体聊天会完全保留在该工作区内。
 
+Enconvo 的 **沙盒** 不涵盖编程智能体：每个编程智能体使用自己的沙盒。参见[安全模型](/zh/configuration/security-model)。
+
 ## 连接 Grok Bot
 
 Grok Bot 运行在 xAI 的云端。Enconvo 会把每条消息发送到你在 Grok Bot 中创建的 Webhook 例程，并在聊天中显示回复，即使回复送达较晚也是如此。
@@ -91,7 +97,7 @@ Grok Bot 运行在 xAI 的云端。Enconvo 会把每条消息发送到你在 Gro
 
 | 问题 | 解决方法 |
 | --- | --- |
-| 聊天提示智能体未登录 | 在 **设置 → 智能体列表** 中打开该智能体的页面并点击 **重新登录**。调用该智能体的 Mavis 聊天或应用也会收到同样的登录错误，其看板任务会等待并显示为 **已挂起**，直到你登录为止。 |
+| 聊天提示智能体未登录 | 在 **设置 → 智能体列表** 中打开该智能体的页面并点击 **重新登录**。调用该智能体的 Mavis 聊天或应用也会收到同样的登录错误，其团队任务会等待，直到你登录为止。 |
 | 智能体显示 **未安装** 或版本过旧 | 在其页面上点击 **安装** 或 **更新**，然后点击 **重新检查**。 |
 | Muse Code 提示需要更新 Enconvo | 更新 Enconvo 以适配较新版本的 Muse Code。 |
 | Grok Bot 显示 **未设置** | 在 Grok Bot 页面上添加例程的 Webhook URL 和密钥，然后点击 **测试**。 |
@@ -102,7 +108,7 @@ Grok Bot 运行在 xAI 的云端。Enconvo 会把每条消息发送到你在 Gro
 
 <CardGroup cols={2}>
   <Card title="智能体" icon="robot" href="/zh/ai/agents">子代理、角色和审批设置。</Card>
-  <Card title="项目" icon="folder" href="/zh/ai/projects">在一个文件夹中将编程任务交给团队。</Card>
+  <Card title="工作树" icon="code-branch" href="/zh/ai/worktrees">给每个聊天自己的分支和文件夹。</Card>
   <Card title="聊天窗口" icon="comments" href="/zh/ai/chat">发起、引导和整理聊天。</Card>
   <Card title="钩子" icon="anchor" href="/zh/configuration/hooks">在智能体执行操作时运行你自己的命令。</Card>
 </CardGroup>
