@@ -1,377 +1,187 @@
 ---
-title: "AI Model and Voice Plugins"
-description: "Build a plugin that adds your own AI model or text-to-speech voice to Enconvo's pickers, then test and publish it."
+title: "Provider Plugins"
+description: "Build a plugin that adds your own AI model, speech recognition, voice, image/video generator, search, OCR, embeddings, reranker, cloud storage, or messaging channel to Enconvo."
 ---
 
-This guide is for developers who want a model or voice service of their own in Enconvo. You build a provider plugin, see it in the model picker and the voice list, and publish it.
-
-A provider plugin adds a service Enconvo already has a picker for. Once it is installed, its AI model shows up in the model picker next to OpenAI, Anthropic and the rest, and its voice shows up in the text-to-speech voice list. Chats, agents, read-aloud and workflows then use it exactly like a built-in provider.
-
-This page builds one plugin, `acme_ai`, with both kinds: a chat model for an OpenAI-compatible API and a text-to-speech voice. It assumes you have read [Developing Extensions](/extensions/developing).
+This guide is for developers who want to bring any external or local service into Enconvo's built-in pickers, editors, and settings. Once installed, a provider plugin sits beside Enconvo's built-in providers and works across chats, agents, dictation, file transcription, live captions, read-aloud, media editors, cloud storage, and messaging channels.
 
 <Note>
-Provider plugins need Enconvo 2.5.6 or later. Set `"minAppVersion": "2.5.6"` in `package.json`.
+Full multi-category provider support and live streaming speech recognition need Enconvo 2.5.23 or later (`"minAppVersion": "2.5.23"`). LLM-only and TTS-only provider plugins work on Enconvo 2.5.6+.
 </Note>
+
+## Supported provider categories
+
+Enconvo supports plugin providers across all **13** provider categories:
+
+| `provider_category` | SDK Base Class | Constructor | List Pref | Where It Shows Up |
+|---|---|---|---|---|
+| `llm` | `LLMProvider` | `super(options)` | `modelName` | Chat model picker, Settings › AI Model, Agents, Email, Phone sync |
+| `stt` | `SpeechToTextProvider` | `super(options)` | `modelName` | Dictation, File Transcription, Recordings, Live Captions (`is_realtime: true`) |
+| `tts` | `TTSProvider` | `super({ options })` | `voice` | Settings › Text to Speech, Read Aloud, Voice settings |
+| `image_create` | `ImageCreateProvider` | `super({ options })` | `modelName` | Image Editor, Settings › Image Generation, Agents |
+| `video_create` | `VideoCreateProvider` | `super({ options })` | `modelName` | Video Editor, Settings › Video Generation, Agents |
+| `web_search` | `WebSearchProvider` | `super({ options })` | optional | Settings › Web Search, Agents |
+| `web_fetch` | `WebFetchProvider` | `super({ options })` | optional | Settings › Web Fetch, Agents |
+| `website_crawler` | `WebsiteCrawlerProvider` | `super({ options })` | optional | Plugin page › Where to use it, Crawler settings |
+| `ocr` | `OCRProvider` | `super(options)` | optional | Settings › OCR, Screen OCR, Agents |
+| `embeddings` | `EmbeddingsProvider` | `super({ options })` | `modelName` | Windows/Linux Embeddings settings, direct calls (macOS KB uses EmbeddingGemma) |
+| `reranker` | `RerankerProvider` | `super({ options })` | `modelName` | Plugin page › Where to use it, Reranker settings, Knowledge Base |
+| `cloud_storage` | `CloudStorageProvider` | `super({ options })` | none | Settings › Cloud Storage, File sharing |
+| `im_channel` | `IMChannelProvider` | `super(options)` | none | Settings › Channels (start, reply, pair, check connection, stop) |
+
+## Quick start: scaffold any category
+
+Use the `provider` template to generate a ready-to-build plugin for any of the 13 categories:
+
+```bash
+npx -p @enconvo/api enconvo plugin create acme_ai \
+  --template provider \
+  --category llm \
+  --name acme_ai \
+  --title "Acme AI"
+
+cd acme_ai
+npm install
+npm run build
+npm run validate
+```
+
+Swap `--category` for `stt`, `tts`, `image_create`, `video_create`, `web_search`, `web_fetch`, `website_crawler`, `ocr`, `embeddings`, `reranker`, `cloud_storage`, or `im_channel`. One plugin can also declare multiple provider commands across categories in `commands[]` and share one top-level `api_key`.
 
 ## How a provider plugin fits in
 
 ```text
 acme_ai/
-├── package.json         # two provider commands + the API key preference
+├── package.json         # provider commands + shared preferences
 ├── assets/icon.png
 └── src/
-    ├── chat.ts          # the AI model provider  → commandType "provider", provider_category "llm"
-    ├── say.ts           # the voice provider     → commandType "provider", provider_category "tts"
+    ├── chat.ts          # commandType "provider", provider_category "llm"
+    ├── hear.ts          # commandType "provider", provider_category "stt"
     └── api/
-        ├── models.ts    # the model list the picker shows (route acme_ai/models)
-        └── voices.ts    # the voice list (route acme_ai/voices)
+        ├── models.ts    # dynamic model list (route acme_ai/models)
+        └── stt_models.ts
 ```
 
-Start from the scaffold (`npx -p @enconvo/api enconvo plugin create acme_ai`), then replace its sample command with the files below.
+- Each provider is a command with `"commandType": "provider"`, `"provider_category": "<category>"`, and `"private": true`.
+- `src/<command>.ts` default-exports `main(options)`, which returns an instance of the category's SDK base class.
+- Enconvo addresses plugin providers by their full command key (`acme_ai|chat`), so they never collide with built-in providers (`llm|open_ai`).
+- Installing a plugin **never** changes the user's default provider (`isDefault` and `sort` are stripped on install). Users choose it from the install notification, the plugin's page (**Where to use it**), or any picker.
+- Turning a plugin off keeps the user's selection with a clear notice (**Turn on / Switch**) and never silently switches to Enconvo Cloud. Uninstalling shows which features will revert to default.
 
-- Each provider is a command with `"commandType": "provider"` and a `provider_category`: `llm` for AI models, `tts` for voices.
-- Its source file exports `main(options)`, which returns an instance of the SDK base class (`LLMProvider` or `TTSProvider`). Enconvo creates the instance and calls it; the plugin never runs as a standalone command.
-- Enconvo names a plugin's provider by its full command key, `acme_ai|chat`, so it can never clash with a built-in one such as `llm|open_ai`.
-- Installing a plugin never makes its provider the default. Users choose it in the picker. If the plugin is uninstalled, anything that had it selected goes back to the default.
+## Manifest rules
 
-## The manifest
+### API keys and shared settings
+
+Declare API keys as `"type": "password"` and `"required": true` so Enconvo stores them encrypted and prompts inline before running your provider:
 
 ```json
 {
-  "$schema": "https://enconvo.com/schemas/extension.json",
-  "name": "acme_ai",
-  "version": "1.0.0",
-  "title": "Acme AI",
-  "description": "Acme AI chat models and voices in Enconvo.",
-  "icon": "icon.png",
-  "author": "your-name",
-  "type": "module",
-  "minAppVersion": "2.5.6",
-  "categories": ["Productivity"],
   "preferences": [
     {
       "name": "api_key",
-      "title": "API Key",
-      "description": "Your Acme AI API key.",
+      "title": "Acme API Key",
+      "description": "Get a key at [Acme Console](https://acme.ai/keys).",
       "type": "password",
       "required": true
-    }
-  ],
-  "commands": [
-    {
-      "name": "chat",
-      "title": "Acme AI",
-      "description": "Chat with Acme AI models.",
-      "icon": "icon.png",
-      "commandType": "provider",
-      "provider_category": "llm",
-      "mode": "no-view",
-      "private": true,
-      "preferences": [
-        {
-          "name": "modelName",
-          "title": "Model",
-          "type": "dropdown",
-          "dataProxy": "acme_ai/models",
-          "default": "acme-large"
-        }
-      ]
-    },
-    {
-      "name": "say",
-      "title": "Acme AI Voice",
-      "description": "Read text aloud with Acme AI voices.",
-      "icon": "icon.png",
-      "commandType": "provider",
-      "provider_category": "tts",
-      "private": true,
-      "preferences": [
-        {
-          "name": "voice",
-          "title": "Voice",
-          "type": "dropdown",
-          "dataProxy": "acme_ai/voices",
-          "default": "alloy"
-        }
-      ]
     }
   ]
 }
 ```
 
-Keep the `scripts`, `dependencies` and `devDependencies` that `enconvo plugin create` wrote. What matters here:
+- Top-level `preferences` are shared across all commands in the plugin; command-level `preferences` apply to that command only.
+- Including an `https://` link in `description` turns it into a **Get a key** link in inline key cards.
+- For `llm` providers, throwing an error with HTTP `status: 401` lets Enconvo offer an inline **Reconnect / Paste key** card in chat pointing to **Settings › Plugins**. (HTTP `403` is treated as forbidden, not a refused key.)
 
-- `"private": true` keeps the provider out of the command list; it is only reached through the pickers.
-- The preference names are fixed: an AI model provider reads its model from `modelName`, and a voice provider reads its voice from `voice`. The pickers write to those names.
-- `dataProxy` points at the plugin's own API route (`acme_ai/models`). The `default` is the `value` of one item in that list. At run time Enconvo hands the provider the whole item, so the code reads `this.options.modelName.value`.
-- A preference at the top level of the manifest, like `api_key`, is shared by every command and route in the plugin. Users fill it in on the plugin's page in Settings, and the provider reads it as `this.options.api_key`. Use `"type": "password"` for keys so they are stored encrypted.
-- `isDefault` and `sort` are removed when a plugin is installed; a plugin can't put its provider first or make it the default.
-- The routes in `src/api/` need no entry in `commands`; the build adds them.
+### Reserved preference names
 
-## The model and voice lists
+Never name a preference any of these runtime-owned keys (Enconvo overwrites them when resolving options, and `enconvo plugin validate` rejects them):
 
-The picker calls the `dataProxy` route whenever it opens, so the route must answer fast. The simplest route returns a fixed list.
+`extensionName`, `commandName`, `originCommandName`, `originExtensionName`, `targetCommand`, `taskRuntimeType`, `commandType`, `mode`, `parameters`, `preferenceKey`, `version`, `defaultCommand`, `title`, `icon`, `description`, `retired_from`, `selected`, `hotkey`, `globalDefaultCommand`, `isUseGlobalDefaultCommand`.
 
-`src/api/models.ts`:
+### Dynamic lists (`dataProxy`) and single-model providers
 
-```typescript
-/**
- * The models the Acme AI provider offers, for the model picker.
- * @private
- */
-export default async function main(_req: Request) {
-  return Response.json([
-    { type: "llm_model", title: "Acme Large", value: "acme-large", context: 128000, maxTokens: 8192, toolUse: false, visionEnable: false },
-    { type: "llm_model", title: "Acme Small", value: "acme-small", context: 32000, maxTokens: 4096, toolUse: false, visionEnable: false },
-  ])
+- Write `dataProxy` as `"<plugin>/<route>"` (with `/`, never `|`), and place dynamic list preferences (`modelName`, `voice`) on the **command**, never in top-level `package.json` `preferences` (a top-level `dataProxy` pointing to the same plugin's route would call itself).
+- Mark list routes with `@private` in JSDoc so they stay out of agent tool docs.
+- Return a non-2xx JSON error (`{ "error": "Invalid API key" }`) if the upstream refuses credentials when fetching models.
+- A `modelName` / `voice` preference is **optional**: a single-model provider without one is listed under its command title and receives no `modelName` override.
+
+### Optional `providerMeta`
+
+```json
+"providerMeta": {
+  "execution": "cloud",
+  "pricingNote": "Pay per minute",
+  "limits": "Up to 25 MB per file"
 }
 ```
 
-Each model item has:
+`execution` is `"local"`, `"cloud"`, `"self_hosted"`, or `"hybrid"`; `pricingNote` is at most 40 characters. Validated by `enconvo plugin validate` and stored as manifest metadata for upcoming catalog and UI surfaces.
 
-| Field | Meaning |
-|-------|---------|
-| `type` | Always `"llm_model"` |
-| `title` | The name shown in the picker |
-| `value` | The model id sent to your API |
-| `context` | The context window, in tokens. Enconvo trims long chats to fit it. |
-| `maxTokens` | The most tokens the model may write in one reply |
-| `toolUse` | Whether the model can call tools. With `false`, agents chat with it without tools. |
-| `visionEnable` | Whether the model accepts images |
+## Category contracts
 
-To list the models your API offers instead, fetch them inside `ListCache`. It keeps the list until the user refreshes it in the picker, and the plugin's preferences, such as `api_key`, arrive in the options:
+### AI Models (`llm`)
 
-```typescript
-import { ListCache, type RequestOptions } from "@enconvo/api"
+Extend `LLMProvider` (`super(options)`) and implement `_call(params)` (returns `AssistantMessage`) and `_stream(params)` (returns `Stream<BaseChatMessageChunk>` emitting `content_block_start`, `content_block_delta`, `content_block_stop`).
 
-async function fetchModels(options: RequestOptions): Promise<ListCache.ListItem[]> {
-  const resp = await fetch("https://api.acme.ai/v1/models", {
-    headers: { Authorization: `Bearer ${options.api_key}` },
-  })
-  if (!resp.ok) return []
-  const body = (await resp.json()) as { data: { id: string }[] }
-  return body.data.map((model) => ({
-    type: "llm_model",
-    title: model.id,
-    value: model.id,
-    context: 128000,
-    maxTokens: 8192,
-    toolUse: false,
-    visionEnable: false,
-  }))
-}
+Model list items (`modelName`): `{ type: "llm_model", title, value, context, maxTokens, toolUse, visionEnable }`. Forward `params.signal` to every network request.
 
-/** @private */
-export default async function main(req: Request) {
-  const options = (await req.json().catch(() => ({}))) as RequestOptions
-  return Response.json(await new ListCache(fetchModels).getList(options))
-}
+### Speech to Text (`stt`) — Batch & Live Streaming
+
+Extend `SpeechToTextProvider` (`super(options)`) and implement:
+
+- **Batch (`_audioToText(params)`)**: Read all configuration (`audioFilePath`, `language`, `languageHints`, `hotWords`, `prompt`, `diarization`, `wordTimestamps`, `segmentTimestamps`, `modelParams`) from `params`. Return `{ path: params.audioFilePath, text, language?, duration?, segments?, words?, confidence?, raw? }` with timestamps in **seconds** (never ms).
+- **Live streaming (`_startRealtime(params, emit)`)** *(optional)*: Implement this for models marked `is_realtime: true` to power live Dictation, Meeting Recordings, and Live Captions across macOS, Windows, and Webapp.
+  - Receives 16 kHz s16le mono PCM chunks (`params.sampleRate`, `model`, `languageHints`, `contextTerms`, `contextText`, `translationSourceLanguage`, `translationTargetLanguage`, `diarize`).
+  - Call `emit({ type: "partial", text })`, `emit({ type: "final", text, start?, end?, speaker?, words?, translation? })`, or `emit({ type: "error", message })`.
+  - Return `{ sendAudio(pcm), finish(), cancel?(), close?() }`.
+
+Speech model list items (`modelName`): `title`, `value`, `description`, `is_realtime`, `is_Speaker_Diarization`, `language` (`"english" | "multilingual"`), `supported_languages`, `supports_custom_dictionary`, `supports_app_context`, `supports_realtime_translation`.
+
+### Text to Speech (`tts`)
+
+Extend `TTSProvider` (`super({ options })`) and implement `_toFile({ text, audioFilePath, voice, speed, format, signal })`: write audio to `audioFilePath` and return `{ path: audioFilePath, text }`. Voice list (`voice`) items: `{ title, value }`.
+
+### Image & Video Generation (`image_create`, `video_create`)
+
+- **Image**: Extend `ImageCreateProvider` (`super({ options })`), implement `_generate(params)` and `_edit(params)` returning `{ urls?: string[], base64?: string[] }`. Model list items support `edit_enable` / `image_to_image_enable`, `max_reference_images`, and per-model `preferences` (delivered via `params.modelParams`).
+- **Video**: Extend `VideoCreateProvider` (`super({ options })`), implement `_textToVideo(params)` and `_imageToVideo(params)` returning `{ urls?: string[], base64?: string[] }`. Per-call params include `prompt`, `images`, `resolution`, `duration`, `aspect_ratio`, `negative_prompt`, `modelParams`, and `signal`. Model list items support `text_to_video_enable`, `image_to_video_enable`, `end_frame_enable`, `max_reference_images`, and `preferences`.
+
+### Search, Fetch, Crawler & OCR (`web_search`, `web_fetch`, `website_crawler`, `ocr`)
+
+- **Web Search**: Extend `WebSearchProvider` (`super({ options })`), implement `_call({ query, limit, fetch_content, include_domains, modelParams })` → `{ raw?, aiResult?, items: [{ title, url, domain?, content?, snippet?, images? }] }`.
+- **Web Fetch**: Extend `WebFetchProvider` (`super({ options })`), implement `_call({ link })`, `_batch({ links })`, and `_htmlToText(html)` → `{ raw, item?: { title, url, content, markdown?, html?, images? } }`.
+- **Website Crawler**: Extend `WebsiteCrawlerProvider` (`super({ options })`), implement `_crawl({ url })` → `{ items?: [{ title, url, markdown }] }`.
+- **OCR**: Extend `OCRProvider` (`super(options)`), implement `_ocr({ image_url, modelParams, signal })` → `{ text, lines?, format?: "markdown" | "text" }`.
+
+### Embeddings & Reranker (`embeddings`, `reranker`)
+
+- **Embeddings**: Extend `EmbeddingsProvider` (`super({ options })`), implement `_embed(input, options)` → `number[][]` (and optionally `_embedImages(paths, options)`). Include `dimension` on `modelName` list items. On macOS, Enconvo's Knowledge Base stays on EmbeddingGemma; plugin embeddings work as default on Windows/Linux and via direct API calls (`embeddings/embed` with `provider: "<plugin>|<command>"`) on all platforms.
+- **Reranker**: Extend `RerankerProvider` (`super({ options })`), implement `_rerank(query, documents)` → `{ properties, data: [{ index, relevance_score }] }`. Blank documents are automatically filtered out by the base class.
+
+### Cloud Storage (`cloud_storage`)
+
+Extend `CloudStorageProvider` (`super({ options })`) and implement `isConnected()`, `_account()`, `_upload(file, params)`, `_createLink(file, access)`, `_removeLink(file)`, and `_remove(file)` (optional: `capabilities()`, `discardUpload(state)`). Throw `CloudStorageProvider.StorageError(reason, message)` for typed failures.
+
+### Messaging Channels (`im_channel`)
+
+Extend `IMChannelProvider` (`super(options)`) and declare `"mode": "no-view"`, `"hidden": true`, `"private": true`, plus the standard channel preferences on your command:
+
+- `enabled` (`checkbox`, `default: false`)
+- `bound_agent` (`dropdown`, `dataProxy: "im_channels/agent_list_dropdown"`)
+- `access` (`access_control`, `default: { policy: "pairing", allowList: [], pending: [] }`)
+- Your platform's credentials (e.g. `botToken` as `password`, `required: true`).
+
+Implement `maxMessageLength`, `defaultChannelId`, `isReady()`, `sendMessage(channelId, content, { replyTo? })` (splitting text with `IMChannelProvider.splitText`), `readMessages(channelId, limit?)`, `startListener(handler)`, `stopListener()`, and `destroy()`. Optionally override `checkConnection()` (leaving any running listener alone), `sendDM()`, `addReaction()`, `getTools()`, and `getSystemPromptGuidance()`.
+
+<Warning>
+Enconvo caches provider instances by options and file mtime. Make sure `startListener()` can be called again cleanly after `stopListener()` or `destroy()`.
+</Warning>
+
+## Validate and test
+
+```bash
+npm run build
+npx enconvo plugin validate --json
 ```
 
-`src/api/voices.ts`:
-
-```typescript
-/**
- * The voices the Acme AI provider offers, for the voice picker.
- * @private
- */
-export default async function main(_req: Request) {
-  return Response.json([
-    { title: "Alloy", value: "alloy" },
-    { title: "Nova", value: "nova" },
-  ])
-}
-```
-
-`@private` keeps these routes out of the plugin's generated API docs, since only the pickers call them.
-
-## An AI model provider
-
-Extend `LLMProvider` and implement two methods:
-
-- `_call(params)` returns the whole reply as an `AssistantMessage`.
-- `_stream(params)` returns a `Stream` of reply events as they arrive. Chats use this one.
-
-`src/chat.ts`, for an API that follows OpenAI's chat completions format:
-
-```typescript
-import {
-  AssistantMessage,
-  BaseChatMessage,
-  BaseChatMessageChunk,
-  BaseChatMessageLike,
-  LLMProvider,
-  Stream,
-} from "@enconvo/api"
-
-const BASE_URL = "https://api.acme.ai/v1"
-
-export default function main(options: any) {
-  return new AcmeChat(options)
-}
-
-class AcmeChat extends LLMProvider {
-  protected async _call(params: LLMProvider.ResolvedParams): Promise<BaseChatMessage> {
-    const resp = await this.complete(params, false)
-    const data = await resp.json()
-    return new AssistantMessage(data.choices?.[0]?.message?.content ?? "")
-  }
-
-  protected async _stream(params: LLMProvider.ResolvedParams): Promise<Stream<BaseChatMessageChunk>> {
-    const controller = new AbortController()
-    const resp = await this.complete(params, true, controller)
-    const chunks = Stream.fromSSEResponse<any>(resp, controller)
-
-    // Enconvo reads a stream of content blocks: start a text block, send its
-    // pieces as text deltas, then stop it.
-    async function* events(): AsyncGenerator<BaseChatMessageChunk> {
-      let open = false
-      for await (const chunk of chunks) {
-        const text = chunk.choices?.[0]?.delta?.content
-        if (!text) continue
-        if (!open) {
-          open = true
-          yield { type: "content_block_start", content_block: { type: "text", text: "" } }
-        }
-        yield { type: "content_block_delta", delta: { type: "text_delta", text } }
-      }
-      if (open) yield { type: "content_block_stop" }
-    }
-    return new Stream(events, controller)
-  }
-
-  private async complete(params: LLMProvider.ResolvedParams, stream: boolean, controller = new AbortController()) {
-    params.signal?.addEventListener("abort", () => controller.abort())
-    const resp = await fetch(`${BASE_URL}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${this.options.api_key}`,
-      },
-      body: JSON.stringify({
-        model: this.options.modelName?.value,
-        messages: toChatMessages(params.messages),
-        stream,
-      }),
-      signal: controller.signal,
-    })
-    if (!resp.ok) {
-      throw new Error(`Acme AI ${resp.status}: ${await resp.text()}`)
-    }
-    return resp
-  }
-}
-
-// Each Enconvo message holds a list of parts (text, images, files, tool steps).
-// This provider only sends the text.
-function toChatMessages(messages: BaseChatMessageLike[]) {
-  return messages
-    .filter((m) => m.role === "system" || m.role === "user" || m.role === "assistant")
-    .map((m) => ({
-      role: m.role,
-      content: m.content.map((part) => (part.type === "text" ? part.text : "")).join(""),
-    }))
-    .filter((m) => m.content.length > 0)
-}
-```
-
-### The stream events
-
-`_stream` does not pass your API's chunks through. It yields Enconvo's content-block events, which follow Anthropic's streaming format:
-
-| Event | When |
-|-------|------|
-| `{ type: "content_block_start", content_block: { type: "text", text: "" } }` | A text block begins |
-| `{ type: "content_block_delta", delta: { type: "text_delta", text } }` | More text for the open block |
-| `{ type: "content_block_start", content_block: { type: "thinking", thinking: "" } }` | A reasoning block begins |
-| `{ type: "content_block_delta", delta: { type: "thinking_delta", thinking } }` | More reasoning text |
-| `{ type: "content_block_stop" }` | The open block ends |
-
-Close each block before you start the next one. `Stream.fromSSEResponse` reads a server-sent events response and skips OpenAI's `[DONE]` line; for any other format, parse the response yourself inside the generator. Abort the controller when `params.signal` fires, so that the Stop button ends the request.
-
-### Messages
-
-`params.messages` is the conversation, already trimmed to the model's context window. Each message has a `role` (`system`, `user`, `assistant` or `tool`) and a `content` list of parts: `text`, `image_url`, `file`, and `flow_step` for earlier tool calls. The example keeps only the text, which is enough for a model with `toolUse: false` and `visionEnable: false`.
-
-To offer images, set `visionEnable: true` on the model and send the `image_url` parts in your API's image format.
-
-To offer tools, set `toolUse: true` and send `params.tools` to your API. Stream each call back as a `tool_use` block: `content_block_start` with `{ type: "tool_use", id, name, input: {} }`, then `content_block_delta` events with `{ type: "input_json_delta", partial_json }`. Turn the `flow_step` parts of earlier messages back into your API's tool call and tool result messages. Enconvo runs the tools and calls the model again with the results.
-
-## A text-to-speech provider
-
-Extend `TTSProvider` and implement `_toFile`. It gets the text and the path to write, and returns the path once the audio is there.
-
-`src/say.ts`:
-
-```typescript
-import fs from "node:fs"
-import { TTSProvider } from "@enconvo/api"
-
-const BASE_URL = "https://api.acme.ai/v1"
-
-export default function main(options: any) {
-  return new AcmeVoice({ options })
-}
-
-class AcmeVoice extends TTSProvider {
-  protected async _toFile({ text, audioFilePath, voice, speed, format }: TTSProvider._ToFileTTSParams): Promise<TTSProvider.TTSItem> {
-    const resp = await fetch(`${BASE_URL}/audio/speech`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${this.options.api_key}`,
-      },
-      body: JSON.stringify({ model: "acme-tts", input: text, voice, speed, response_format: format }),
-    })
-    if (!resp.ok) {
-      throw new Error(`Acme AI ${resp.status}: ${await resp.text()}`)
-    }
-    await fs.promises.writeFile(audioFilePath, Buffer.from(await resp.arrayBuffer()))
-    return { path: audioFilePath, text }
-  }
-}
-```
-
-The `TTSProvider` constructor takes `{ options }`, while `LLMProvider` takes the options themselves.
-
-- `voice` is the `value` of the voice the user picked.
-- `format` is the file type to write, `mp3` unless the caller asks for another. `audioFilePath` already ends in it.
-- `speed` is a number, 1 for normal speed. Send it on if your API supports it.
-- If your provider returns a path to an empty or missing file, Enconvo reports an error instead of playing silence.
-
-## Try it and publish it
-
-```sh
-npm install
-npm run dev
-```
-
-`npm run dev` builds the plugin into Enconvo and rebuilds it whenever you save.
-
-1. Open **Settings → Plugins**, open **Acme AI**, and enter the API key in its settings.
-2. Open the model picker in a chat. Acme AI is listed with the other providers; pick a model and send a message. The reply streams in as your `_stream` yields it.
-3. In **Settings → Text-to-Speech**, pick **Acme AI Voice** and play a voice preview, or select some text and read it aloud.
-
-If something fails, the error your provider throws is shown in the chat or the preview, so put the API's status and message in it, as the examples do.
-
-When it works, publish it like any other plugin:
-
-```sh
-npm run validate
-npx enconvo plugin publish -m "First release"
-```
-
-<Tip>
-The **Plugin Development Guide** plugin in Enconvo's plugin store carries this guide as a skill, so an agent in Enconvo can help you build a provider plugin.
-</Tip>
-
-## Related
-
-<CardGroup cols={2}>
-  <Card title="Developing Extensions" icon="code" href="/extensions/developing">
-    Set up, build and publish any plugin
-  </Card>
-  <Card title="Extension API Reference" icon="book" href="/extensions/extension-api-reference">
-    `LLMProvider`, `TTSProvider` and the rest of the SDK
-  </Card>
-</CardGroup>
+Verify your provider appears in `search/providers` and test both happy and error paths (missing key → HTTP 409, disabled plugin → HTTP 409) over `http://localhost:54535/api/...` before publishing with `npx enconvo plugin publish`.
