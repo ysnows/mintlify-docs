@@ -102,20 +102,31 @@ Never name a preference any of these runtime-owned keys (Enconvo overwrites them
 
 - Write `dataProxy` as `"<plugin>/<route>"` (with `/`, never `|`), and place dynamic list preferences (`modelName`, `voice`) on the **command**, never in top-level `package.json` `preferences` (a top-level `dataProxy` pointing to the same plugin's route would call itself).
 - Mark list routes with `@private` in JSDoc so they stay out of agent tool docs.
-- Return a non-2xx JSON error (`{ "error": "Invalid API key" }`) if the upstream refuses credentials when fetching models.
+- Enconvo calls `dataProxy` routes with `{ forceRefresh?, providerCommandKey }` under a **3,000 ms** picker deadline and may not inline saved secrets in the request body. Read the key from `body?.api_key || body?.options?.api_key || (await PreferenceManageUtils.getPreferenceInfo("<pluginName>"))?.api_key`, keep any upstream fetch/auth-probe timeout **≤ 2,200 ms**, and for static-list routes only probe the key when `body?.forceRefresh` is true.
+- Return a non-2xx JSON error (`{ "error": "Invalid API key" }`) if the upstream refuses credentials (`401`/`403`) so the picker shows why models couldn't load instead of an empty list.
+- Read dropdown preferences (`this.options.modelName`, `this.options.voice`) defensively so both `{ value: "..." }` objects and plain strings work.
 - A `modelName` / `voice` preference is **optional**: a single-model provider without one is listed under its command title and receives no `modelName` override.
 
-### Optional `providerMeta`
+### Store listing (`providerMeta`, `categories`, and the Providers tab)
+
+Any plugin declaring at least one `commandType: "provider"` command is automatically listed in **Plugins › Providers** (grouped by `provider_category`) and in the **Switch models and voices** collection on **Plugins › Discover**:
 
 ```json
 "providerMeta": {
   "execution": "cloud",
   "pricingNote": "Pay per minute",
-  "limits": "Up to 25 MB per file"
+  "limits": "Up to 2 GB per audio file",
+  "realtime": true
 }
 ```
 
-`execution` is `"local"`, `"cloud"`, `"self_hosted"`, or `"hybrid"`; `pricingNote` is at most 40 characters. Validated by `enconvo plugin validate` and stored as manifest metadata for upcoming catalog and UI surfaces.
+- `execution`: `"local"`, `"cloud"`, `"self_hosted"`, or `"hybrid"` — displayed on the plugin's facts strip (**On this Mac**, **Online**, **Self-hosted**, or **Local & online**).
+- `pricingNote`: short label, at most 40 characters (e.g. `"Pay per minute"`, `"Self-hosted, free"`).
+- `limits`: short note on file or rate limits (at most 120 characters).
+- `realtime`: boolean (`stt` only) — marks a speech provider as supporting live streaming Dictation and Live Captions in the store before installation (also inferred when a static `modelName` option has `"is_realtime": true`).
+- `categories`: use Enconvo's standard store categories (`Productivity`, `Creativity`, `Developer Tools`, `Communication`, `Data & Analytics`, `Education & Research`, `Finance`, `Business & Operations`, `Security`).
+- When you publish with `enconvo plugin publish`, the CLI extracts structured provider summaries from `package.json` automatically so the store displays **Key required** / **No key needed**, execution mode, and **Where it appears after install** picker previews before installation.
+- Official examples in the store: `deepgram` (`stt` batch + live & `tts`), `fal_ai` (`image_create` & `video_create`), `huggingface_inference` (`llm` & `embeddings`), and `searxng` (`web_search`, self-hosted without a key).
 
 ## Category contracts
 

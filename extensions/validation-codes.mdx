@@ -173,6 +173,15 @@ These check an Enconvo plugin's `package.json`.
 | `screenshot_file_ignored` | warning | A file in `metadata/` isn't an image and is left out. |
 | `image_file_unreadable` | error | You don't have permission to read `metadata/` or an image in it. |
 | `store_link_not_https` | warning | A link in `interface` (`websiteURL`, `supportURL`, `privacyPolicyURL`, `termsOfServiceURL`) isn't an `https://` address without a user name or password, of up to 2,048 characters, so the store page leaves it out. |
+| `provider_category_unknown` | error | A `commandType: "provider"` command has a missing or unsupported `provider_category`. Use one of the 13 categories (`llm`, `stt`, `tts`, `image_create`, `video_create`, `web_search`, `web_fetch`, `website_crawler`, `ocr`, `embeddings`, `reranker`, `cloud_storage`, `im_channel`). |
+| `provider_reserved_preference_name` | error | A provider plugin or command declares a preference name owned by Enconvo's runtime (such as `extensionName`, `commandName`, `mode`, `title`, `icon`, `globalDefaultCommand`). Rename the preference so saved values aren't overwritten. |
+| `provider_dataproxy_format` | error | A preference's `dataProxy` isn't a `"<plugin>/<route>"` path (uses `\|` or lacks `/`). |
+| `provider_execution_invalid` | error | `providerMeta.execution` isn't one of `"local"`, `"cloud"`, `"self_hosted"`, or `"hybrid"`. |
+| `provider_realtime_invalid` | error | `providerMeta.realtime` isn't a boolean (`true` or `false`). |
+| `provider_command_not_private` | warning | A provider command omits `"private": true`, so it would also appear in the main SmartBar command list. |
+| `provider_install_fields_stripped` | warning | A provider command sets `isDefault` or `sort`; Enconvo strips both on install so plugins never hijack user defaults. |
+| `provider_pricing_note_too_long` | warning | `providerMeta.pricingNote` exceeds 40 characters. |
+| `provider_channel_missing_setting` | warning | An `im_channel` provider command is missing one or more standard channel settings (`enabled`, `bound_agent`, `access`). |
 
 ## Skills
 
